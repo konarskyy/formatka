@@ -1,8 +1,12 @@
+import { czytajLiczbe } from './wiersz';
+
 /**
  * Cechy elementu do kolumny „CECHA ELEMENTU” w formularzu Ergosfery. Zapisujemy je jako zwykły tekst w polu `uwagi`,
  * więc wpisy z Excela, z tabeli i z listy wyboru są tym samym.
  */
 export type KluczCechy = 'plecy' | 'puszki' | 'otwory' | 'led' | 'inne';
+/** Wartość cechy „led”, gdy frez ma być na środku. W innym razie to odległość od przodu formatki w mm. */
+export const SRODEK = 'środek';
 /** Zaznaczone cechy z wpisaną wartością. Cecha bez pola do wpisania ma pusty tekst. */
 export type Cechy = Partial<Record<KluczCechy, string>>;
 
@@ -18,7 +22,7 @@ const WZORY: readonly (readonly [KluczCechy, RegExp])[] = [
   ['plecy', /^frez na plecy(?: na (.+))?$/i],
   ['puszki', /^nawierty na puszki zawiasów(?:: (\d+) szt\. na element)?$/i],
   ['otwory', /^rząd otworów$/i],
-  ['led', /^frez na listwę led$/i],
+  ['led', /^frez na listwę led(?: ([\d.,]+) mm od przodu| na (środku) formatki)?$/i],
 ];
 
 /** Czego nie rozpozna, trafia do „inne”, żeby żaden wpis nie zginął. */
@@ -27,7 +31,7 @@ export function czytajCechy(uwagi: string): Cechy {
   const inne: string[] = [];
   for (const czesc of uwagi.split(/,\s+/).map((x) => x.trim()).filter((x) => x !== '')) {
     const pasuje = WZORY.map(([klucz, wzor]) => ({ klucz, wynik: wzor.exec(czesc) })).find((x) => x.wynik !== null);
-    if (pasuje && cechy[pasuje.klucz] === undefined) cechy[pasuje.klucz] = pasuje.wynik?.[1] ?? '';
+    if (pasuje && cechy[pasuje.klucz] === undefined) cechy[pasuje.klucz] = pasuje.wynik?.[2] === undefined ? (pasuje.wynik?.[1] ?? '') : SRODEK;
     else inne.push(czesc);
   }
   if (inne.length > 0) cechy.inne = inne.join(', ');
@@ -35,13 +39,16 @@ export function czytajCechy(uwagi: string): Cechy {
 }
 
 export function zapiszCechy(c: Cechy): string {
-  const plecy = c.plecy?.trim();
+  // Przecinek na końcu, np. w trakcie wpisywania „32,5”, rozdzieliłby cechę na dwie.
+  const wartosc = (v: string | undefined) => v?.trim().replace(/[.,\s]+$/, '');
+  const plecy = wartosc(c.plecy);
   const puszki = c.puszki?.trim();
+  const led = wartosc(c.led);
   return [
     plecy === undefined ? '' : plecy === '' ? 'frez na plecy' : `frez na plecy na ${plecy}`,
     puszki === undefined ? '' : puszki === '' ? 'nawierty na puszki zawiasów' : `nawierty na puszki zawiasów: ${puszki} szt. na element`,
     c.otwory === undefined ? '' : 'rząd otworów',
-    c.led === undefined ? '' : 'frez na listwę LED',
+    led === undefined ? '' : led === '' ? 'frez na listwę LED' : led === SRODEK ? 'frez na listwę LED na środku formatki' : `frez na listwę LED ${led} mm od przodu`,
     c.inne?.trim() ?? '',
   ].filter((x) => x !== '').join(', ');
 }
@@ -51,5 +58,6 @@ export function brakWCechach(uwagi: string): string | null {
   const c = czytajCechy(uwagi);
   if (c.plecy === '') return 'Wpisz, na ile ma być frez na plecy.';
   if (c.puszki !== undefined && !(Number(c.puszki) > 0)) return 'Wpisz liczbę nawiertów na puszki.';
+  if (c.led !== undefined && c.led !== SRODEK && !(czytajLiczbe(c.led) > 0)) return 'Wpisz, ile mm od przodu ma być frez na listwę LED, albo wybierz środek.';
   return null;
 }

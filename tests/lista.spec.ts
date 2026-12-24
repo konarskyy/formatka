@@ -148,7 +148,8 @@ test('wczytuje zakładkę z pliku Excel i rozdziela formatki na płyty według g
   await plyta.selectOption({ label: 'Płyta 18 mm (2)' });
   await expect(pole(page, 'Szerokość', 1)).toHaveValue('396,5');
 
-  // Całe wczytanie to jeden krok cofania.
+  // Całe wczytanie to jeden krok cofania, także po zapisaniu w bazie.
+  await expect(page.getByText('Zapisano na tym komputerze')).toBeVisible();
   await page.getByRole('button', { name: 'Cofnij' }).click();
   await expect(plyta).toHaveCount(0);
   await expect(page.getByText('0 sztuk w 0 pozycjach')).toBeVisible();

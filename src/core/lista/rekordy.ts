@@ -52,7 +52,8 @@ const kolejno = (a: Pozycja, b: Pozycja) => a.lp - b.lp || (a.id < b.id ? -1 : 1
 export function trescNaglowka(z: Zlecenie): TrescNaglowka {
   return {
     nazwa: z.nazwa, materialy: JSON.stringify(z.materialy), resztki: JSON.stringify(z.resztki), ustawienia: JSON.stringify(z.ustawienia),
-    ...Object.fromEntries(z.artykuly.map((a) => [`artykuly_${a.id}`, JSON.stringify(a)])),
+    // Stała kolejność pól: inny tekst wyglądałby jak zmiana drugiej osoby i kasował historię cofania.
+    ...Object.fromEntries(z.artykuly.map(({ id, mebel, artykuly }) => [`artykuly_${id}`, JSON.stringify({ id, mebel, artykuly })])),
   };
 }
 

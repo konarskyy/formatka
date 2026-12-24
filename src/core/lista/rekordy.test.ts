@@ -23,6 +23,8 @@ describe('rekordy w bazie', () => {
     const n = trescNaglowka(z);
     expect(zRekordow(n, naPozycje('z', z.wiersze, []))).toEqual(z);
     expect(zRekordow(trescNaglowka(zl([])), [])?.artykuly).toEqual([]);
+    const { id, mebel, artykuly } = zestaw('m1');
+    expect(trescNaglowka({ ...z, artykuly: [{ artykuly, mebel, id }, zestaw('m2')] })).toEqual(n);
     const bezPierwszego = { ...z, artykuly: [zestaw('m2'), zestaw('m3')] };
     const roznica = roznicaNaglowka(n, trescNaglowka(bezPierwszego));
     expect(roznica).toEqual({ artykuly_m1: '', artykuly_m3: JSON.stringify(zestaw('m3')) });

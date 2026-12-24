@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { brakWCechach, type Cechy, czytajCechy, LISTA_CECH, zapiszCechy } from '../core/lista/cechy';
+import { brakWCechach, type Cechy, czytajCechy, LISTA_CECH, SRODEK, zapiszCechy } from '../core/lista/cechy';
 import type { Wiersz } from '../core/lista/wiersz';
 import { akcje } from '../store/zlecenie';
 
@@ -40,6 +40,7 @@ function Wybor({ wiersz, nr }: { wiersz: Wiersz; nr: number }) {
             }} />
             {nazwa}
           </label>
+          {klucz === 'led' && cechy.led !== undefined ? <PolozenieLed id={wiersz.id} wartosc={cechy.led} onZmien={(led) => { ustaw({ ...cechy, led }); }} /> : null}
           {pole && cechy[klucz] !== undefined ? (
             <span className={`flex items-center gap-2 ${klucz === 'inne' ? 'min-w-60 flex-1' : ''}`}>
               {pole.przed}
@@ -51,5 +52,24 @@ function Wybor({ wiersz, nr }: { wiersz: Wiersz; nr: number }) {
         </div>
       ))}
     </fieldset>
+  );
+}
+
+function PolozenieLed({ id, wartosc, onZmien }: { id: string; wartosc: string; onZmien: (v: string) => void }) {
+  const naSrodku = wartosc === SRODEK;
+  return (
+    <span className="flex flex-wrap items-center gap-x-5 gap-y-1">
+      <span className="flex items-center gap-2">
+        <label className="flex items-center gap-2">
+          <input type="radio" name={`led-${id}`} className="size-5 accent-tusz" checked={!naSrodku} onChange={() => { onZmien(''); akcje.zakonczPole(); }} />od przodu
+        </label>
+        <input autoFocus={wartosc === ''} disabled={naSrodku} aria-label="Frez na listwę LED, mm od przodu" placeholder={naSrodku ? '' : '…'} inputMode="decimal" className="pole w-24 disabled:opacity-40" value={naSrodku ? '' : wartosc}
+          onChange={(e) => { onZmien(e.target.value.replace(/[^\d.,]/g, '')); }} onBlur={akcje.zakonczPole} />
+        mm
+      </span>
+      <label className="flex items-center gap-2">
+        <input type="radio" name={`led-${id}`} className="size-5 accent-tusz" checked={naSrodku} onChange={() => { onZmien(SRODEK); akcje.zakonczPole(); }} />środek formatki
+      </label>
+    </span>
   );
 }
