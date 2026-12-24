@@ -1,0 +1,34 @@
+# zależności
+node_modules/
+
+# wyniki budowania
+dist/
+dist-ssr/
+*.tsbuildinfo
+.vite/
+
+# testy
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# zmienne środowiskowe
+.env
+.env.*
+!.env.example
+
+# logi
+*.log
+
+# system i edytory
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# dane klientów i zamówień (repozytorium jest publiczne)
+/dane/
+/zamowienia/
+/kopie-zapasowe/
