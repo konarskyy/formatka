@@ -88,12 +88,12 @@ function Zlecenie({ zapis }: { zapis: string }) {
         <input aria-label="Nazwa zlecenia" value={zlecenie.nazwa} onChange={(e) => { akcje.nazwij(e.target.value); }} onBlur={akcje.zakonczPole} className="w-60 rounded border border-transparent text-[26px] font-bold text-ellipsis hover:border-linia" />
         <div className="flex flex-wrap items-center gap-x-3.5 text-[15px]">
           {zlecenie.materialy.length > 1 ? (
-            <select aria-label="Płyta" value={materialId} onChange={(e) => { akcje.wybierzMaterial(e.target.value); }} className="h-9 rounded border-[1.5px] border-tusz px-2 font-semibold">
+            <select aria-label="Płyta" value={materialId} onChange={(e) => { akcje.wybierzMaterial(e.target.value); }} className="h-9 max-w-56 rounded border-[1.5px] border-tusz px-2 font-semibold">
               {zlecenie.materialy.map((m) => <option key={m.id} value={m.id}>{opisPlyty(m)}</option>)}
             </select>
           ) : <strong>{opisPlyty(material)}</strong>}
           <span>{material.plyta.dlugosc} × {material.plyta.szerokosc}</span><span>rzaz {u.rzaz}</span><span>obrzynanie {u.obrzynanie}</span>
-          <span>{u.odejmujOkleine ? 'rysunek w wymiarach cięcia' : 'wymiary gotowe, po oklejeniu'}</span>
+          <span>{u.odejmujOkleine ? 'rysunek w wymiarach cięcia' : 'wymiary gotowe'}</span>
           <button type="button" className="py-1.5 font-semibold text-okleina underline" onClick={() => { setUstawienia('edycja'); }}>Zmień</button>
           <button type="button" className="py-1.5 font-semibold text-okleina underline" onClick={() => { setUstawienia('nowy'); }}>Dodaj płytę</button>
         </div>

@@ -11,7 +11,7 @@ test('po pierwszym otwarciu działa bez internetu, razem z rozkrojem', async ({ 
   await page.getByRole('button', { name: 'Dodaj 6 pozycji' }).click();
   await expect(page.getByText('1 płyta', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Zamów w Ergosferze' }).click();
-  await page.getByLabel('Obrzeże, kod i nazwa').fill('Biały');
+  await page.getByLabel('Wzór płyty').fill('Biały');
   await page.getByLabel(/^Potwierdzam/).check();
   const pobranie = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Zapisz plik Excel' }).click();

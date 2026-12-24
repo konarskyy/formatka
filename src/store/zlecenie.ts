@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { czyPusty, type Krawedzie, nowyWiersz, type Wiersz } from '../core/lista/wiersz';
 import type { Zlecenie } from '../core/lista/zlecenie';
+import { nazwaTymczasowa } from '../core/model/nazwaPlyty';
 import { type Material, PLYTA_DOMYSLNA, type Resztka, type Ustawienia, USTAWIENIA_DOMYSLNE } from '../core/model/schemat';
 
 interface Stan {
@@ -21,7 +22,7 @@ export function pustyMaterial(): Material {
 }
 
 export function noweZlecenie(): Zlecenie {
-  const m = { ...pustyMaterial(), nazwa: 'Płyta 18 mm' };
+  const m = { ...pustyMaterial(), nazwa: nazwaTymczasowa(18, []) };
   return { nazwa: 'Nowe zlecenie', materialy: [m], wiersze: [nowyWiersz(noweId(), m.id)], resztki: [], ustawienia: USTAWIENIA_DOMYSLNE };
 }
 
@@ -96,6 +97,13 @@ export const akcje = {
       materialy: [...z.materialy, ...nowePlyty],
       wiersze: [...z.wiersze.filter((w) => !uzyte.has(w.materialId) || !czyPusty(w)), ...wiersze.map((w) => nowyWiersz(noweId(), w.materialId, w))],
     }));
+  },
+  /** Pusty wzór przywraca nazwę tymczasową, bo płyta zawsze musi mieć nazwę. */
+  ustawWzor: (materialId: string, wzor: string) => {
+    zmien((z) => ({
+      ...z,
+      materialy: z.materialy.map((m) => (m.id === materialId ? { ...m, nazwa: wzor.trim() === '' ? nazwaTymczasowa(m.grubosc, z.materialy.filter((x) => x.id !== m.id)) : wzor } : m)),
+    }), `wzor.${materialId}`);
   },
   ustawObrzeze: (materialId: string, obrzeze: string) => {
     zmien((z) => ({ ...z, materialy: z.materialy.map((m) => (m.id === materialId ? { ...m, obrzeze } : m)) }), `obrzeze.${materialId}`);

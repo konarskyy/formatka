@@ -44,6 +44,7 @@ Po każdej części uruchom wszystkie cztery pierwsze.
 - W bazie każda pozycja listy jest osobnym rekordem (`core/lista/rekordy.ts`), a pola rekordów nie mogą być tablicami. Serwer uznaje tablicę za zmienioną przy każdej zmianie rekordu i odrzuca wtedy zmianę zrobioną offline na drugim komputerze (sprawdzone 2026-12-24).
 - `src/db/zlecenia.ts` zapisuje automatycznie tylko zmienione pola, a zmiany z bazy łączy z ekranem przez `polacz`. Kopia zapasowa nigdy nie nadpisuje zleceń z listy.
 - `src/szablony/ergosfera.xlsx` to pusty formularz bez danych firmy: 120 pozycji, poprawione formuły, wymiary w formacie `General` (format `0` ukrywał ułamki). `eksport/ergosfera.ts` wpisuje wartości prosto do XML, a testy czytają plik przez ExcelJS.
+- W formularzu wzór płyty (np. „Egger W960 SM”) trafia do C13 i, gdy pole obrzeża jest puste, także do C14. Bez wzoru płyty zamówienia nie da się zapisać (`core/model/nazwaPlyty.ts`).
 - Zamówienia z błędem, za dużą formatką albo bez potwierdzenia wymiarów nie da się zapisać.
 
 ## Strona

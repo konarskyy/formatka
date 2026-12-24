@@ -62,19 +62,21 @@ test('zapisuje formularz Ergosfery dopiero po uzupełnieniu danych', async ({ pa
   await expect(zapisz).toBeDisabled();
   await page.getByLabel('Zamawiający').fill('Firma testowa');
   await page.getByLabel('Data').fill('2026-12-28');
-  await page.getByLabel('Obrzeże, kod i nazwa').fill('Biały 22');
+  await expect(page.getByText('Wpisz wzór płyty.')).toBeVisible();
+  await page.getByLabel('Wzór płyty').fill('Egger W960 SM');
+  await expect(page.getByLabel('Obrzeże, kod i nazwa')).toHaveAttribute('placeholder', 'jak płyta: Egger W960 SM');
   await expect(zapisz).toBeDisabled();
   await page.getByLabel(/^Potwierdzam/).check();
   const pobranie = page.waitForEvent('download');
   await zapisz.click();
   const plik = await pobranie;
-  expect(plik.suggestedFilename()).toBe('Kuchnia- góra Płyta 18 mm ERGOSFERA.xlsx');
+  expect(plik.suggestedFilename()).toBe('Kuchnia- góra Egger W960 SM ERGOSFERA.xlsx');
 
   const w = new ExcelJS.Workbook();
   await w.xlsx.readFile(await plik.path());
   const s = w.worksheets[0];
   if (!s) throw new Error('brak arkusza');
-  expect(['C5', 'C9', 'C10', 'C13', 'C14'].map((a) => s.getCell(a).value)).toEqual(['Firma testowa', '28.12.2026', 'Kuchnia: góra', 'Płyta 18 mm', 'Biały 22']);
+  expect(['C5', 'C9', 'C10', 'C13', 'C14'].map((a) => s.getCell(a).value)).toEqual(['Firma testowa', '28.12.2026', 'Kuchnia: góra', 'Egger W960 SM, 18 mm', 'Egger W960 SM']);
   expect(['B', 'C', 'D', 'E', 'G', 'K'].map((k) => s.getCell(`${k}20`).value)).toEqual(['Bok', 720, 505, 4, 1, 'frez na plecy']);
   expect([20, 21, 22, 23, 24, 25].reduce((suma, r) => suma + Number(s.getCell(`E${r}`).value), 0)).toBe(15);
 

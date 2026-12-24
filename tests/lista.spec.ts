@@ -92,7 +92,10 @@ test('cofa, ponawia, duplikuje i usuwa', async ({ page }) => {
 test('zmienia płytę, okleinę i korzysta z resztki', async ({ page }) => {
   await dodajListe(page);
   await page.getByRole('button', { name: 'Okleina i obrót, pozycja 4' }).click();
-  await page.getByLabel('Długa, górna').selectOption('2');
+  await page.getByLabel('Wszystkie boki').selectOption('2');
+  for (const bok of ['Długa, górna', 'Długa, dolna', 'Krótka, lewa', 'Krótka, prawa']) await expect(page.getByLabel(bok)).toHaveValue('2');
+  await page.getByLabel('Krótka, lewa').selectOption('');
+  await expect(page.getByLabel('Wszystkie boki')).toHaveValue('rozne');
   await page.getByRole('button', { name: 'Zamknij' }).click();
   await expect(page.getByText('okleiny 2', { exact: true })).toBeVisible();
 

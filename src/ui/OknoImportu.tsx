@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { dobierzPlyte, importuj, type Mapowanie, type PoleImportu, rozwarstwij, warstwy, zgadnijMapowanie } from '../core/import/tabela';
 import { opisPlyty } from '../core/eksport/ergosfera';
 import { czytajLiczbe } from '../core/lista/wiersz';
+import { nazwaTymczasowa } from '../core/model/nazwaPlyty';
 import { type Material, MaterialSchemat, PLYTA_DOMYSLNA } from '../core/model/schemat';
 import { akcje, pustyMaterial } from '../store/zlecenie';
 import { odmien } from './format';
@@ -16,15 +17,6 @@ const NAZWY: Record<PoleImportu, string> = {
 
 const POMIN = 'pomin';
 const NOWA = 'nowa:';
-
-/** Korpus i fronty bywają tej samej grubości, więc druga płyta dostaje numer. */
-function nazwaNowej(grubosc: string, materialy: readonly Material[]): string {
-  const nazwa = `Płyta ${grubosc.replace('.', ',')} mm`;
-  const zajeta = (n: string) => materialy.some((m) => m.nazwa === n);
-  let wynik = nazwa;
-  for (let nr = 2; zajeta(wynik); nr++) wynik = `${nazwa} (${nr})`;
-  return wynik;
-}
 
 interface Props { zrodlo: Import; materialy: Material[]; aktywnyId: string; onZamknij: () => void }
 
@@ -58,7 +50,7 @@ export function OknoImportu({ zrodlo: { nazwa, tabela, blad }, materialy, aktywn
   const nowe = [...new Set(doDodania.map((p) => p.wybor).filter((x) => x.startsWith(NOWA)))].map((x) => x.slice(NOWA.length));
 
   const dodaj = () => {
-    const nowePlyty = new Map(nowe.map((g) => [`${NOWA}${g}`, { ...pustyMaterial(), nazwa: nazwaNowej(g, materialy), grubosc: Number(g) }]));
+    const nowePlyty = new Map(nowe.map((g) => [`${NOWA}${g}`, { ...pustyMaterial(), nazwa: nazwaTymczasowa(Number(g), materialy), grubosc: Number(g) }]));
     akcje.importuj(doDodania.map((p) => ({ ...p.dane, materialId: nowePlyty.get(p.wybor)?.id ?? p.wybor })), [...nowePlyty.values()]);
     onZamknij();
   };
@@ -84,7 +76,7 @@ export function OknoImportu({ zrodlo: { nazwa, tabela, blad }, materialy, aktywn
                   <select aria-label={`Płyta dla pozycji ${i + 1}`} aria-invalid={wybor === ''} className="pole h-9 min-w-52 text-[15px]" value={wybor} onChange={(e) => { setWybrane({ ...wybrane, [i]: e.target.value }); }}>
                     {wybor === '' ? <option value="">Wybierz płytę</option> : null}
                     {pasujace.map((m) => <option key={m.id} value={m.id}>{opisPlyty(m)}</option>)}
-                    {nowa !== null ? <option value={nowa}>{`Nowa: ${nazwaNowej(nowa.slice(NOWA.length), materialy)}`}</option> : null}
+                    {nowa !== null ? <option value={nowa}>{`Nowa: ${nazwaTymczasowa(Number(nowa.slice(NOWA.length)), materialy)}`}</option> : null}
                     <option value={POMIN}>Pomiń</option>
                   </select>
                 </td>
