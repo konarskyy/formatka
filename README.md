@@ -7,7 +7,7 @@ mebla, przez listę formatek, do planu cięcia i zamówienia u dostawcy.
 
 ## Co ma robić pierwsza wersja
 
-- lista formatek z oklejaniem każdej krawędzi, wklejaniem z Excela i importem CSV,
+- lista formatek z oklejaniem każdej krawędzi, wczytywaniem z pliku Excel i CSV,
 - rozkrój płyt wyłącznie cięciami od krawędzi do krawędzi, z uwzględnieniem rzazu,
   obrzynania płyty i usłojenia,
 - rysunek każdej płyty, liczba płyt, wykorzystanie, metry okleiny i resztki,

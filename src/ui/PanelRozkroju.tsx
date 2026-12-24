@@ -65,7 +65,7 @@ export function PanelRozkroju({ rozkroj, okleina, numery, zaznaczony, bledneWier
           )}
         </>
       ) : brak === 0 && !blad ? (
-        <p className="m-auto max-w-sm py-16 text-center text-lg">{liczy && numery.size > 0 ? 'Liczę rozkrój…' : 'Wpisz pierwszą formatkę albo wklej listę z Excela. Rozkrój pojawi się tutaj.'}</p>
+        <p className="m-auto max-w-sm py-16 text-center text-lg">{liczy && numery.size > 0 ? 'Liczę rozkrój…' : 'Wpisz pierwszą formatkę albo wczytaj listę z pliku Excel. Rozkrój pojawi się tutaj.'}</p>
       ) : null}
     </section>
   );

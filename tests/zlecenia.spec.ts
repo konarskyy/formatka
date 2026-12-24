@@ -1,14 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
-import { LISTA, test } from './dane';
+import { test, wczytajListe } from './dane';
 
 async function noweZlecenie(page: Page, nazwa: string) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Nowe zlecenie' }).click();
   await page.getByLabel('Nazwa zlecenia').fill(nazwa);
-  await page.getByRole('button', { name: 'Wklej z Excela' }).click();
-  await page.getByRole('textbox', { name: /Zaznacz komórki/ }).fill(LISTA);
+  await wczytajListe(page);
   await page.getByRole('button', { name: 'Dodaj 6 pozycji' }).click();
   await expect(page.getByText('1 płyta', { exact: true })).toBeVisible();
   await expect(page.getByText('Zapisano na tym komputerze')).toBeVisible();

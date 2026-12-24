@@ -70,7 +70,7 @@ it('CSV wczytuje się z powrotem bez zmian', () => {
   const tabela = podzielTabele(naCsv(wiersze));
   const { mapowanie, poczatek } = zgadnijMapowanie(tabela);
   const wynik = importuj(tabela, mapowanie, poczatek);
-  expect(wynik.wiersze.map((w, i) => nowyWiersz(wiersze[i]?.id ?? '', 'm', w))).toEqual(wiersze);
+  expect(wynik.wiersze.map((w, i) => nowyWiersz(wiersze[i]?.id ?? '', 'm', w.dane))).toEqual(wiersze);
   expect(wynik.ostrzezenia).toEqual([]);
 });
 

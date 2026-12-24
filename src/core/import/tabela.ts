@@ -1,12 +1,14 @@
 import { czytajLiczbe, type Wiersz } from '../lista/wiersz';
+import { type Material, MaterialSchemat } from '../model/schemat';
 
-export const POLA_IMPORTU = ['opis', 'dlugosc', 'szerokosc', 'sztuki', 'dluga1', 'dluga2', 'krotka1', 'krotka2', 'uwagi'] as const;
+export const POLA_IMPORTU = ['opis', 'dlugosc', 'szerokosc', 'sztuki', 'grubosc', 'dluga1', 'dluga2', 'krotka1', 'krotka2', 'uwagi'] as const;
 export type PoleImportu = (typeof POLA_IMPORTU)[number];
 /** Numer kolumny (od 0) dla każdego pola albo null, gdy pola nie ma w tabeli. */
 export type Mapowanie = Record<PoleImportu, number | null>;
 
 export interface WynikImportu {
-  wiersze: Omit<Wiersz, 'id' | 'materialId'>[];
+  /** `grubosc` to tekst z pliku albo null, gdy tabela nie ma takiej kolumny. */
+  wiersze: { dane: Omit<Wiersz, 'id' | 'materialId'>; grubosc: string | null }[];
   /** Wiersze z treścią, ale bez żadnego wymiaru i liczby sztuk. */
   pominiete: number;
   ostrzezenia: string[];
@@ -40,11 +42,12 @@ const NAGLOWKI: readonly (readonly [PoleImportu, RegExp])[] = [
   ['dlugosc', /^(długość|dlugosc|dł\.?|length)/i],
   ['szerokosc', /^(szerokość|szerokosc|szer\.?|width)/i],
   ['sztuki', /^(ilość|ilosc|sztuk|szt\.?|liczba|qty)/i],
-  ['opis', /^(opis|nazwa|element|formatka)/i],
+  ['grubosc', /^(grubość|grubosc|grub\.?|thickness)/i],
+  ['opis', /^(opis|nazwa|element|formatka|oznaczenie)/i],
   ['uwagi', /^(cecha|uwagi)/i],
 ];
 
-const PUSTE: Mapowanie = { opis: null, dlugosc: null, szerokosc: null, sztuki: null, dluga1: null, dluga2: null, krotka1: null, krotka2: null, uwagi: null };
+const PUSTE: Mapowanie = { opis: null, dlugosc: null, szerokosc: null, sztuki: null, grubosc: null, dluga1: null, dluga2: null, krotka1: null, krotka2: null, uwagi: null };
 
 /** Zgaduje układ kolumn. `poczatek` to pierwszy wiersz z danymi. Użytkownik może poprawić mapowanie. */
 export function zgadnijMapowanie(tabela: readonly (readonly string[])[]): { mapowanie: Mapowanie; poczatek: number } {
@@ -87,9 +90,28 @@ export function importuj(tabela: readonly (readonly string[])[], m: Mapowanie, p
       return kod ?? '';
     };
     wynik.wiersze.push({
-      opis: pole('opis'), dlugosc: pole('dlugosc'), szerokosc: pole('szerokosc'), sztuki: m.sztuki === null ? '1' : pole('sztuki'),
-      obrot: true, krawedzie: [krawedz('dluga1'), krawedz('dluga2'), krawedz('krotka1'), krawedz('krotka2')], uwagi: pole('uwagi'),
+      dane: {
+        opis: pole('opis'), dlugosc: pole('dlugosc'), szerokosc: pole('szerokosc'), sztuki: m.sztuki === null ? '1' : pole('sztuki'),
+        obrot: true, krawedzie: [krawedz('dluga1'), krawedz('dluga2'), krawedz('krotka1'), krawedz('krotka2')], uwagi: pole('uwagi'),
+      },
+      grubosc: m.grubosc === null ? null : pole('grubosc'),
     });
   }
   return wynik;
+}
+
+export type WyborPlyty = { rodzaj: 'plyta'; materialId: string } | { rodzaj: 'nowa'; grubosc: number } | { rodzaj: 'brak' };
+
+/**
+ * Dobiera płytę o tej samej grubości. `brak` oznacza, że musi wybrać użytkownik:
+ * grubość jest nieczytelna albo pasuje kilka płyt.
+ */
+export function dobierzPlyte(grubosc: string | null, materialy: readonly Material[], aktywnyId: string): WyborPlyty {
+  if (grubosc === null) return { rodzaj: 'plyta', materialId: aktywnyId };
+  const g = czytajLiczbe(grubosc);
+  if (!MaterialSchemat.shape.grubosc.safeParse(g).success) return { rodzaj: 'brak' };
+  const pasujace = materialy.filter((m) => m.grubosc === g);
+  const plyta = pasujace.find((m) => m.id === aktywnyId) ?? (pasujace.length === 1 ? pasujace[0] : undefined);
+  if (plyta) return { rodzaj: 'plyta', materialId: plyta.id };
+  return pasujace.length === 0 ? { rodzaj: 'nowa', grubosc: g } : { rodzaj: 'brak' };
 }

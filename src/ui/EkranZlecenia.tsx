@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { podzielTabele } from '../core/import/tabela';
+import { BladPliku, czytajListeRozkrojow } from '../core/import/xlsx';
 import { czyPusty } from '../core/lista/wiersz';
 import { podsumujWiersze } from '../core/lista/zlecenie';
 import { metryOkleiny } from '../core/okleina/metry';
@@ -6,7 +8,7 @@ import { otworzZlecenie, useZapis } from '../db/zlecenia';
 import { akcje, pustyMaterial, useZlecenie } from '../store/zlecenie';
 import { odmien } from './format';
 import { Naglowek } from './Naglowek';
-import { OknoImportu } from './OknoImportu';
+import { type Import, OknoImportu } from './OknoImportu';
 import { OknoUstawien } from './OknoUstawien';
 import { OknoZamowienia } from './OknoZamowienia';
 import { PanelRozkroju } from './PanelRozkroju';
@@ -16,12 +18,22 @@ import { opisSynchronizacji, useSynchronizacja } from './Wspolne';
 import { Wydruk } from './Wydruk';
 
 /** CSV z Excela bywa zapisany w Windows-1250. */
-async function czytajPlik(plik: File): Promise<string> {
-  const bajty = await plik.arrayBuffer();
+function czytajTekst(bajty: ArrayBuffer): string {
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(bajty);
   } catch {
     return new TextDecoder('windows-1250').decode(bajty);
+  }
+}
+
+async function czytajPlik(plik: File): Promise<Import> {
+  try {
+    const bajty = await plik.arrayBuffer();
+    const tabela = /\.(csv|txt)$/i.test(plik.name) ? podzielTabele(czytajTekst(bajty)) : czytajListeRozkrojow(new Uint8Array(bajty));
+    return { nazwa: plik.name, tabela, blad: tabela.length === 0 ? 'Lista w pliku jest pusta.' : null };
+  } catch (e) {
+    if (!(e instanceof BladPliku)) console.error(e);
+    return { nazwa: plik.name, tabela: [], blad: e instanceof BladPliku ? e.message : 'Nie udało się odczytać pliku.' };
   }
 }
 
@@ -43,7 +55,7 @@ export function EkranZlecenia({ id }: { id: string }) {
 function Zlecenie({ zapis }: { zapis: string }) {
   const { zlecenie, materialId, zaznaczony, przeszlosc, przyszlosc } = useZlecenie();
   const { wynik, blad, liczy } = useRozkroj(zlecenie);
-  const [importTekst, setImportTekst] = useState<string | null>(null);
+  const [doImportu, setDoImportu] = useState<Import | null>(null);
   const [ustawienia, setUstawienia] = useState<'edycja' | 'nowy' | null>(null);
   const [zamowienie, setZamowienie] = useState(false);
   const plik = useRef<HTMLInputElement>(null);
@@ -94,19 +106,18 @@ function Zlecenie({ zapis }: { zapis: string }) {
       <main className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)]">
         <section aria-label="Lista formatek" className="flex min-h-0 min-w-0 flex-col border-r border-linia">
           <div className="min-h-0 flex-1 overflow-auto pr-3 pl-2">
-            <TabelaFormatek wiersze={wiersze} zaznaczony={zaznaczony} uslojenie={material.uslojenie} niezmieszczone={new Map(rozkroj?.niezmieszczone.map((n) => [n.formatkaId, `Nie mieści się: ${n.sztuki} szt. ${n.powod}`]))} onWklejTabele={setImportTekst} />
+            <TabelaFormatek wiersze={wiersze} zaznaczony={zaznaczony} uslojenie={material.uslojenie} niezmieszczone={new Map(rozkroj?.niezmieszczone.map((n) => [n.formatkaId, `Nie mieści się: ${n.sztuki} szt. ${n.powod}`]))} onWklejTabele={(tekst) => { setDoImportu({ nazwa: 'Wklejona lista', tabela: podzielTabele(tekst), blad: null }); }} />
           </div>
           <div className="flex flex-none flex-wrap items-center gap-2 border-t border-linia px-6 py-2.5">
             <button type="button" className="przycisk" onClick={() => { const id = akcje.dodaj(); requestAnimationFrame(() => { document.querySelector<HTMLInputElement>(`[data-wiersz="${id}"][data-pole="opis"]`)?.focus(); }); }}>Dodaj formatkę</button>
-            <button type="button" className="przycisk" onClick={() => { setImportTekst(''); }}>Wklej z Excela</button>
-            <button type="button" className="przycisk" onClick={() => plik.current?.click()}>Wczytaj CSV</button>
-            <input ref={plik} type="file" accept=".csv,.txt,text/csv" hidden data-testid="plik-csv" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void czytajPlik(f).then(setImportTekst); }} />
+            <button type="button" className="przycisk" onClick={() => plik.current?.click()}>Wczytaj z pliku</button>
+            <input ref={plik} type="file" accept=".xlsx,.csv,.txt" hidden data-testid="plik-listy" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void czytajPlik(f).then(setDoImportu); }} />
             <span className="ml-auto text-[15px]"><strong>{sztuk} {odmien(sztuk, 'sztuka', 'sztuki', 'sztuk')}</strong> w {pozycje} {odmien(pozycje, 'pozycji', 'pozycjach', 'pozycjach')}</span>
           </div>
         </section>
         <PanelRozkroju key={materialId} rozkroj={rozkroj} okleina={metryOkleiny(formatki)} numery={numery} zaznaczony={zaznaczony} bledneWiersze={bledne} liczy={liczy} blad={blad} />
       </main>
-      {importTekst !== null ? <OknoImportu tekst={importTekst} onZamknij={() => { setImportTekst(null); }} /> : null}
+      {doImportu ? <OknoImportu zrodlo={doImportu} materialy={zlecenie.materialy} aktywnyId={materialId} onZamknij={() => { setDoImportu(null); }} /> : null}
       {ustawienia ? (
         <OknoUstawien material={ustawienia === 'nowy' ? pustyMaterial() : material} nowy={ustawienia === 'nowy'} ustawienia={u} resztki={ustawienia === 'nowy' ? [] : zlecenie.resztki.filter((r) => r.materialId === materialId)} onZamknij={() => { setUstawienia(null); }} />
       ) : null}

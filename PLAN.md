@@ -4,7 +4,7 @@
 
 - [x] Podstawa: projekt, testy, lint, budowanie
 - [x] Obliczenia: wymiary, okleina, rozkrój, kontrola wyniku, kolejność cięć
-- [x] Główny ekran: tabela z klawiaturą i cofaniem, wklejanie z Excela, import CSV, ustawienia, resztki, rysunek płyt, liczenie w Web Workerze
+- [x] Główny ekran: tabela z klawiaturą i cofaniem, wczytywanie listy z pliku Excel (zakładka „Lista rozkrojów skumulowany”) i CSV, ustawienia, resztki, rysunek płyt, liczenie w Web Workerze
 - [x] Zlecenia: lista, zapis offline, kopia zapasowa do JSON
 - [x] Wspólne zlecenia przez Dexie Cloud: logowanie kodem z e-maila, zaproszenie drugiej osoby, łączenie zmian zrobionych bez internetu
 - [x] Zamówienie: formularz Ergosfery, CSV, wydruk A4

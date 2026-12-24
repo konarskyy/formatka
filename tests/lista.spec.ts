@@ -1,11 +1,10 @@
 import { expect, type Page } from '@playwright/test';
-import { LISTA, test } from './dane';
+import { LISTA, plikZProgramu, test, wczytajListe } from './dane';
 
 const pole = (page: Page, nazwa: string, nr: number) => page.getByLabel(`${nazwa}, pozycja ${nr}`, { exact: true });
 
-async function wklejListe(page: Page) {
-  await page.getByRole('button', { name: 'Wklej z Excela' }).click();
-  await page.getByRole('textbox', { name: /Zaznacz komórki/ }).fill(LISTA);
+async function dodajListe(page: Page) {
+  await wczytajListe(page);
   await page.getByRole('button', { name: 'Dodaj 6 pozycji' }).click();
   await expect(page.getByText('1 płyta', { exact: true })).toBeVisible();
 }
@@ -37,8 +36,8 @@ test('wpisuje formatki samą klawiaturą', async ({ page }) => {
   await expect(page.getByRole('img', { name: 'Płyta 1, 4 formatek' })).toBeVisible();
 });
 
-test('wkleja listę z Excela razem z okleiną i pokazuje rozkrój', async ({ page }) => {
-  await wklejListe(page);
+test('wczytuje listę razem z okleiną i pokazuje rozkrój', async ({ page }) => {
+  await dodajListe(page);
   await expect(page.getByText('15 sztuk w 6 pozycjach')).toBeVisible();
   // 3 286 232 mm² formatek na płycie 2800 × 2070.
   await expect(page.getByText('56,7%', { exact: true })).toBeVisible();
@@ -57,19 +56,19 @@ test('wklejenie w komórkę tabeli otwiera podgląd', async ({ page }) => {
     dane.setData('text/plain', t);
     document.activeElement?.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dane, bubbles: true, cancelable: true }));
   }, LISTA);
-  await expect(page.getByRole('dialog', { name: 'Wklej z Excela lub CSV' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Wklejona lista' })).toBeVisible();
 });
 
 test('wczytuje CSV w kodowaniu Windows-1250', async ({ page }) => {
   // „Półka” w Windows-1250: ó = F3, ł = B3.
   const buffer = Buffer.concat([Buffer.from('Nazwa;D'), Buffer.from([0xb3]), Buffer.from('ugo'), Buffer.from([0x9c, 0xe6]), Buffer.from(';Szeroko'), Buffer.from([0x9c, 0xe6]), Buffer.from(';Sztuk\r\nP'), Buffer.from([0xf3, 0xb3]), Buffer.from('ka;564;490;2\r\n')]);
-  await page.getByTestId('plik-csv').setInputFiles({ name: 'lista.csv', mimeType: 'text/csv', buffer });
+  await page.getByTestId('plik-listy').setInputFiles({ name: 'lista.csv', mimeType: 'text/csv', buffer });
   await page.getByRole('button', { name: 'Dodaj 1 pozycję' }).click();
   await expect(pole(page, 'Opis', 1)).toHaveValue('Półka');
 });
 
 test('błędny wymiar i za duża formatka są opisane i nie znikają', async ({ page }) => {
-  await wklejListe(page);
+  await dodajListe(page);
   await pole(page, 'Długość', 1).fill('abc');
   await expect(page.getByText('Rozkrój nie obejmuje 1 pozycji z błędem.')).toBeVisible();
   await pole(page, 'Długość', 1).fill('3000');
@@ -78,7 +77,7 @@ test('błędny wymiar i za duża formatka są opisane i nie znikają', async ({ 
 });
 
 test('cofa, ponawia, duplikuje i usuwa', async ({ page }) => {
-  await wklejListe(page);
+  await dodajListe(page);
   await page.getByRole('button', { name: 'Usuń pozycję 1' }).click();
   await expect(pole(page, 'Opis', 1)).toHaveValue('Wieniec');
   await page.keyboard.press('ControlOrMeta+z');
@@ -91,7 +90,7 @@ test('cofa, ponawia, duplikuje i usuwa', async ({ page }) => {
 });
 
 test('zmienia płytę, okleinę i korzysta z resztki', async ({ page }) => {
-  await wklejListe(page);
+  await dodajListe(page);
   await page.getByRole('button', { name: 'Okleina i obrót, pozycja 4' }).click();
   await page.getByLabel('Długa, górna').selectOption('2');
   await page.getByRole('button', { name: 'Zamknij' }).click();
@@ -111,11 +110,40 @@ test('zmienia płytę, okleinę i korzysta z resztki', async ({ page }) => {
 });
 
 test('drugi materiał ma osobną listę', async ({ page }) => {
-  await wklejListe(page);
+  await dodajListe(page);
   await page.getByRole('button', { name: 'Dodaj płytę' }).click();
   await page.getByLabel('Kod i nazwa płyty').fill('Dąb 18');
   await page.getByRole('button', { name: 'Zapisz' }).click();
   await expect(page.getByText('0 sztuk w 0 pozycjach')).toBeVisible();
   await page.getByLabel('Płyta', { exact: true }).selectOption({ label: 'Płyta 18 mm' });
   await expect(page.getByText('15 sztuk w 6 pozycjach')).toBeVisible();
+});
+
+test('wczytuje zakładkę z pliku Excel i rozdziela formatki na płyty według grubości', async ({ page }) => {
+  await page.getByTestId('plik-listy').setInputFiles({ name: 'szafka.xlsx', mimeType: 'application/octet-stream', buffer: await plikZProgramu() });
+  const okno = page.getByRole('dialog', { name: 'szafka.xlsx' });
+  await expect(okno.getByText('Zła zakładka')).toHaveCount(0);
+  // Drzwi mają tę samą grubość co korpus, ale mogą być z innej płyty.
+  await okno.getByLabel('Płyta dla pozycji 4').selectOption({ label: 'Nowa: Płyta 18 mm (2)' });
+  await okno.getByRole('button', { name: 'Dodaj 4 pozycje' }).click();
+
+  const plyta = page.getByLabel('Płyta', { exact: true });
+  await expect(plyta.locator('option')).toHaveText(['Płyta 18 mm', 'Płyta 36 mm', 'Płyta 3 mm', 'Płyta 18 mm (2)']);
+  await expect(page.getByText('2 sztuki w 1 pozycji')).toBeVisible();
+  await expect(pole(page, 'Długość', 1)).toHaveValue('1200');
+  await plyta.selectOption({ label: 'Płyta 3 mm' });
+  await expect(pole(page, 'Opis', 1)).toHaveValue('Ścianka tylna korpusu');
+  await expect(page.getByRole('img', { name: 'Płyta 1, 1 formatek' })).toBeVisible();
+  await plyta.selectOption({ label: 'Płyta 18 mm (2)' });
+  await expect(pole(page, 'Szerokość', 1)).toHaveValue('396,5');
+
+  // Całe wczytanie to jeden krok cofania.
+  await page.getByRole('button', { name: 'Cofnij' }).click();
+  await expect(plyta).toHaveCount(0);
+  await expect(page.getByText('0 sztuk w 0 pozycjach')).toBeVisible();
+});
+
+test('plik bez właściwej zakładki niczego nie dodaje', async ({ page }) => {
+  await page.getByTestId('plik-listy').setInputFiles({ name: 'inny.xlsx', mimeType: 'application/octet-stream', buffer: await plikZProgramu('Arkusz') });
+  await expect(page.getByRole('alert')).toHaveText('W pliku nie ma zakładki „Lista rozkrojów skumulowany”. Zakładki w pliku: „Lista rozkrojów”, „Arkusz”.');
 });

@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { LISTA, test } from './dane';
+import { test, wczytajListe } from './dane';
 
 test('po pierwszym otwarciu działa bez internetu, razem z rozkrojem', async ({ page, context }) => {
   await page.goto('/');
@@ -7,8 +7,7 @@ test('po pierwszym otwarciu działa bez internetu, razem z rozkrojem', async ({ 
   await context.setOffline(true);
   await page.reload();
   await page.getByRole('button', { name: 'Nowe zlecenie' }).click();
-  await page.getByRole('button', { name: 'Wklej z Excela' }).click();
-  await page.getByRole('textbox', { name: /Zaznacz komórki/ }).fill(LISTA);
+  await wczytajListe(page);
   await page.getByRole('button', { name: 'Dodaj 6 pozycji' }).click();
   await expect(page.getByText('1 płyta', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Zamów w Ergosferze' }).click();

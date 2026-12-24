@@ -88,11 +88,13 @@ export const akcje = {
     return nowe;
   },
   usun: (id: string) => { zmien((z) => ({ ...z, wiersze: z.wiersze.filter((w) => w.id !== id) }), null, { zaznaczony: null }); },
-  importuj: (wiersze: Omit<Wiersz, 'id' | 'materialId'>[]) => {
-    const { materialId } = useZlecenie.getState();
+  /** Dopisuje formatki i nowe płyty jednym krokiem cofania. */
+  importuj: (wiersze: Omit<Wiersz, 'id'>[], nowePlyty: Material[]) => {
+    const uzyte = new Set(wiersze.map((w) => w.materialId));
     zmien((z) => ({
       ...z,
-      wiersze: [...z.wiersze.filter((w) => w.materialId !== materialId || !czyPusty(w)), ...wiersze.map((w) => nowyWiersz(noweId(), materialId, w))],
+      materialy: [...z.materialy, ...nowePlyty],
+      wiersze: [...z.wiersze.filter((w) => !uzyte.has(w.materialId) || !czyPusty(w)), ...wiersze.map((w) => nowyWiersz(noweId(), w.materialId, w))],
     }));
   },
   ustawObrzeze: (materialId: string, obrzeze: string) => {
