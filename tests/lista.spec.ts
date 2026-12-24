@@ -42,7 +42,7 @@ test('wczytuje listę razem z okleiną i pokazuje rozkrój', async ({ page }) =>
   // 3 286 232 mm² formatek na płycie 2800 × 2070.
   await expect(page.getByText('56,7%', { exact: true })).toBeVisible();
   await expect(page.getByText('okleiny 42x2')).toBeVisible();
-  await expect(pole(page, 'Uwagi', 1)).toHaveValue('frez na plecy');
+  await expect(pole(page, 'Cechy', 1)).toHaveValue('frez na plecy na 520');
   // Cały główny ekran mieści się bez przewijania na boki.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight)).toBe(true);
   await page.getByRole('button', { name: 'Kolejność cięć' }).click();

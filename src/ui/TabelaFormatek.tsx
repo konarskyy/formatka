@@ -9,7 +9,7 @@ const POLA = [
   { pole: 'dlugosc', nazwa: 'Długość' },
   { pole: 'szerokosc', nazwa: 'Szerokość' },
   { pole: 'sztuki', nazwa: 'Sztuk' },
-  { pole: 'uwagi', nazwa: 'Uwagi dla Ergosfery' },
+  { pole: 'uwagi', nazwa: 'Cechy' },
 ] as const;
 type Pole = (typeof POLA)[number]['pole'];
 const LICZBOWE: readonly Pole[] = ['dlugosc', 'szerokosc', 'sztuki'];
@@ -94,7 +94,7 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmi
             <th scope="col" className={`${TH} text-right`}>Grubość</th>
             <th scope="col" className={`${TH} text-right`}>Sztuk</th>
             <th scope="col" className={TH}>Okleina</th>
-            <th scope="col" className={`${TH} text-left`}>Uwagi dla Ergosfery</th>
+            <th scope="col" className={`${TH} text-left`}>Cechy elementu</th>
             <th scope="col" className={TH}><span className="sr-only">Działania</span></th>
           </tr>
         </thead>
@@ -120,7 +120,7 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmi
                     <IkonaOkleiny krawedzie={w.krawedzie} />
                   </button>
                 </td>
-                <td className={td}>{komorka(w, nr, 'uwagi', 'Uwagi', undefined)}</td>
+                <td className={td}>{komorka(w, nr, 'uwagi', 'Cechy', undefined)}</td>
                 <td className={td}>
                   <div className="flex justify-end">
                     <button type="button" aria-label={`Duplikuj pozycję ${nr + 1}`} title="Duplikuj (⌘D)" className="p-1.5 hover:bg-odpad" onClick={() => { skocz(akcje.duplikuj(w.id), 'dlugosc'); }}>

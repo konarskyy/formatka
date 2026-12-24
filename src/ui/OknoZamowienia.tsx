@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { naCsv } from '../core/eksport/csv';
 import { opisPlyty, podzielNaFormularze, wypelnijFormularz } from '../core/eksport/ergosfera';
+import { brakWCechach } from '../core/lista/cechy';
+import { czyPusty } from '../core/lista/wiersz';
 import { podsumujWiersze, type Zlecenie } from '../core/lista/zlecenie';
 import { wzorObrzeza, wzorPlyty } from '../core/model/nazwaPlyty';
 import type { Formatka, Material } from '../core/model/schemat';
@@ -9,6 +11,7 @@ import type { Kontakt } from '../db/baza';
 import { czytajKontakt, zapiszKontakt } from '../db/zlecenia';
 import { akcje } from '../store/zlecenie';
 import szablonUrl from '../szablony/ergosfera.xlsx?url';
+import { CechyElementu } from './CechyElementu';
 import { odmien } from './format';
 import { Okno } from './Okno';
 import { pobierz } from './pobierz';
@@ -64,18 +67,19 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
       {zlecenie.materialy.map((m) => {
         const wiersze = zlecenie.wiersze.filter((w) => w.materialId === m.id);
         const { formatki, bledne, pozycje, sztuki } = podsumujWiersze(wiersze);
-        const zUwagami = formatki.filter((f) => f.uwagi.trim() !== '').reduce((s, f) => s + f.sztuki, 0);
+        const zCechami = formatki.filter((f) => f.uwagi.trim() !== '').reduce((s, f) => s + f.sztuki, 0);
         const okleina = formatki.some(maOkleine);
         const przeszkoda = pozycje === 0 ? 'Lista jest pusta.'
           : bledne > 0 ? `Popraw pozycje z błędem: ${bledne}.`
           : !gotowe ? 'Czekam na przeliczenie rozkroju.'
           : (rozkroje.find((r) => r.materialId === m.id)?.niezmieszczone.length ?? 0) > 0 ? 'Popraw formatki, które nie mieszczą się na płycie.'
+          : formatki.some((f) => brakWCechach(f.uwagi) !== null) ? 'Uzupełnij cechy elementów.'
           : wzorPlyty(m) === '' ? 'Wpisz wzór płyty.'
           : !potwierdzone ? 'Potwierdź wymiary.' : null;
         return (
           <section key={m.id} aria-label={m.nazwa} className="mt-5 border-t-2 border-tusz pt-3">
             <h3 className="text-xl font-bold">{opisPlyty(m)}</h3>
-            <p className="text-[15px]">W pliku: {sztuki} {odmien(sztuki, 'sztuka', 'sztuki', 'sztuk')} w {pozycje} {odmien(pozycje, 'pozycji', 'pozycjach', 'pozycjach')}, z uwagami {zUwagami} {odmien(zUwagami, 'sztuka', 'sztuki', 'sztuk')}.</p>
+            <p className="text-[15px]">W pliku: {sztuki} {odmien(sztuki, 'sztuka', 'sztuki', 'sztuk')} w {pozycje} {odmien(pozycje, 'pozycji', 'pozycjach', 'pozycjach')}, z cechami {zCechami} {odmien(zCechami, 'sztuka', 'sztuki', 'sztuk')}.</p>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
               <label className="font-semibold">Wzór płyty
                 <input className="pole mt-1 font-normal" placeholder="np. Egger W960 SM" value={wzorPlyty(m)} onChange={(e) => { akcje.ustawWzor(m.id, e.target.value); }} onBlur={akcje.zakonczPole} />
@@ -84,6 +88,14 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
                 <input className="pole mt-1 font-normal" placeholder={okleina && wzorPlyty(m) !== '' ? `jak płyta: ${wzorPlyty(m)}` : ''} value={m.obrzeze} onChange={(e) => { akcje.ustawObrzeze(m.id, e.target.value); }} onBlur={akcje.zakonczPole} />
               </label>
             </div>
+            {pozycje > 0 ? (
+              <>
+                <h4 className="mt-4 font-semibold">Cechy elementów</h4>
+                <ul className="mt-1 border-t border-linia">
+                  {wiersze.map((w, i) => (czyPusty(w) ? null : <CechyElementu key={w.id} wiersz={w} nr={i + 1} />))}
+                </ul>
+              </>
+            ) : null}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button type="button" className="przycisk przycisk-glowny" disabled={przeszkoda !== null || !kontakt} onClick={() => void zapisz(m)}>Zapisz plik Excel</button>
               <button type="button" className="przycisk" disabled={pozycje === 0} onClick={() => { pobierz(`${zlecenie.nazwa} ${m.nazwa}.csv`, naCsv(wiersze, m.grubosc), 'text/csv;charset=utf-8'); }}>Zapisz CSV</button>

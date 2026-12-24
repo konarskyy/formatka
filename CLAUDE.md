@@ -46,6 +46,7 @@ Po każdej części uruchom wszystkie cztery pierwsze.
 - `src/db/zlecenia.ts` zapisuje automatycznie tylko zmienione pola, a zmiany z bazy łączy z ekranem przez `polacz`. Kopia zapasowa nigdy nie nadpisuje zleceń z listy.
 - `src/szablony/ergosfera.xlsx` to pusty formularz bez danych firmy: 120 pozycji, poprawione formuły, wymiary w formacie `General` (format `0` ukrywał ułamki). `eksport/ergosfera.ts` wpisuje wartości prosto do XML, a testy czytają plik przez ExcelJS.
 - W formularzu wzór płyty (np. „Egger W960 SM”) trafia do C13 i, gdy pole obrzeża jest puste, także do C14. Bez wzoru płyty zamówienia nie da się zapisać (`core/model/nazwaPlyty.ts`).
+- Cechy elementu (frez na plecy, nawierty na puszki, rząd otworów, frez na listwę LED, inne) wybiera się w oknie zamówienia. Są zapisane jako tekst w `uwagi` i trafiają do kolumny K (`core/lista/cechy.ts`). Tekst nierozpoznany zostaje jako „inne”.
 - Zamówienia z błędem, za dużą formatką albo bez potwierdzenia wymiarów nie da się zapisać.
 
 ## Strona

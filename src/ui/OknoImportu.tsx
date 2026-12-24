@@ -17,7 +17,7 @@ export interface Import {
 
 const NAZWY: Record<PoleImportu, string> = {
   opis: 'Opis', dlugosc: 'Długość', szerokosc: 'Szerokość', sztuki: 'Sztuk', grubosc: 'Grubość', dluga1: 'Okleina długa 1', dluga2: 'Okleina długa 2',
-  krotka1: 'Okleina krótka 1', krotka2: 'Okleina krótka 2', uwagi: 'Uwagi',
+  krotka1: 'Okleina krótka 1', krotka2: 'Okleina krótka 2', uwagi: 'Cechy elementu',
 };
 
 const POMIN = 'pomin';

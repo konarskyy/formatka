@@ -1,6 +1,6 @@
 import { czyPusty, type Wiersz } from '../lista/wiersz';
 
-const NAGLOWEK = ['Opis', 'Długość', 'Szerokość', 'Grubość', 'Sztuk', 'Oklejanie', '', '', '', 'Uwagi'];
+const NAGLOWEK = ['Opis', 'Długość', 'Szerokość', 'Grubość', 'Sztuk', 'Oklejanie', '', '', '', 'Cecha elementu'];
 const komorka = (t: string) => (/[;"\n\r]/.test(t) ? `"${t.replaceAll('"', '""')}"` : t);
 
 /** CSV dla polskiego Excela: średniki, przecinek dziesiętny i BOM. Ten sam plik można wczytać z powrotem. */

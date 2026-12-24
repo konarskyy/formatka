@@ -67,6 +67,26 @@ test('zapisuje formularz Ergosfery dopiero po uzupełnieniu danych', async ({ pa
   await expect(page.getByLabel('Obrzeże, kod i nazwa')).toHaveAttribute('placeholder', 'jak płyta: Egger W960 SM');
   await expect(zapisz).toBeDisabled();
   await page.getByLabel(/^Potwierdzam/).check();
+
+  await page.getByRole('button', { name: /^1 Bok/ }).click();
+  const bok = page.getByRole('group', { name: 'Cechy elementu, pozycja 1' });
+  await expect(bok.getByLabel('Frez na plecy', { exact: true })).toBeChecked();
+  await bok.getByLabel('Frez na plecy na').fill('');
+  await expect(page.getByText('Uzupełnij cechy elementów.')).toBeVisible();
+  await expect(zapisz).toBeDisabled();
+  await bok.getByLabel('Frez na plecy na').fill('510');
+  await bok.getByLabel('Rząd otworów').check();
+  await bok.getByLabel('Frez na listwę LED').check();
+  await bok.getByLabel('Inne', { exact: true }).check();
+  await bok.getByLabel('Inna cecha').pressSequentially('zaokrąglić róg');
+  await page.getByRole('button', { name: /^5 Front/ }).click();
+  const front = page.getByRole('group', { name: 'Cechy elementu, pozycja 5' });
+  await front.getByLabel('Rząd otworów').check();
+  await front.getByLabel('Rząd otworów').uncheck();
+  await front.getByLabel('Nawierty na puszki zawiasów').check();
+  await expect(zapisz).toBeDisabled();
+  await front.getByLabel('Liczba nawiertów na element').fill('2');
+
   const pobranie = page.waitForEvent('download');
   await zapisz.click();
   const plik = await pobranie;
@@ -77,7 +97,8 @@ test('zapisuje formularz Ergosfery dopiero po uzupełnieniu danych', async ({ pa
   const s = w.worksheets[0];
   if (!s) throw new Error('brak arkusza');
   expect(['C5', 'C9', 'C10', 'C13', 'C14'].map((a) => s.getCell(a).value)).toEqual(['Firma testowa', '28.12.2026', 'Kuchnia: góra', 'Egger W960 SM, 18 mm', 'Egger W960 SM']);
-  expect(['B', 'C', 'D', 'E', 'G', 'K'].map((k) => s.getCell(`${k}20`).value)).toEqual(['Bok', 720, 505, 4, 1, 'frez na plecy']);
+  expect(['B', 'C', 'D', 'E', 'G', 'K'].map((k) => s.getCell(`${k}20`).value)).toEqual(['Bok', 720, 505, 4, 1, 'frez na plecy na 510, rząd otworów, frez na listwę LED, zaokrąglić róg']);
+  expect(s.getCell('K24').value).toBe('nawierty na puszki zawiasów: 2 szt. na element');
   expect([20, 21, 22, 23, 24, 25].reduce((suma, r) => suma + Number(s.getCell(`E${r}`).value), 0)).toBe(15);
 
   // Za duża formatka blokuje zamówienie.
@@ -104,12 +125,12 @@ test('dwa okna zmieniają jednocześnie różne pozycje i nic nie ginie', async 
   await Promise.all([
     page.getByLabel('Sztuk, pozycja 1', { exact: true }).fill('9'),
     // W jednym oknie po kolei, bo dwa pola naraz nie mogą mieć kursora.
-    drugie.getByLabel('Sztuk, pozycja 2', { exact: true }).fill('8').then(() => drugie.getByLabel('Uwagi, pozycja 1', { exact: true }).fill('nowa uwaga')),
+    drugie.getByLabel('Sztuk, pozycja 2', { exact: true }).fill('8').then(() => drugie.getByLabel('Cechy, pozycja 1', { exact: true }).fill('nowa uwaga')),
   ]);
   for (const p of [page, drugie]) {
     await expect(p.getByLabel('Sztuk, pozycja 1', { exact: true })).toHaveValue('9');
     await expect(p.getByLabel('Sztuk, pozycja 2', { exact: true })).toHaveValue('8');
-    await expect(p.getByLabel('Uwagi, pozycja 1', { exact: true })).toHaveValue('nowa uwaga');
+    await expect(p.getByLabel('Cechy, pozycja 1', { exact: true })).toHaveValue('nowa uwaga');
   }
   await page.reload();
   await expect(page.getByLabel('Sztuk, pozycja 2', { exact: true })).toHaveValue('8');

@@ -4,7 +4,7 @@ import { type Page, test as base } from '@playwright/test';
 /** Przykładowe korpusy skopiowane tak, jak kopiuje je Excel. */
 export const LISTA = [
   'Opis\tDługość\tSzerokość\tIlość\tOklejanie\t\t\t\tCecha elementu',
-  'Bok\t720\t505\t4\t1\t\t\t\tfrez na plecy',
+  'Bok\t720\t505\t4\t1\t\t\t\tfrez na plecy na 520',
   'Wieniec\t564\t505\t2\t1\t\t\t\t',
   'Półka\t564\t490\t2\t1\t\t\t\t',
   'Listwa\t564\t100\t4\t\t\t\t\t',

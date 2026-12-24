@@ -1,0 +1,55 @@
+import { useState } from 'react';
+import { brakWCechach, type Cechy, czytajCechy, LISTA_CECH, zapiszCechy } from '../core/lista/cechy';
+import type { Wiersz } from '../core/lista/wiersz';
+import { akcje } from '../store/zlecenie';
+
+/** Jedna pozycja zamówienia. Po kliknięciu rozwija się lista cech do zaznaczenia. */
+export function CechyElementu({ wiersz, nr }: { wiersz: Wiersz; nr: number }) {
+  const [otwarte, setOtwarte] = useState(false);
+  const brak = brakWCechach(wiersz.uwagi);
+  return (
+    <li className="border-b border-linia">
+      <button type="button" aria-expanded={otwarte} className="grid w-full grid-cols-[2rem_1fr_1fr_auto] items-start gap-2 px-1 py-2 text-left text-[15px] hover:bg-odpad" onClick={() => { setOtwarte(!otwarte); }}>
+        <span className="text-right text-szary">{nr}</span>
+        <span>{wiersz.opis || 'Formatka'} <strong className="whitespace-nowrap">{wiersz.dlugosc} × {wiersz.szerokosc}</strong></span>
+        <span className={brak ? 'font-semibold text-blad' : ''}>{brak ?? wiersz.uwagi}</span>
+        <span className="font-semibold text-okleina underline">{otwarte ? 'Zwiń' : wiersz.uwagi === '' ? 'Dodaj cechy' : 'Zmień cechy'}</span>
+      </button>
+      {otwarte ? <Wybor wiersz={wiersz} nr={nr} /> : null}
+    </li>
+  );
+}
+
+function Wybor({ wiersz, nr }: { wiersz: Wiersz; nr: number }) {
+  // Osobny stan pozwala zaznaczyć „Inne” przed wpisaniem treści i nie ucina spacji podczas pisania.
+  const [cechy, setCechy] = useState<Cechy>(() => czytajCechy(wiersz.uwagi));
+  const ustaw = (nowe: Cechy) => {
+    setCechy(nowe);
+    akcje.edytuj(wiersz.id, 'uwagi', zapiszCechy(nowe));
+  };
+  return (
+    <fieldset className="flex flex-col gap-2 pb-3 pl-11">
+      <legend className="sr-only">Cechy elementu, pozycja {nr}</legend>
+      {LISTA_CECH.map(({ klucz, nazwa, pole }) => (
+        <div key={klucz} className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1">
+          <label className="flex items-center gap-3">
+            <input type="checkbox" className="size-5 accent-tusz" checked={cechy[klucz] !== undefined} onChange={(e) => {
+              const reszta: Cechy = Object.fromEntries(Object.entries(cechy).filter(([k]) => k !== klucz));
+              ustaw(e.target.checked ? { ...reszta, [klucz]: '' } : reszta);
+              akcje.zakonczPole();
+            }} />
+            {nazwa}
+          </label>
+          {pole && cechy[klucz] !== undefined ? (
+            <span className={`flex items-center gap-2 ${klucz === 'inne' ? 'min-w-60 flex-1' : ''}`}>
+              {pole.przed}
+              <input autoFocus={cechy[klucz] === ''} aria-label={pole.opis} placeholder={klucz === 'inne' ? '' : '…'} inputMode={klucz === 'inne' ? 'text' : klucz === 'puszki' ? 'numeric' : 'decimal'} className={`pole ${klucz === 'inne' ? '' : 'w-24'}`} value={cechy[klucz]}
+                onChange={(e) => { ustaw({ ...cechy, [klucz]: klucz === 'puszki' ? e.target.value.replace(/\D/g, '') : e.target.value }); }} onBlur={akcje.zakonczPole} />
+              {pole.po}
+            </span>
+          ) : null}
+        </div>
+      ))}
+    </fieldset>
+  );
+}
