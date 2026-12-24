@@ -23,10 +23,10 @@ export function Wydruk({ zlecenie, rozkroje }: { zlecenie: Zlecenie; rozkroje: R
             <p className="mb-2 text-sm">{rozkroj.liczbaPlyt} {odmien(rozkroj.liczbaPlyt, 'płyta', 'płyty', 'płyt')} {m.plyta.dlugosc} × {m.plyta.szerokosc}, wykorzystanie {liczba(rozkroj.wykorzystanie * 100, 1)}%, rzaz {zlecenie.ustawienia.rzaz}, obrzynanie {zlecenie.ustawienia.obrzynanie}</p>
             {brak > 0 ? <p className="mb-2 font-bold">Nie mieści się: {brak} {odmien(brak, 'sztuka', 'sztuki', 'sztuk')}</p> : null}
             <table className="w-full text-sm">
-              <thead><tr className="border-b-2 border-tusz text-left"><th className="w-8">Lp</th><th>Opis</th><th className="text-right">Długość</th><th className="text-right">Szerokość</th><th className="pr-4 text-right">Sztuk</th><th>Okleina</th><th>Uwagi</th></tr></thead>
+              <thead><tr className="border-b-2 border-tusz text-left"><th className="w-8">Lp</th><th>Opis</th><th className="text-right">Długość</th><th className="text-right">Szerokość</th><th className="text-right">Grubość</th><th className="pr-4 text-right">Sztuk</th><th>Okleina</th><th>Uwagi</th></tr></thead>
               <tbody>
                 {wiersze.map((w, i) => (czyPusty(w) ? null : (
-                  <tr key={w.id} className="break-inside-avoid border-b border-linia"><td>{i + 1}</td><td>{w.opis}</td><td className="text-right font-semibold">{w.dlugosc}</td><td className="text-right font-semibold">{w.szerokosc}</td><td className="pr-4 text-right font-semibold">{w.sztuki}</td><td><span className="flex items-center gap-2"><IkonaOkleiny krawedzie={w.krawedzie} />{[...new Set(w.krawedzie.filter(Boolean))].join(', ')}</span></td><td>{w.uwagi}</td></tr>
+                  <tr key={w.id} className="break-inside-avoid border-b border-linia"><td>{i + 1}</td><td>{w.opis}</td><td className="text-right font-semibold">{w.dlugosc}</td><td className="text-right font-semibold">{w.szerokosc}</td><td className="text-right">{String(m.grubosc).replace('.', ',')}</td><td className="pr-4 text-right font-semibold">{w.sztuki}</td><td><span className="flex items-center gap-2"><IkonaOkleiny krawedzie={w.krawedzie} />{[...new Set(w.krawedzie.filter(Boolean))].join(', ')}</span></td><td>{w.uwagi}</td></tr>
                 )))}
               </tbody>
             </table>

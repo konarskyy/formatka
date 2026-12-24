@@ -116,6 +116,7 @@ test('drugi materiał ma osobną listę', async ({ page }) => {
   await page.getByRole('button', { name: 'Zapisz' }).click();
   await expect(page.getByText('0 sztuk w 0 pozycjach')).toBeVisible();
   await page.getByLabel('Płyta', { exact: true }).selectOption({ label: 'Płyta 18 mm' });
+  await expect(page.getByLabel('Płyta', { exact: true }).locator('option')).toHaveText(['Płyta 18 mm', 'Dąb 18, 18 mm']);
   await expect(page.getByText('15 sztuk w 6 pozycjach')).toBeVisible();
 });
 
@@ -134,7 +135,9 @@ test('wczytuje zakładkę z pliku Excel i rozdziela formatki na płyty według g
   // Wieniec 36 mm to dwie sztuki z płyty 18 mm.
   await expect(pole(page, 'Opis', 2)).toHaveValue('Wieniec dolny (36 z 2 × 18)');
   await expect(pole(page, 'Sztuk', 2)).toHaveValue('2');
+  await expect(page.getByRole('cell', { name: '18', exact: true })).toHaveCount(2);
   await plyta.selectOption({ label: 'Płyta 3 mm' });
+  await expect(page.getByRole('cell', { name: '3', exact: true })).toHaveCount(1);
   await expect(pole(page, 'Opis', 1)).toHaveValue('Ścianka tylna korpusu');
   await expect(page.getByRole('img', { name: 'Płyta 1, 1 formatek' })).toBeVisible();
   await plyta.selectOption({ label: 'Płyta 18 mm (2)' });

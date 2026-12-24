@@ -67,10 +67,11 @@ describe('formularz Ergosfery', () => {
 });
 
 it('CSV wczytuje się z powrotem bez zmian', () => {
-  const tabela = podzielTabele(naCsv(wiersze));
+  const tabela = podzielTabele(naCsv(wiersze, 18.5));
   const { mapowanie, poczatek } = zgadnijMapowanie(tabela);
   const wynik = importuj(tabela, mapowanie, poczatek);
   expect(wynik.wiersze.map((w, i) => nowyWiersz(wiersze[i]?.id ?? '', 'm', w.dane))).toEqual(wiersze);
+  expect(wynik.wiersze.map((w) => w.grubosc)).toEqual(['18,5', '18,5']);
   expect(wynik.ostrzezenia).toEqual([]);
 });
 

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { dobierzPlyte, importuj, type Mapowanie, type PoleImportu, rozwarstwij, warstwy, zgadnijMapowanie } from '../core/import/tabela';
+import { opisPlyty } from '../core/eksport/ergosfera';
 import { czytajLiczbe } from '../core/lista/wiersz';
 import { type Material, MaterialSchemat, PLYTA_DOMYSLNA } from '../core/model/schemat';
 import { akcje, pustyMaterial } from '../store/zlecenie';
@@ -82,7 +83,7 @@ export function OknoImportu({ zrodlo: { nazwa, tabela, blad }, materialy, aktywn
                 <td className="px-2 py-1">
                   <select aria-label={`Płyta dla pozycji ${i + 1}`} aria-invalid={wybor === ''} className="pole h-9 min-w-52 text-[15px]" value={wybor} onChange={(e) => { setWybrane({ ...wybrane, [i]: e.target.value }); }}>
                     {wybor === '' ? <option value="">Wybierz płytę</option> : null}
-                    {pasujace.map((m) => <option key={m.id} value={m.id}>{m.nazwa}</option>)}
+                    {pasujace.map((m) => <option key={m.id} value={m.id}>{opisPlyty(m)}</option>)}
                     {nowa !== null ? <option value={nowa}>{`Nowa: ${nazwaNowej(nowa.slice(NOWA.length), materialy)}`}</option> : null}
                     <option value={POMIN}>Pomiń</option>
                   </select>

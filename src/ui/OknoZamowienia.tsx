@@ -78,7 +78,7 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
             </label>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button type="button" className="przycisk przycisk-glowny" disabled={przeszkoda !== null || !kontakt} onClick={() => void zapisz(m)}>Zapisz plik Excel</button>
-              <button type="button" className="przycisk" disabled={pozycje === 0} onClick={() => { pobierz(`${zlecenie.nazwa} ${m.nazwa}.csv`, naCsv(wiersze), 'text/csv;charset=utf-8'); }}>Zapisz CSV</button>
+              <button type="button" className="przycisk" disabled={pozycje === 0} onClick={() => { pobierz(`${zlecenie.nazwa} ${m.nazwa}.csv`, naCsv(wiersze, m.grubosc), 'text/csv;charset=utf-8'); }}>Zapisz CSV</button>
               {przeszkoda ? <span className="text-[15px] font-semibold">{przeszkoda}</span> : null}
             </div>
           </section>

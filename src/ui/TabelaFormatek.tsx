@@ -1,4 +1,4 @@
-import { type ClipboardEvent, type KeyboardEvent, useRef, useState } from 'react';
+import { type ClipboardEvent, Fragment, type KeyboardEvent, useRef, useState } from 'react';
 import { czyPusty, naFormatke, type Wiersz } from '../core/lista/wiersz';
 import { akcje } from '../store/zlecenie';
 import { IkonaOkleiny } from './IkonaOkleiny';
@@ -19,11 +19,13 @@ interface Props {
   wiersze: Wiersz[];
   zaznaczony: string | null;
   uslojenie: boolean;
+  /** Grubość płyty w mm, wspólna dla całej listy. */
+  grubosc: number;
   niezmieszczone: ReadonlyMap<string, string>;
   onWklejTabele: (tekst: string) => void;
 }
 
-export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, niezmieszczone, onWklejTabele }: Props) {
+export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmieszczone, onWklejTabele }: Props) {
   const tabela = useRef<HTMLTableElement>(null);
   const [okleinaId, setOkleinaId] = useState<string | null>(null);
   const wOkleinie = wiersze.find((w) => w.id === okleinaId);
@@ -80,7 +82,7 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, niezmieszczone,
     <>
       <table ref={tabela} className="w-full min-w-[700px] table-fixed border-separate border-spacing-0">
         <colgroup>
-          <col className="w-[5%]" /><col className="w-[34%]" /><col className="w-[10%]" /><col className="w-[11%]" /><col className="w-[7%]" /><col className="w-[8%]" /><col className="w-[17%]" /><col className="w-[8%]" />
+          <col className="w-[5%]" /><col className="w-[26%]" /><col className="w-[10%]" /><col className="w-[11%]" /><col className="w-[9%]" /><col className="w-[7%]" /><col className="w-[8%]" /><col className="w-[16%]" /><col className="w-[8%]" />
         </colgroup>
         <thead>
           <tr>
@@ -88,6 +90,7 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, niezmieszczone,
             <th scope="col" className={`${TH} text-left`}>Opis</th>
             <th scope="col" className={`${TH} text-right`}>Długość</th>
             <th scope="col" className={`${TH} text-right`}>Szerokość</th>
+            <th scope="col" className={`${TH} text-right`}>Grubość</th>
             <th scope="col" className={`${TH} text-right`}>Sztuk</th>
             <th scope="col" className={TH}>Okleina</th>
             <th scope="col" className={`${TH} text-left`}>Uwagi dla Ergosfery</th>
@@ -104,7 +107,12 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, niezmieszczone,
                 <th scope="row" className={`${td} pr-2 text-right text-sm font-normal text-szary`}>{nr + 1}</th>
                 {POLA.slice(0, 4).map(({ pole, nazwa }) => {
                   const zaDuza = niezmieszczone.has(w.id) && (pole === 'dlugosc' || pole === 'szerokosc') ? '' : undefined;
-                  return <td key={pole} className={td}>{komorka(w, nr, pole, nazwa, pole in bledy ? '' : zaDuza)}</td>;
+                  return (
+                    <Fragment key={pole}>
+                      <td className={td}>{komorka(w, nr, pole, nazwa, pole in bledy ? '' : zaDuza)}</td>
+                      {pole === 'szerokosc' ? <td className={`${td} pr-2 text-right text-[17px]`} title="Grubość płyty. Zmienisz ją przyciskiem „Zmień”.">{czyPusty(w) ? '' : String(grubosc).replace('.', ',')}</td> : null}
+                    </Fragment>
+                  );
                 })}
                 <td className={td}>
                   <button type="button" aria-label={`Okleina i obrót, pozycja ${nr + 1}`} className="flex h-8 w-full items-center justify-center rounded-sm hover:bg-odpad" onClick={() => { akcje.zaznacz(w.id); setOkleinaId(w.id); }}>
@@ -126,7 +134,7 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, niezmieszczone,
               tekstBledu ? (
                 <tr key={`${w.id}-blad`}>
                   <td className="border-b border-linia" />
-                  <td colSpan={7} id={`blad-${w.id}`} className="border-b border-linia px-2 pb-1.5 text-[15px] font-semibold text-blad">{tekstBledu}</td>
+                  <td colSpan={8} id={`blad-${w.id}`} className="border-b border-linia px-2 pb-1.5 text-[15px] font-semibold text-blad">{tekstBledu}</td>
                 </tr>
               ) : null,
             ];
