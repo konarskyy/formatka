@@ -1,17 +1,37 @@
+import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 
-const CO_GODZINE = 60 * 60 * 1000;
+const CO_KWADRANS = 15 * 60 * 1000;
 
-export function NowaWersja() {
-  const { needRefresh: [jest, ustaw], updateServiceWorker } = useRegisterSW({
-    // Aplikacja z Docka bywa otwarta całymi dniami.
-    onRegisteredSW: (_adres, r) => { if (r) setInterval(() => { r.update().catch(() => undefined); }, CO_GODZINE); },
-  });
-  return jest ? (
+/** Na liście zleceń nic nie jest w trakcie wpisywania, więc nowa wersja włącza się sama. W zleceniu czeka na kliknięcie. */
+export function NowaWersja({ naLiscie }: { naLiscie: boolean }) {
+  const [rejestracja, setRejestracja] = useState<ServiceWorkerRegistration | null>(null);
+  const [odlozona, setOdlozona] = useState(false);
+  const { needRefresh: [jest], updateServiceWorker } = useRegisterSW({ onRegisteredSW: (_adres, r) => { setRejestracja(r ?? null); } });
+
+  useEffect(() => {
+    if (!rejestracja) return;
+    // Aplikacja z Docka bywa otwarta całymi dniami, więc sprawdza też po każdym powrocie do okna.
+    const sprawdz = () => { if (document.visibilityState === 'visible') rejestracja.update().catch(() => undefined); };
+    const zegar = setInterval(sprawdz, CO_KWADRANS);
+    window.addEventListener('focus', sprawdz);
+    document.addEventListener('visibilitychange', sprawdz);
+    return () => {
+      clearInterval(zegar);
+      window.removeEventListener('focus', sprawdz);
+      document.removeEventListener('visibilitychange', sprawdz);
+    };
+  }, [rejestracja]);
+
+  useEffect(() => {
+    if (jest && naLiscie && !document.querySelector('dialog[open]')) void updateServiceWorker();
+  }, [jest, naLiscie, updateServiceWorker]);
+
+  return jest && !odlozona ? (
     <div role="status" className="fixed right-5 bottom-20 z-20 flex items-center gap-3 rounded-md border-[1.5px] border-tusz bg-white p-4 print:hidden">
       <span className="font-semibold">Jest nowa wersja aplikacji.</span>
       <button type="button" className="przycisk przycisk-glowny" onClick={() => void updateServiceWorker()}>Odśwież</button>
-      <button type="button" className="przycisk" onClick={() => { ustaw(false); }}>Później</button>
+      <button type="button" className="przycisk" onClick={() => { setOdlozona(true); }}>Później</button>
     </div>
   ) : null;
 }

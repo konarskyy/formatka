@@ -16,5 +16,5 @@ export function App() {
   useEffect(pilnujWspolnych, []);
   useEffect(() => { przeniesZeStarejBazy().catch((e: unknown) => { console.error(e); }); }, []);
   const id = /^#\/zlecenie\/([\w-]+)$/.exec(adres)?.[1];
-  return <>{id ? <EkranZlecenia key={id} id={id} /> : <ListaZlecen />}<OknoLogowania /><NowaWersja /></>;
+  return <>{id ? <EkranZlecenia key={id} id={id} /> : <ListaZlecen />}<OknoLogowania /><NowaWersja naLiscie={!id} /></>;
 }

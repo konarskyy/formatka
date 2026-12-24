@@ -6,6 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   // Adresy względne, bo na GitHub Pages aplikacja jest w podkatalogu /formatka/.
   base: './',
+  define: { __WERSJA__: JSON.stringify(new Date().toISOString()) },
   plugins: [
     react(),
     tailwindcss(),

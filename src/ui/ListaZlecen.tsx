@@ -72,6 +72,7 @@ export function ListaZlecen() {
             }} />
           </div>
         </section>
+        <p className="mt-4 text-sm text-szary">Wersja aplikacji: {kiedy(__WERSJA__)}</p>
       </main>
       {doUsuniecia ? (
         <Okno tytul="Usunąć zlecenie?" onZamknij={() => { setDoUsuniecia(null); }}>

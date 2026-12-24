@@ -54,4 +54,4 @@ Po każdej części uruchom wszystkie cztery pierwsze.
 
 - Push na `main` uruchamia testy i publikuje aplikację na https://konarskyy.github.io/formatka/ (`.github/workflows/strona.yml`).
 - Nowy adres aplikacji trzeba dopuścić w bazie: `npx dexie-cloud whitelist <adres>`.
-- Aplikacja działa offline przez service workera. Nowa wersja czeka na kliknięcie „Odśwież”.
+- Aplikacja działa offline przez service workera. Nowa wersja włącza się sama na liście zleceń, a w otwartym zleceniu czeka na kliknięcie „Odśwież” (`ui/NowaWersja.tsx`). Datę wersji widać na dole listy zleceń.
