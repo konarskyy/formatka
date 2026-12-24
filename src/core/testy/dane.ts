@@ -1,6 +1,6 @@
 import { BEZ_OKLEINY, type Formatka, type Material, PLYTA_DOMYSLNA } from '../model/schemat';
 
-export const BIEL: Material = { id: 'biel', nazwa: 'Biel testowa', grubosc: 18, plyta: PLYTA_DOMYSLNA, cena: null, uslojenie: false };
+export const BIEL: Material = { id: 'biel', nazwa: 'Biel testowa', grubosc: 18, plyta: PLYTA_DOMYSLNA, cena: null, uslojenie: false, obrzeze: '' };
 
 export function formatka(id: string, dlugosc: number, szerokosc: number, sztuki: number, reszta: Partial<Formatka> = {}): Formatka {
   return { id, opis: '', dlugosc, szerokosc, sztuki, materialId: BIEL.id, obrot: true, oklejenie: BEZ_OKLEINY, uwagi: '', ...reszta };

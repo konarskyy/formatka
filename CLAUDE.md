@@ -36,3 +36,9 @@ Po każdej części uruchom wszystkie cztery pierwsze.
 - `szukanie.ts` porównuje strategie i poprawia układ stałą liczbą prób z ustalonym ziarnem, nigdy z limitem czasu. Kryteria: najmniej nieułożonych, najmniej nowych płyt, największa resztka, najkrótsze cięcie.
 - `kontrola.ts` sprawdza wynik niezależnie od algorytmu. Nie używaj w niej funkcji układających. Układ z błędem kończy się wyjątkiem, nie rysunkiem.
 - Formatka, której nie da się ułożyć, trafia do `niezmieszczone` z powodem. Nigdy jej nie pomijaj.
+
+## Zapis i zamówienie
+
+- `src/db/zlecenia.ts` zapisuje automatycznie tylko zmienione pola i wczytuje zmiany z innych okien. Kopia zapasowa nigdy nie nadpisuje zleceń z listy.
+- `src/szablony/ergosfera.xlsx` to pusty formularz bez danych firmy: 120 pozycji, poprawione formuły, wymiary w formacie `General` (format `0` ukrywał ułamki). `eksport/ergosfera.ts` wpisuje wartości prosto do XML, a testy czytają plik przez ExcelJS.
+- Zamówienia z błędem, za dużą formatką albo bez potwierdzenia wymiarów nie da się zapisać.

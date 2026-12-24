@@ -3,6 +3,7 @@ import { LISTA } from './dane';
 
 test('na telefonie strona nie rozjeżdża się na boki', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Nowe zlecenie' }).click();
   await page.getByRole('button', { name: 'Wklej z Excela' }).click();
   await page.getByRole('textbox', { name: /Zaznacz komórki/ }).fill(LISTA);
   await page.getByRole('button', { name: 'Dodaj 6 pozycji' }).click();

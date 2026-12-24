@@ -9,9 +9,10 @@ interface Props {
   numery: ReadonlyMap<string, number>;
   zaznaczony: string | null;
   onZaznacz: (id: string) => void;
+  className?: string;
 }
 
-export function RysunekPlyty({ arkusz: { arkusz: a, sztuki, wolne }, nr, numery, zaznaczony, onZaznacz }: Props) {
+export function RysunekPlyty({ arkusz: { arkusz: a, sztuki, wolne }, nr, numery, zaznaczony, onZaznacz, className = 'block max-h-[calc(100vh-330px)] min-h-60 w-full' }: Props) {
   const { dlugosc: L, szerokosc: S } = a;
   const px = Math.max(L, S * 1.2) / 560;
   const m = 20 * px;
@@ -19,7 +20,7 @@ export function RysunekPlyty({ arkusz: { arkusz: a, sztuki, wolne }, nr, numery,
   const podzialka = (dl: number) => Array.from({ length: Math.ceil(dl / CO_100_MM) - 1 }, (_, i) => (i + 1) * CO_100_MM);
   const kreska = (i: number) => (i % 5 === 4 ? 9 : 5) * px;
   return (
-    <svg role="img" aria-label={`Płyta ${nr}, ${sztuki.length} formatek`} viewBox={`${-m} ${-m} ${L + m + px} ${S + m + px}`} className="block max-h-[calc(100vh-330px)] min-h-60 w-full" preserveAspectRatio="xMinYMin meet">
+    <svg role="img" aria-label={`Płyta ${nr}, ${sztuki.length} formatek`} viewBox={`${-m} ${-m} ${L + m + px} ${S + m + px}`} className={className} preserveAspectRatio="xMinYMin meet">
       <rect x={0} y={-m} width={L} height={14 * px} className="fill-miarka" />
       <rect x={-m} y={0} width={14 * px} height={S} className="fill-miarka" />
       <path

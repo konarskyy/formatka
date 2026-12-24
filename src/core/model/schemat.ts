@@ -29,6 +29,8 @@ export const MaterialSchemat = z.object({
   plyta: z.object({ dlugosc: wymiar, szerokosc: wymiar }),
   cena: z.number().min(0, 'Cena nie może być ujemna.').nullable(),
   uslojenie: z.boolean(),
+  /** Kod i nazwa obrzeża do zamówienia. */
+  obrzeze: z.string().default(''),
 });
 
 export const FormatkaSchemat = z.object({

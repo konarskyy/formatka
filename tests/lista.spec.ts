@@ -15,6 +15,7 @@ test.beforeEach(async ({ page }) => {
   page.on('pageerror', (e) => bledy.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') bledy.push(m.text()); });
   await page.goto('/');
+  await page.getByRole('button', { name: 'Nowe zlecenie' }).click();
   await page.exposeFunction('bledyStrony', () => bledy);
 });
 

@@ -1,14 +1,7 @@
 import { create } from 'zustand';
 import { czyPusty, type Krawedzie, nowyWiersz, type Wiersz } from '../core/lista/wiersz';
+import type { Zlecenie } from '../core/lista/zlecenie';
 import { type Material, PLYTA_DOMYSLNA, type Resztka, type Ustawienia, USTAWIENIA_DOMYSLNE } from '../core/model/schemat';
-
-export interface Zlecenie {
-  nazwa: string;
-  materialy: Material[];
-  wiersze: Wiersz[];
-  resztki: Resztka[];
-  ustawienia: Ustawienia;
-}
 
 interface Stan {
   zlecenie: Zlecenie;
@@ -24,10 +17,10 @@ const LIMIT_COFANIA = 200;
 const noweId = () => crypto.randomUUID();
 
 export function pustyMaterial(): Material {
-  return { id: noweId(), nazwa: '', grubosc: 18, plyta: { ...PLYTA_DOMYSLNA }, cena: null, uslojenie: false };
+  return { id: noweId(), nazwa: '', grubosc: 18, plyta: { ...PLYTA_DOMYSLNA }, cena: null, uslojenie: false, obrzeze: '' };
 }
 
-function noweZlecenie(): Zlecenie {
+export function noweZlecenie(): Zlecenie {
   const m = { ...pustyMaterial(), nazwa: 'Płyta 18 mm' };
   return { nazwa: 'Nowe zlecenie', materialy: [m], wiersze: [nowyWiersz(noweId(), m.id)], resztki: [], ustawienia: USTAWIENIA_DOMYSLNE };
 }
@@ -59,6 +52,8 @@ const wstawPo = (wiersze: Wiersz[], poId: string | null, nowe: Wiersz[]) => {
 };
 
 export const akcje = {
+  /** Pokazuje zlecenie z bazy i czyści historię cofania. */
+  wczytaj: (z: Zlecenie) => { useZlecenie.setState((s) => ({ ...zAktywnym(z, s.materialId), przeszlosc: [], przyszlosc: [] })); },
   cofnij: () => { useZlecenie.setState((s) => {
     const z = s.przeszlosc.at(-1);
     return z ? { ...zAktywnym(z, s.materialId), przeszlosc: s.przeszlosc.slice(0, -1), przyszlosc: [s.zlecenie, ...s.przyszlosc] } : s;
@@ -99,6 +94,9 @@ export const akcje = {
       ...z,
       wiersze: [...z.wiersze.filter((w) => w.materialId !== materialId || !czyPusty(w)), ...wiersze.map((w) => nowyWiersz(noweId(), materialId, w))],
     }));
+  },
+  ustawObrzeze: (materialId: string, obrzeze: string) => {
+    zmien((z) => ({ ...z, materialy: z.materialy.map((m) => (m.id === materialId ? { ...m, obrzeze } : m)) }), `obrzeze.${materialId}`);
   },
   zapiszUstawienia: (material: Material, ustawienia: Ustawienia, resztki: Resztka[]) => {
     zmien((z) => ({

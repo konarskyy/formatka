@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { czyPusty, naFormatke } from '../core/lista/wiersz';
 import type { DaneRozkroju, RozkrojMaterialu } from '../core/rozkroj/rozkroj';
-import type { Zlecenie } from '../store/zlecenie';
+import type { Zlecenie } from '../core/lista/zlecenie';
 import type { OdpowiedzWorkera } from '../worker/rozkroj.worker';
 
 export interface StanRozkroju {

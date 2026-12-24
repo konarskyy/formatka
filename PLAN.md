@@ -5,8 +5,9 @@
 - [x] Podstawa: projekt, testy, lint, budowanie
 - [x] Obliczenia: wymiary, okleina, rozkrój, kontrola wyniku, kolejność cięć
 - [x] Główny ekran: tabela z klawiaturą i cofaniem, wklejanie z Excela, import CSV, ustawienia, resztki, rysunek płyt, liczenie w Web Workerze
-- [ ] Zlecenia: lista, zapis offline, logowanie i synchronizacja przez Dexie Cloud, kopia zapasowa do JSON
-- [ ] Zamówienie: formularz Ergosfery, CSV, XLSX, wydruk A4
+- [x] Zlecenia: lista, zapis offline, kopia zapasowa do JSON
+- [ ] Wspólne zlecenia: logowanie i synchronizacja przez Dexie Cloud
+- [x] Zamówienie: formularz Ergosfery, CSV, wydruk A4
 - [ ] Odbiór: instalacja na MacBooku Air i próba na prawdziwym zamówieniu
 
 ## Kolejne etapy, każdy po osobnej zgodzie

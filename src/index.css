@@ -27,6 +27,11 @@
   dialog::backdrop { background: rgb(23 24 26 / 0.5); }
 }
 
+@page { size: A4 landscape; margin: 10mm; }
+@media print {
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
 @layer components {
   .przycisk { @apply inline-flex min-h-10 items-center justify-center rounded border-[1.5px] border-tusz bg-white px-4 text-base font-semibold whitespace-nowrap; }
   .przycisk-glowny { @apply bg-tusz text-white; }
