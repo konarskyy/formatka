@@ -62,7 +62,7 @@ export function szukajUkladu(sztuki: readonly Sztuka[], resztki: readonly Arkusz
   kandydaci.sort((a, b) => porownaj(a.ocena, b.ocena));
 
   const los = losowanie(ZIARNO);
-  const czolowka = kandydaci.slice(0, 5);
+  const czolowka = kandydaci.slice(0, 12);
   if (sztuki.length > 1) {
     for (let i = 0; i < proby; i++) {
       const nr = i % czolowka.length;

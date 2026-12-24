@@ -4,6 +4,7 @@ import { metryOkleiny } from '../okleina/metry';
 import { BIEL, formatka, ZAMOWIENIE_KORPUSY } from '../testy/dane';
 import { kolejnoscCiec } from './ciecia';
 import { type DaneRozkroju, rozkroj } from './rozkroj';
+import { najwiekszaResztka } from './szukanie';
 
 const licz = (d: Partial<DaneRozkroju>) => {
   const [wynik] = rozkroj({ formatki: [], materialy: [BIEL], resztki: [], ustawienia: USTAWIENIA_DOMYSLNE, ...d });
@@ -31,6 +32,8 @@ describe('rozkrój', () => {
     expect(ile(w)).toBe(33);
     expect(w.liczbaPlyt).toBe(2);
     expect(w.wykorzystanie * 2 * 2.8 * 2.07).toBeCloseTo(8.395716, 6);
+    // Próg pilnuje jakości szukania: resztka ma co najmniej 2,0 m².
+    expect(najwiekszaResztka({ arkusze: w.arkusze, nieulozone: [] }) / 1e8).toBeGreaterThan(2);
     expect(metryOkleiny(ZAMOWIENIE_KORPUSY).get('1')).toBeCloseTo(27.006, 6);
   });
 

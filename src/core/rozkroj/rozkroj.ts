@@ -27,7 +27,8 @@ export interface DaneRozkroju {
   proby?: number;
 }
 
-const PROBY_DOMYSLNE = 600;
+/** Krótkie listy dostają więcej prób. Zależy tylko od liczby sztuk, więc wynik jest powtarzalny. */
+const probyDla = (sztuk: number) => Math.min(8000, Math.max(600, Math.floor(200_000 / Math.max(1, sztuk))));
 const mm = (dmm: number) => dmmNaMm(dmm).toLocaleString('pl-PL', { useGrouping: false });
 
 function powod(s: Sztuka, plyta: Arkusz, uslojenie: boolean): string {
@@ -69,7 +70,7 @@ function rozkrojMaterialu(material: Material, d: DaneRozkroju): RozkrojMaterialu
     else brak.set(f.id, f.sztuki);
   }
 
-  const uklad = szukajUkladu(doUlozenia, resztki, plyta, rzaz, d.proby ?? PROBY_DOMYSLNE);
+  const uklad = szukajUkladu(doUlozenia, resztki, plyta, rzaz, d.proby ?? probyDla(doUlozenia.length));
   const bledy = sprawdzUklad(uklad, doUlozenia, resztki, plyta, rzaz);
   if (bledy.length > 0) throw new Error(`Rozkrój nie przeszedł kontroli: ${bledy.join('; ')}`);
   for (const id of uklad.nieulozone) brak.set(id, (brak.get(id) ?? 0) + 1);
