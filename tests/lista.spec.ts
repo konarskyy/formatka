@@ -157,3 +157,22 @@ test('plik bez właściwej zakładki niczego nie dodaje', async ({ page }) => {
   await page.getByTestId('plik-listy').setInputFiles({ name: 'inny.xlsx', mimeType: 'application/octet-stream', buffer: await plikZProgramu('Arkusz') });
   await expect(page.getByRole('alert')).toHaveText('W pliku nie ma zakładki „Lista rozkrojów skumulowany”. Zakładki w pliku: „Lista rozkrojów”, „Arkusz”.');
 });
+
+test('wczytuje kilka plików naraz i pokazuje, którego nie da się wczytać', async ({ page }) => {
+  const plik = async (name: string, zakladka?: string) => ({ name, mimeType: 'application/octet-stream', buffer: await plikZProgramu(zakladka) });
+  await page.getByTestId('plik-listy').setInputFiles([await plik('szafka.xlsx'), await plik('inny.xlsx', 'Arkusz'), await plik('regał.xlsx')]);
+  const okno = page.getByRole('dialog', { name: 'Wczytywanie 3 plików' });
+  await expect(okno.getByRole('alert')).toContainText('Nie wczytam pliku inny.xlsx.');
+  await okno.getByRole('region', { name: 'regał.xlsx' }).getByLabel('Płyta dla pozycji 4').selectOption({ label: 'Pomiń' });
+  await okno.getByRole('button', { name: 'Dodaj 7 pozycji' }).click();
+
+  // Obie ścianki 3 mm trafiają na jedną nową płytę.
+  const plyta = page.getByLabel('Płyta', { exact: true });
+  await expect(plyta.locator('option')).toHaveText(['Płyta 18 mm', 'Płyta 3 mm']);
+  await expect(page.getByText('10 sztuk w 5 pozycjach')).toBeVisible();
+  await expect(pole(page, 'Opis', 4)).toHaveValue('regał: lewa strona korpusu, prawa strona korpusu');
+  await plyta.selectOption({ label: 'Płyta 3 mm' });
+  await expect(pole(page, 'Opis', 2)).toHaveValue('regał: ścianka tylna korpusu');
+  await page.getByRole('button', { name: 'Cofnij' }).click();
+  await expect(page.getByText('0 sztuk w 0 pozycjach')).toBeVisible();
+});
