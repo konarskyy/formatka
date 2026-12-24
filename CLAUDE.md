@@ -50,6 +50,15 @@ Po każdej części uruchom wszystkie cztery pierwsze.
 - Cechy elementu (frez na plecy, nawierty na puszki, rząd otworów, frez na listwę LED, inne) wybiera się w oknie zamówienia. Są zapisane jako tekst w `uwagi` i trafiają do kolumny K (`core/lista/cechy.ts`). Tekst nierozpoznany zostaje jako „inne”.
 - Zamówienia z błędem, za dużą formatką albo bez potwierdzenia wymiarów nie da się zapisać.
 
+## Kalkulatory
+
+- `core/kalkulatory`: wzory okuć są z katalogu i kart Bluma, numer strony jest przy danych (`systemySzuflad.ts`, `zawiasy.ts`). LEGRABOX sprawdzony z rysunkiem produkcyjnym właściciela.
+- Wartości zależnych od warsztatu lub okucia (luz dna, głębokość rowka, otwór podpórki, miejsce na prowadnicę boczną) nie podpowiadaj jako gotowych. Pole zostaje puste, a wpis pamięta przeglądarka.
+- Tył szuflady systemowej i dno są tylko z płyty 16 mm. Dla innej grubości Blum nie podaje wymiarów.
+- `wiercenia.ts` układa otwory i szuka kolizji. Plan z kolizją nie ma rysunku ani PDF. Podgląd i PDF powstają z tych samych elementów (`rysunekWiercen.ts`).
+- Adres `#/zlecenie/<id>/kalkulatory` pozwala dodać szuflady do zlecenia, `#/kalkulatory` tylko liczy.
+- `src/szablony/barlow-*.ttf` to czcionka Barlow (licencja OFL) okrojona do polskich znaków, na potrzeby PDF.
+
 ## Strona
 
 - Push na `main` uruchamia testy i publikuje aplikację na https://konarskyy.github.io/formatka/ (`.github/workflows/strona.yml`).

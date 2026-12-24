@@ -3,9 +3,11 @@ import { z } from 'zod';
 const maks1Miejsce = (v: number) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-6;
 const DOKLADNOSC = 'Podaj wymiar z dokładnością do 0,1 mm.';
 
-const wymiar = z.number('Wpisz liczbę w milimetrach.').positive('Wymiar musi być większy od zera.').refine(maks1Miejsce, DOKLADNOSC);
-const odstep = z.number('Wpisz liczbę w milimetrach.').min(0, 'Wartość nie może być ujemna.').refine(maks1Miejsce, DOKLADNOSC);
-const sztuki = z.number('Wpisz liczbę sztuk.').int('Liczba sztuk musi być całkowita.').min(1, 'Wpisz co najmniej 1 sztukę.');
+export const wymiar = z.number('Wpisz liczbę w milimetrach.').positive('Wymiar musi być większy od zera.').refine(maks1Miejsce, DOKLADNOSC);
+export const odstep = z.number('Wpisz liczbę w milimetrach.').min(0, 'Wartość nie może być ujemna.').refine(maks1Miejsce, DOKLADNOSC);
+/** Położenie względem krawędzi, więc może być ujemne. */
+export const polozenie = z.number('Wpisz liczbę w milimetrach.').refine(maks1Miejsce, DOKLADNOSC);
+export const sztuki = z.number('Wpisz liczbę sztuk.').int('Liczba sztuk musi być całkowita.').min(1, 'Wpisz co najmniej 1 sztukę.');
 
 export const OkleinaSchemat = z.object({
   /** Nazwa rodzaju, np. „1” albo „42x2” jak w formularzu Ergosfery. */
