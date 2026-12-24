@@ -39,6 +39,8 @@ Po każdej części uruchom wszystkie cztery pierwsze.
 
 ## Zapis i zamówienie
 
-- `src/db/zlecenia.ts` zapisuje automatycznie tylko zmienione pola i wczytuje zmiany z innych okien. Kopia zapasowa nigdy nie nadpisuje zleceń z listy.
+- Synchronizacja idzie przez Dexie Cloud. Klucz `dexie-cloud.key` jest tajny i nie trafia do repozytorium. Testy blokują połączenia z bazą.
+- W bazie każda pozycja listy jest osobnym rekordem (`core/lista/rekordy.ts`), a pola rekordów nie mogą być tablicami. Serwer uznaje tablicę za zmienioną przy każdej zmianie rekordu i odrzuca wtedy zmianę zrobioną offline na drugim komputerze (sprawdzone 2026-12-24).
+- `src/db/zlecenia.ts` zapisuje automatycznie tylko zmienione pola, a zmiany z bazy łączy z ekranem przez `polacz`. Kopia zapasowa nigdy nie nadpisuje zleceń z listy.
 - `src/szablony/ergosfera.xlsx` to pusty formularz bez danych firmy: 120 pozycji, poprawione formuły, wymiary w formacie `General` (format `0` ukrywał ułamki). `eksport/ergosfera.ts` wpisuje wartości prosto do XML, a testy czytają plik przez ExcelJS.
 - Zamówienia z błędem, za dużą formatką albo bez potwierdzenia wymiarów nie da się zapisać.

@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { LISTA } from './dane';
+import { expect } from '@playwright/test';
+import { LISTA, test } from './dane';
 
 test('na telefonie strona nie rozjeżdża się na boki', async ({ page }) => {
   await page.goto('/');

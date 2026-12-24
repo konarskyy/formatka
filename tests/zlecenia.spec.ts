@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
-import { LISTA } from './dane';
+import { LISTA, test } from './dane';
 
 async function noweZlecenie(page: Page, nazwa: string) {
   await page.goto('/');
@@ -93,4 +93,49 @@ test('wydruk ma stronę z listą i po jednej stronie na płytę', async ({ page 
   const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
   expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
   expect(pdf).toMatch(/\/MediaBox\s*\[0 0 84[12][\d.]* 59[45]/);
+});
+
+test('dwa okna zmieniają jednocześnie różne pozycje i nic nie ginie', async ({ page, context }) => {
+  await noweZlecenie(page, 'Kuchnia');
+  const drugie = await context.newPage();
+  await drugie.goto(page.url());
+  await expect(drugie.getByText('15 sztuk w 6 pozycjach')).toBeVisible();
+  await Promise.all([
+    page.getByLabel('Sztuk, pozycja 1', { exact: true }).fill('9'),
+    drugie.getByLabel('Sztuk, pozycja 2', { exact: true }).fill('8'),
+    drugie.getByLabel('Uwagi, pozycja 1', { exact: true }).fill('nowa uwaga'),
+  ]);
+  for (const p of [page, drugie]) {
+    await expect(p.getByLabel('Sztuk, pozycja 1', { exact: true })).toHaveValue('9');
+    await expect(p.getByLabel('Sztuk, pozycja 2', { exact: true })).toHaveValue('8');
+    await expect(p.getByLabel('Uwagi, pozycja 1', { exact: true })).toHaveValue('nowa uwaga');
+  }
+  await page.reload();
+  await expect(page.getByLabel('Sztuk, pozycja 2', { exact: true })).toHaveValue('8');
+});
+
+test('przenosi zlecenia z pierwszej wersji aplikacji', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('Nie ma jeszcze żadnego zlecenia.')).toBeVisible();
+  await page.evaluate(async () => {
+    localStorage.clear();
+    await new Promise<void>((gotowe, blad) => {
+      const q = indexedDB.open('formatka', 10);
+      q.onerror = () => { blad(new Error('indexedDB')); };
+      q.onupgradeneeded = () => {
+        q.result.createObjectStore('zlecenia', { keyPath: 'id' }).add({
+          id: 'z1', nazwa: 'Stare zlecenie', utworzono: '2026-12-24T10:00:00.000Z', zmieniono: '2026-12-24T10:00:00.000Z', resztki: [],
+          materialy: [{ id: 'm1', nazwa: 'Biały 18', grubosc: 18, plyta: { dlugosc: 2800, szerokosc: 2070 }, cena: null, uslojenie: false, obrzeze: '' }],
+          ustawienia: { rzaz: 5, obrzynanie: 10, obrzynajResztki: true, odejmujOkleine: false },
+          wiersze: [{ id: 'w1', materialId: 'm1', opis: 'Bok', dlugosc: '700', szerokosc: '500', sztuki: '3', obrot: true, krawedzie: ['1', '', '', ''], uwagi: '' }],
+        });
+      };
+      q.onsuccess = () => { q.result.close(); gotowe(); };
+    });
+  });
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Stare zlecenie', exact: true })).toBeVisible();
+  await expect(page.getByText(/Biały 18, 3 sztuki/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('listitem')).toHaveCount(1);
 });

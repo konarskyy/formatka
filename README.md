@@ -3,7 +3,7 @@
 Aplikacja do projektowania mebli i rozkroju płyt na własny użytek: od wymiarów
 mebla, przez listę formatek, do planu cięcia i zamówienia u dostawcy.
 
-**Stan:** działa lista zleceń, rozkrój, wydruk i formularz dla Ergosfery. Zlecenia są na razie tylko na jednym komputerze. Postęp jest w [PLAN.md](PLAN.md).
+**Stan:** działa lista zleceń, rozkrój, wydruk i formularz dla Ergosfery. Po zalogowaniu zlecenia są wspólne dla dwóch osób. Postęp jest w [PLAN.md](PLAN.md).
 
 ## Co ma robić pierwsza wersja
 

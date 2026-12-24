@@ -1,5 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
-import { LISTA } from './dane';
+import { expect, type Page } from '@playwright/test';
+import { LISTA, test } from './dane';
 
 const pole = (page: Page, nazwa: string, nr: number) => page.getByLabel(`${nazwa}, pozycja ${nr}`, { exact: true });
 
@@ -13,7 +13,7 @@ async function wklejListe(page: Page) {
 test.beforeEach(async ({ page }) => {
   const bledy: string[] = [];
   page.on('pageerror', (e) => bledy.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error') bledy.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('ERR_FAILED')) bledy.push(m.text()); });
   await page.goto('/');
   await page.getByRole('button', { name: 'Nowe zlecenie' }).click();
   await page.exposeFunction('bledyStrony', () => bledy);

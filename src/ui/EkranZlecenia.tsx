@@ -12,6 +12,7 @@ import { OknoZamowienia } from './OknoZamowienia';
 import { PanelRozkroju } from './PanelRozkroju';
 import { TabelaFormatek } from './TabelaFormatek';
 import { useRozkroj } from './useRozkroj';
+import { opisSynchronizacji, useSynchronizacja } from './Wspolne';
 import { Wydruk } from './Wydruk';
 
 /** CSV z Excela bywa zapisany w Windows-1250. */
@@ -33,9 +34,10 @@ function Ikona({ d }: { d: string }) {
 export function EkranZlecenia({ id }: { id: string }) {
   useEffect(() => otworzZlecenie(id), [id]);
   const { stan, blad, otwarte } = useZapis();
+  const sync = useSynchronizacja();
   if (stan === 'brak') return <><Naglowek /><p className="p-8 text-xl">Tego zlecenia nie ma już na liście. <a href="#/" className="font-semibold text-okleina underline">Wróć do zleceń</a></p></>;
   if (otwarte !== id) return <><Naglowek />{stan === 'blad' ? <p role="alert" className="p-8 text-xl font-semibold text-blad">{blad}</p> : null}</>;
-  return <Zlecenie zapis={stan === 'zapisane' ? 'Zapisano na tym komputerze' : stan === 'zapisuje' ? 'Zapisuję…' : `Nie zapisano! ${blad}`} />;
+  return <Zlecenie zapis={stan === 'zapisane' ? opisSynchronizacji(sync) : stan === 'zapisuje' ? 'Zapisuję…' : `Nie zapisano! ${blad}`} />;
 }
 
 function Zlecenie({ zapis }: { zapis: string }) {

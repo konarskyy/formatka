@@ -6,10 +6,12 @@ import { odmien } from './format';
 import { Naglowek } from './Naglowek';
 import { Okno } from './Okno';
 import { pobierz } from './pobierz';
+import { opisSynchronizacji, useSynchronizacja, Wspolne } from './Wspolne';
 
 const kiedy = (iso: string) => new Date(iso).toLocaleString('pl-PL', { dateStyle: 'medium', timeStyle: 'short' });
 
 export function ListaZlecen() {
+  const sync = useSynchronizacja();
   const zlecenia = useLiveQuery(wszystkieZlecenia);
   const [szukaj, setSzukaj] = useState('');
   const [komunikat, setKomunikat] = useState<{ tekst: string; blad: boolean } | null>(null);
@@ -26,7 +28,7 @@ export function ListaZlecen() {
 
   return (
     <div className="min-h-screen">
-      <Naglowek>Zlecenia są tylko na tym komputerze</Naglowek>
+      <Naglowek>{opisSynchronizacji(sync)}</Naglowek>
       <main className="mx-auto max-w-5xl px-6 py-7">
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <h1 className="mr-auto text-3xl font-bold">Zlecenia</h1>
@@ -37,16 +39,17 @@ export function ListaZlecen() {
         {widoczne && widoczne.length > 0 ? (
           <ul className="border-t-2 border-tusz">
             {widoczne.map((z) => {
-              const { sztuki, bledne } = podsumujWiersze(z.wiersze);
+              const { sztuki, bledne } = podsumujWiersze(z.tresc?.wiersze ?? []);
               return (
                 <li key={z.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-linia py-3">
                   <div className="mr-auto min-w-0">
                     <a href={`#/zlecenie/${z.id}`} className="text-xl font-bold underline-offset-4 hover:underline">{z.nazwa || 'Bez nazwy'}</a>
-                    <p className="text-[15px] text-szary">{z.materialy.map((m) => m.nazwa).join(', ')}, {sztuki} {odmien(sztuki, 'sztuka', 'sztuki', 'sztuk')}. Zmienione {kiedy(z.zmieniono)}</p>
+                    <p className="text-[15px] text-szary">{z.tresc?.materialy.map((m) => m.nazwa).join(', ')}, {sztuki} {odmien(sztuki, 'sztuka', 'sztuki', 'sztuk')}. Zmienione {kiedy(z.zmieniono)}</p>
+                    {z.tresc ? null : <p className="text-[15px] font-semibold text-blad">Zapis jest uszkodzony. Przywróć to zlecenie z kopii.</p>}
                     {bledne > 0 ? <p className="text-[15px] font-semibold text-blad">Pozycje do poprawy: {bledne}</p> : null}
                   </div>
                   <a href={`#/zlecenie/${z.id}`} className="przycisk" aria-label={`Otwórz: ${z.nazwa}`}>Otwórz</a>
-                  <button type="button" className="przycisk" aria-label={`Duplikuj: ${z.nazwa}`} onClick={() => { wykonaj(async () => { await duplikujZlecenie(z.id); return undefined; }); }}>Duplikuj</button>
+                  <button type="button" className="przycisk" aria-label={`Duplikuj: ${z.nazwa}`} onClick={() => { wykonaj(async () => { await duplikujZlecenie(z); return undefined; }); }}>Duplikuj</button>
                   <button type="button" className="przycisk" aria-label={`Usuń: ${z.nazwa}`} onClick={() => { setDoUsuniecia(z); }}>Usuń</button>
                 </li>
               );
@@ -54,11 +57,13 @@ export function ListaZlecen() {
           </ul>
         ) : widoczne ? <p className="border-t-2 border-tusz py-10 text-lg">{szukaj ? 'Żadne zlecenie nie ma takiej nazwy.' : 'Nie ma jeszcze żadnego zlecenia.'}</p> : null}
 
-        <section className="mt-10 rounded-md bg-odpad p-5">
+        <Wspolne sync={sync} />
+
+        <section className="mt-6 rounded-md bg-odpad p-5">
           <h2 className="text-xl font-bold">Kopia zapasowa</h2>
-          <p className="mt-1 mb-4 max-w-2xl">Przeglądarka może usunąć dane, więc zapisuj kopię na dysku. Wczytanie kopii dopisuje zlecenia i nigdy nie nadpisuje tych z listy.</p>
+          <p className="mt-1 mb-4 max-w-2xl">Przeglądarka może usunąć dane, więc co jakiś czas zapisz kopię na dysku. Wczytanie kopii dopisuje zlecenia i nigdy nie nadpisuje tych z listy.</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="przycisk" disabled={!zlecenia?.length} onClick={() => { wykonaj(async () => { pobierz(`Formatka kopia ${new Date().toLocaleDateString('sv')}.json`, await kopiaZapasowa(), 'application/json'); return undefined; }); }}>Zapisz kopię</button>
+            <button type="button" className="przycisk" disabled={!zlecenia?.length} onClick={() => { wykonaj(async () => { const { tekst, uszkodzone } = await kopiaZapasowa(); pobierz(`Formatka kopia ${new Date().toLocaleDateString('sv')}.json`, tekst, 'application/json'); return uszkodzone > 0 ? `Kopia nie zawiera uszkodzonych zleceń: ${uszkodzone}.` : undefined; }); }}>Zapisz kopię</button>
             <button type="button" className="przycisk" onClick={() => plik.current?.click()}>Wczytaj kopię</button>
             <input ref={plik} type="file" accept=".json,application/json" hidden data-testid="plik-kopii" onChange={(e) => {
               const f = e.target.files?.[0];
@@ -70,7 +75,7 @@ export function ListaZlecen() {
       </main>
       {doUsuniecia ? (
         <Okno tytul="Usunąć zlecenie?" onZamknij={() => { setDoUsuniecia(null); }}>
-          <p className="mb-5 text-lg">Zlecenie „{doUsuniecia.nazwa}” zniknie z listy. Tego nie można cofnąć.</p>
+          <p className="mb-5 text-lg">Zlecenie „{doUsuniecia.nazwa}” zniknie z listy. Jeśli zlecenia są wspólne, zniknie też drugiej osobie. Tego nie można cofnąć.</p>
           <div className="flex gap-2">
             <button type="button" className="przycisk border-blad bg-blad text-white" onClick={() => { const { id } = doUsuniecia; setDoUsuniecia(null); wykonaj(async () => { await usunZlecenie(id); return undefined; }); }}>Usuń zlecenie</button>
             <button type="button" className="przycisk" onClick={() => { setDoUsuniecia(null); }}>Zostaw</button>
