@@ -6,9 +6,11 @@ export type PoleImportu = (typeof POLA_IMPORTU)[number];
 /** Numer kolumny (od 0) dla każdego pola albo null, gdy pola nie ma w tabeli. */
 export type Mapowanie = Record<PoleImportu, number | null>;
 
+export type DaneWiersza = Omit<Wiersz, 'id' | 'materialId'>;
+
 export interface WynikImportu {
   /** `grubosc` to tekst z pliku albo null, gdy tabela nie ma takiej kolumny. */
-  wiersze: { dane: Omit<Wiersz, 'id' | 'materialId'>; grubosc: string | null }[];
+  wiersze: { dane: DaneWiersza; grubosc: string | null }[];
   /** Wiersze z treścią, ale bez żadnego wymiaru i liczby sztuk. */
   pominiete: number;
   ostrzezenia: string[];
@@ -102,16 +104,35 @@ export function importuj(tabela: readonly (readonly string[])[], m: Mapowanie, p
 
 export type WyborPlyty = { rodzaj: 'plyta'; materialId: string } | { rodzaj: 'nowa'; grubosc: number } | { rodzaj: 'brak' };
 
+/** Element 36 mm firma skleja z dwóch płyt 18 mm (potwierdził właściciel 2026-12-24). Innych grubości nie zgadujemy. */
+const SKLEJANE = { grubosc: 36, warstwa: 18, warstwy: 2 };
+
+/** Ile sztuk z płyty o grubości `plyta` daje jeden element. `null`, gdy z tej płyty nie da się go zrobić. */
+export function warstwy(element: number, plyta: number): number | null {
+  if (element === plyta) return 1;
+  return element === SKLEJANE.grubosc && plyta === SKLEJANE.warstwa ? SKLEJANE.warstwy : null;
+}
+
+/** Zamienia element sklejany na sztuki do wycięcia. Wymiary zostają bez naddatku. */
+export function rozwarstwij(dane: DaneWiersza, element: number, plyta: number): DaneWiersza {
+  const n = warstwy(element, plyta) ?? 1;
+  if (n === 1) return dane;
+  const sztuki = czytajLiczbe(dane.sztuki);
+  // Nieczytelna liczba sztuk zostaje na liście jako błąd do poprawienia.
+  return { ...dane, opis: `${dane.opis} (${element} z ${n} × ${plyta})`.trim(), sztuki: Number.isNaN(sztuki) ? dane.sztuki : String(sztuki * n).replace('.', ',') };
+}
+
 /**
- * Dobiera płytę o tej samej grubości. `brak` oznacza, że musi wybrać użytkownik:
+ * Dobiera płytę o tej samej grubości, a dla elementu sklejanego płytę na jego warstwy. `brak` oznacza, że musi wybrać użytkownik:
  * grubość jest nieczytelna albo pasuje kilka płyt.
  */
 export function dobierzPlyte(grubosc: string | null, materialy: readonly Material[], aktywnyId: string): WyborPlyty {
   if (grubosc === null) return { rodzaj: 'plyta', materialId: aktywnyId };
   const g = czytajLiczbe(grubosc);
   if (!MaterialSchemat.shape.grubosc.safeParse(g).success) return { rodzaj: 'brak' };
-  const pasujace = materialy.filter((m) => m.grubosc === g);
+  const gotowe = materialy.filter((m) => m.grubosc === g);
+  const pasujace = gotowe.length > 0 ? gotowe : materialy.filter((m) => warstwy(g, m.grubosc) !== null);
   const plyta = pasujace.find((m) => m.id === aktywnyId) ?? (pasujace.length === 1 ? pasujace[0] : undefined);
   if (plyta) return { rodzaj: 'plyta', materialId: plyta.id };
-  return pasujace.length === 0 ? { rodzaj: 'nowa', grubosc: g } : { rodzaj: 'brak' };
+  return pasujace.length === 0 ? { rodzaj: 'nowa', grubosc: g === SKLEJANE.grubosc ? SKLEJANE.warstwa : g } : { rodzaj: 'brak' };
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { dobierzPlyte, importuj, type Mapowanie, type PoleImportu, zgadnijMapowanie } from '../core/import/tabela';
+import { dobierzPlyte, importuj, type Mapowanie, type PoleImportu, rozwarstwij, warstwy, zgadnijMapowanie } from '../core/import/tabela';
 import { czytajLiczbe } from '../core/lista/wiersz';
 import { type Material, MaterialSchemat, PLYTA_DOMYSLNA } from '../core/model/schemat';
 import { akcje, pustyMaterial } from '../store/zlecenie';
@@ -40,11 +40,15 @@ export function OknoImportu({ zrodlo: { nazwa, tabela, blad }, materialy, aktywn
   const pozycje = wynik.wiersze.map((w, i) => {
     const plyta = dobierzPlyte(w.grubosc, materialy, aktywnyId);
     const domyslna = plyta.rodzaj === 'plyta' ? plyta.materialId : plyta.rodzaj === 'nowa' ? `${NOWA}${plyta.grubosc}` : '';
-    // Do wyboru są tylko płyty o grubości z pliku. Gdy grubości nie da się odczytać, wszystkie.
+    // Do wyboru są tylko płyty o grubości z pliku albo na warstwy do sklejenia. Gdy grubości nie da się odczytać, wszystkie.
     const g = w.grubosc === null ? Number.NaN : czytajLiczbe(w.grubosc);
     const czytelna = MaterialSchemat.shape.grubosc.safeParse(g).success;
-    const pasujace = materialy.filter((m) => !czytelna || m.grubosc === g);
-    return { ...w, wybor: wybrane[i] ?? domyslna, nowa: czytelna ? `${NOWA}${g}` : null, pasujace };
+    const pasujace = materialy.filter((m) => !czytelna || warstwy(g, m.grubosc) !== null);
+    const wybor = wybrane[i] ?? domyslna;
+    const nowa = plyta.rodzaj === 'nowa' ? plyta.grubosc : (materialy.find((m) => m.id === domyslna) ?? pasujace[0])?.grubosc;
+    const grubosc = wybor.startsWith(NOWA) ? Number(wybor.slice(NOWA.length)) : materialy.find((m) => m.id === wybor)?.grubosc;
+    const dane = czytelna && grubosc !== undefined ? rozwarstwij(w.dane, g, grubosc) : w.dane;
+    return { ...w, dane, wybor, nowa: czytelna && nowa !== undefined ? `${NOWA}${nowa}` : null, pasujace };
   });
   const doDodania = pozycje.filter((p) => p.wybor !== POMIN);
   const bezPlyty = pozycje.filter((p) => p.wybor === '').length;

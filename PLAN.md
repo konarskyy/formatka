@@ -20,5 +20,6 @@
 ## Do potwierdzenia
 
 - Rzaz i obrzynanie w Ergosferze (teraz 5 i 10 mm)
+- Czy elementy 36 mm, sklejane z 2 × 18, ciąć z naddatkiem (teraz bez)
 - Czy Ergosfera frezuje krawędź przed oklejaniem i o ile
 - Co dokładnie oznacza okleina „42x2”, „42x1” i „G” w formularzu

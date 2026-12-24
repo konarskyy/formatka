@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { czytajLiczbe, naFormatke, nowyWiersz } from '../lista/wiersz';
 import { MaterialSchemat } from '../model/schemat';
-import { dobierzPlyte, importuj, podzielTabele, zgadnijMapowanie } from './tabela';
+import { dobierzPlyte, importuj, podzielTabele, rozwarstwij, zgadnijMapowanie } from './tabela';
 
 const wczytaj = (tekst: string) => {
   const t = podzielTabele(tekst);
@@ -48,10 +48,24 @@ describe('dobór płyty', () => {
   const plyta = (id: string, grubosc: number) => MaterialSchemat.parse({ id, nazwa: id, grubosc, plyta: { dlugosc: 2800, szerokosc: 2070 }, cena: null, uslojenie: false });
   const plyty = [plyta('a', 18), plyta('b', 18), plyta('c', 3)];
 
-  it('nigdy nie wybiera płyty o innej grubości', () => {
+  it('nie wybiera płyty o innej grubości', () => {
     expect(dobierzPlyte('18', plyty, 'b')).toEqual({ rodzaj: 'plyta', materialId: 'b' });
     expect(dobierzPlyte('3', plyty, 'b')).toEqual({ rodzaj: 'plyta', materialId: 'c' });
-    expect(dobierzPlyte('36', plyty, 'b')).toEqual({ rodzaj: 'nowa', grubosc: 36 });
+    expect(dobierzPlyte('25', plyty, 'b')).toEqual({ rodzaj: 'nowa', grubosc: 25 });
+  });
+
+  it('element 36 mm skleja z dwóch sztuk płyty 18 mm', () => {
+    expect(dobierzPlyte('36', plyty, 'b')).toEqual({ rodzaj: 'plyta', materialId: 'b' });
+    expect(dobierzPlyte('36', plyty, 'c')).toEqual({ rodzaj: 'brak' });
+    expect(dobierzPlyte('36', [plyta('c', 3)], 'c')).toEqual({ rodzaj: 'nowa', grubosc: 18 });
+    // Prawdziwa płyta 36 mm, dodana do zlecenia, ma pierwszeństwo.
+    expect(dobierzPlyte('36', [...plyty, plyta('d', 36)], 'b')).toEqual({ rodzaj: 'plyta', materialId: 'd' });
+
+    const { dane } = wczytaj('Wieniec dolny\t774\t180\t3').wiersze[0] ?? {};
+    if (!dane) throw new Error('brak wiersza');
+    expect(rozwarstwij(dane, 36, 18)).toEqual({ ...dane, opis: 'Wieniec dolny (36 z 2 × 18)', sztuki: '6' });
+    expect(rozwarstwij(dane, 18, 18)).toEqual(dane);
+    expect(rozwarstwij({ ...dane, sztuki: 'x' }, 36, 18).sztuki).toBe('x');
   });
 
   it('pyta, gdy pasuje kilka płyt albo grubość jest nieczytelna', () => {

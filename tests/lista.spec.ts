@@ -128,9 +128,12 @@ test('wczytuje zakładkę z pliku Excel i rozdziela formatki na płyty według g
   await okno.getByRole('button', { name: 'Dodaj 4 pozycje' }).click();
 
   const plyta = page.getByLabel('Płyta', { exact: true });
-  await expect(plyta.locator('option')).toHaveText(['Płyta 18 mm', 'Płyta 36 mm', 'Płyta 3 mm', 'Płyta 18 mm (2)']);
-  await expect(page.getByText('2 sztuki w 1 pozycji')).toBeVisible();
+  await expect(plyta.locator('option')).toHaveText(['Płyta 18 mm', 'Płyta 3 mm', 'Płyta 18 mm (2)']);
+  await expect(page.getByText('4 sztuki w 2 pozycjach')).toBeVisible();
   await expect(pole(page, 'Długość', 1)).toHaveValue('1200');
+  // Wieniec 36 mm to dwie sztuki z płyty 18 mm.
+  await expect(pole(page, 'Opis', 2)).toHaveValue('Wieniec dolny (36 z 2 × 18)');
+  await expect(pole(page, 'Sztuk', 2)).toHaveValue('2');
   await plyta.selectOption({ label: 'Płyta 3 mm' });
   await expect(pole(page, 'Opis', 1)).toHaveValue('Ścianka tylna korpusu');
   await expect(page.getByRole('img', { name: 'Płyta 1, 1 formatek' })).toBeVisible();
