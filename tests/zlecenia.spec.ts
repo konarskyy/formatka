@@ -102,8 +102,8 @@ test('dwa okna zmieniają jednocześnie różne pozycje i nic nie ginie', async 
   await expect(drugie.getByText('15 sztuk w 6 pozycjach')).toBeVisible();
   await Promise.all([
     page.getByLabel('Sztuk, pozycja 1', { exact: true }).fill('9'),
-    drugie.getByLabel('Sztuk, pozycja 2', { exact: true }).fill('8'),
-    drugie.getByLabel('Uwagi, pozycja 1', { exact: true }).fill('nowa uwaga'),
+    // W jednym oknie po kolei, bo dwa pola naraz nie mogą mieć kursora.
+    drugie.getByLabel('Sztuk, pozycja 2', { exact: true }).fill('8').then(() => drugie.getByLabel('Uwagi, pozycja 1', { exact: true }).fill('nowa uwaga')),
   ]);
   for (const p of [page, drugie]) {
     await expect(p.getByLabel('Sztuk, pozycja 1', { exact: true })).toHaveValue('9');

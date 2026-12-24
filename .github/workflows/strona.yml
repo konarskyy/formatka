@@ -1,0 +1,45 @@
+name: Strona
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: strona
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  budowanie:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      # Testy w przeglądarce budują aplikację do dist.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publikacja:
+    needs: budowanie
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publikacja.outputs.page_url }}
+    steps:
+      - id: publikacja
+        uses: actions/deploy-pages@v5

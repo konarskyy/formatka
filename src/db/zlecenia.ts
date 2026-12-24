@@ -153,20 +153,23 @@ export function otworzZlecenie(id: string): () => void {
   let zapisane: Zlecenie | null = null;
   let zegar: ReturnType<typeof setTimeout> | undefined;
   let kolejka: Promise<void> = Promise.resolve();
-  let zamkniete = false;
-  const pokaz = (stan: StanZapisu, blad = '') => { if (!zamkniete) useZapis.setState({ stan, blad }); };
+  /** Ostatni stan ekranu po zamknięciu zlecenia. Ekran może już wtedy pokazywać inne zlecenie. */
+  let koncowe: Zlecenie | null = null;
+  const pokaz = (stan: StanZapisu, blad = '') => { if (!koncowe) useZapis.setState({ stan, blad }); };
   useZapis.setState({ stan: 'wczytuje', blad: '', otwarte: null });
 
-  const zapisz = (biezace: Zlecenie) => {
+  const zapisz = () => {
     clearTimeout(zegar);
     kolejka = kolejka.then(async () => {
+      // Stan ekranu trzeba odczytać dopiero tutaj: czekające wcześniej zadanie mogło dołączyć zmiany drugiej osoby.
+      const biezace = koncowe ?? useZlecenie.getState().zlecenie;
       const przed = zapisane;
       if (!przed || przed === biezace) return;
       try {
         await zapiszZmiany(id, przed, biezace);
         zapisane = biezace;
         if (useZlecenie.getState().zlecenie === biezace) pokaz('zapisane');
-        if (!zamkniete) przyjmij(await pobierz());
+        if (!koncowe) przyjmij(await pobierz());
       } catch (e) {
         pokaz('blad', tresc(e));
       }
@@ -176,7 +179,7 @@ export function otworzZlecenie(id: string): () => void {
   const pobierz = async (): Promise<[Naglowek | undefined, Pozycja[]]> => [await baza.zlecenia.get(id), await baza.pozycje.where({ zlecenieId: id }).toArray()];
 
   const przyjmij = ([naglowek, pozycje]: [Naglowek | undefined, Pozycja[]]) => {
-    if (zamkniete) return;
+    if (koncowe) return;
     if (!naglowek) { pokaz('brak'); return; }
     const zBazy = zRekordow(naglowek, pozycje);
     if (!zBazy) { pokaz('blad', 'Zapis zlecenia jest uszkodzony. Przywróć je z kopii zapasowej.'); return; }
@@ -203,9 +206,9 @@ export function otworzZlecenie(id: string): () => void {
     if (!zapisane || s.zlecenie === zapisane) return;
     pokaz('zapisuje');
     clearTimeout(zegar);
-    zegar = setTimeout(() => { zapisz(useZlecenie.getState().zlecenie); }, OPOZNIENIE_MS);
+    zegar = setTimeout(() => { zapisz(); }, OPOZNIENIE_MS);
   });
-  const natychmiast = () => { if (zapisane) zapisz(useZlecenie.getState().zlecenie); };
+  const natychmiast = () => { if (zapisane) zapisz(); };
   window.addEventListener('pagehide', natychmiast);
   document.addEventListener('visibilitychange', natychmiast);
 
@@ -214,8 +217,8 @@ export function otworzZlecenie(id: string): () => void {
     zBazy.unsubscribe();
     window.removeEventListener('pagehide', natychmiast);
     document.removeEventListener('visibilitychange', natychmiast);
+    koncowe = useZlecenie.getState().zlecenie;
     natychmiast();
-    zamkniete = true;
   };
 }
 

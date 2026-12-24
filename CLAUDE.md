@@ -44,3 +44,9 @@ Po każdej części uruchom wszystkie cztery pierwsze.
 - `src/db/zlecenia.ts` zapisuje automatycznie tylko zmienione pola, a zmiany z bazy łączy z ekranem przez `polacz`. Kopia zapasowa nigdy nie nadpisuje zleceń z listy.
 - `src/szablony/ergosfera.xlsx` to pusty formularz bez danych firmy: 120 pozycji, poprawione formuły, wymiary w formacie `General` (format `0` ukrywał ułamki). `eksport/ergosfera.ts` wpisuje wartości prosto do XML, a testy czytają plik przez ExcelJS.
 - Zamówienia z błędem, za dużą formatką albo bez potwierdzenia wymiarów nie da się zapisać.
+
+## Strona
+
+- Push na `main` uruchamia testy i publikuje aplikację na https://konarskyy.github.io/formatka/ (`.github/workflows/strona.yml`).
+- Nowy adres aplikacji trzeba dopuścić w bazie: `npx dexie-cloud whitelist <adres>`.
+- Aplikacja działa offline przez service workera. Nowa wersja czeka na kliknięcie „Odśwież”.

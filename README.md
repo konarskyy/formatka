@@ -25,7 +25,11 @@ Później: kalkulatory szuflad i zawiasów, szafy i skosy, koszty, planer 3D.
 
 React, TypeScript, Vite, Tailwind, Zustand, Dexie (IndexedDB), Zod, Vitest, Playwright.
 
-## Uruchomienie
+## Aplikacja
+
+https://konarskyy.github.io/formatka/. W Safari wybierz Plik, Dodaj do Docka.
+
+## Uruchomienie lokalne
 
 Potrzebny jest Node.js 22 lub nowszy.
 
