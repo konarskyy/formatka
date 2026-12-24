@@ -104,6 +104,16 @@ export function importuj(tabela: readonly (readonly string[])[], m: Mapowanie, p
 
 export type WyborPlyty = { rodzaj: 'plyta'; materialId: string } | { rodzaj: 'nowa'; grubosc: number } | { rodzaj: 'brak' };
 
+/** Nazwa mebla to nazwa pliku bez rozszerzenia. macOS zapisuje polskie litery w nazwach jako dwa znaki, stąd NFC. */
+export const nazwaMebla = (nazwaPliku: string) => nazwaPliku.normalize('NFC').replace(/\.[a-z]+$/i, '').trim();
+
+/** Np. „szafka nad umywalką: lewa strona korpusu”. Skróty pisane wielkimi literami zostają bez zmian. */
+export function opisZMeblem(mebel: string, opis: string): string {
+  const m = mebel.trim();
+  if (m === '' || opis === '') return m || opis;
+  return `${m}: ${opis.replace(/(^|, )(\p{Lu})(?=\p{Ll})/gu, (_, przed: string, litera: string) => przed + litera.toLocaleLowerCase('pl'))}`;
+}
+
 /** Element 36 mm firma skleja z dwóch płyt 18 mm (potwierdził właściciel 2026-12-24). Innych grubości nie zgadujemy. */
 const SKLEJANE = { grubosc: 36, warstwa: 18, warstwy: 2 };
 

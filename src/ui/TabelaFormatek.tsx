@@ -1,4 +1,4 @@
-import { type ClipboardEvent, Fragment, type KeyboardEvent, useRef, useState } from 'react';
+import { type ChangeEvent, type ClipboardEvent, Fragment, type KeyboardEvent, useRef, useState } from 'react';
 import { czyPusty, naFormatke, type Wiersz } from '../core/lista/wiersz';
 import { akcje } from '../store/zlecenie';
 import { IkonaOkleiny } from './IkonaOkleiny';
@@ -33,7 +33,7 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmi
   const skocz = (id: string, pole: Pole) => {
     // Nowy wiersz pojawia się dopiero po odświeżeniu tabeli.
     requestAnimationFrame(() => {
-      const cel = tabela.current?.querySelector<HTMLInputElement>(`[data-wiersz="${id}"][data-pole="${pole}"]`);
+      const cel = tabela.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-wiersz="${id}"][data-pole="${pole}"]`);
       cel?.focus();
       cel?.select();
     });
@@ -58,31 +58,32 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmi
     onWklejTabele(tekst);
   };
 
-  const komorka = (w: Wiersz, nr: number, pole: Pole, nazwa: string, blad: string | undefined) => (
-    <input
-      aria-label={`${nazwa}, pozycja ${nr + 1}`}
-      aria-invalid={blad !== undefined}
-      aria-describedby={blad === undefined ? undefined : `blad-${w.id}`}
-      data-wiersz={w.id}
-      data-pole={pole}
-      title={pole === 'opis' ? w.opis : undefined}
-      autoComplete="off"
-      inputMode={LICZBOWE.includes(pole) ? 'decimal' : 'text'}
-      value={w[pole]}
-      onChange={(e) => { akcje.edytuj(w.id, pole, e.target.value); }}
-      onFocus={() => { akcje.zaznacz(w.id); }}
-      onBlur={akcje.zakonczPole}
-      onKeyDown={(e) => { klawisz(e, nr, w, pole); }}
-      onPaste={wklej}
-      className={`h-8 w-full rounded-sm border bg-transparent px-1.5 text-ellipsis hover:border-linia focus:bg-white ${blad === undefined ? 'border-transparent' : 'border-2 border-blad bg-white'} ${LICZBOWE.includes(pole) ? 'text-right text-[17px] font-semibold' : 'text-[15px]'}`}
-    />
-  );
+  const komorka = (w: Wiersz, nr: number, pole: Pole, nazwa: string, blad: string | undefined) => {
+    const wspolne = {
+      'aria-label': `${nazwa}, pozycja ${nr + 1}`,
+      'aria-invalid': blad !== undefined,
+      'aria-describedby': blad === undefined ? undefined : `blad-${w.id}`,
+      'data-wiersz': w.id,
+      'data-pole': pole,
+      autoComplete: 'off',
+      value: w[pole],
+      onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { akcje.edytuj(w.id, pole, e.target.value); },
+      onFocus: () => { akcje.zaznacz(w.id); },
+      onBlur: akcje.zakonczPole,
+      onKeyDown: (e: KeyboardEvent) => { klawisz(e, nr, w, pole); },
+      onPaste: wklej,
+    };
+    const klasy = `w-full rounded-sm border bg-transparent px-1.5 hover:border-linia focus:bg-white ${blad === undefined ? 'border-transparent' : 'border-2 border-blad bg-white'}`;
+    // Opis z nazwą mebla bywa długi, a rozróżnia go dopiero końcówka. Pole jest zawsze tym samym elementem, żeby pisanie nie gubiło kursora.
+    if (pole === 'opis') return <textarea {...wspolne} title={w.opis} rows={Math.min(3, Math.max(1, Math.ceil(w.opis.length / 31)))} className={`${klasy} block resize-none overflow-hidden py-1 text-[15px] leading-[22px]`} />;
+    return <input {...wspolne} inputMode={LICZBOWE.includes(pole) ? 'decimal' : 'text'} className={`${klasy} h-8 text-ellipsis ${LICZBOWE.includes(pole) ? 'text-right text-[17px] font-semibold' : 'text-[15px]'}`} />;
+  };
 
   return (
     <>
       <table ref={tabela} className="w-full min-w-[700px] table-fixed border-separate border-spacing-0">
         <colgroup>
-          <col className="w-[5%]" /><col className="w-[26%]" /><col className="w-[10%]" /><col className="w-[11%]" /><col className="w-[9%]" /><col className="w-[7%]" /><col className="w-[8%]" /><col className="w-[16%]" /><col className="w-[8%]" />
+          <col className="w-[5%]" /><col className="w-[31%]" /><col className="w-[9%]" /><col className="w-[10%]" /><col className="w-[9%]" /><col className="w-[7%]" /><col className="w-[8%]" /><col className="w-[13%]" /><col className="w-[8%]" />
         </colgroup>
         <thead>
           <tr>

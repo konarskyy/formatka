@@ -28,6 +28,7 @@ Po każdej części uruchom wszystkie cztery pierwsze.
 - Na liście są wymiary gotowe, po oklejeniu. Odejmowanie okleiny jest ustawieniem, domyślnie wyłączonym.
 - Płyty tnie Ergosfera. Głównym plikiem wyjściowym jest jej formularz Excel, jeden na materiał.
 - Lista formatek przychodzi z pliku .xlsx, z zakładki „Lista rozkrojów skumulowany” (`core/import/xlsx.ts`). Bywają w niej różne grubości, więc każda pozycja trafia na płytę o swojej grubości, nigdy na inną. Wyjątek: element 36 mm jest sklejany, więc wchodzi jako dwie sztuki z płyty 18 mm (bez naddatku, naddatek do potwierdzenia).
+- Opis formatki z pliku .xlsx zaczyna się od nazwy mebla, czyli nazwy pliku: „szafka nad umywalką: lewa strona korpusu”.
 - Zlecenia są wspólne dla obu osób, więc zapis ma działać offline i synchronizować się przez serwer. Dostęp do danych tylko przez `src/db`.
 - TypeScript 6.0, bo `typescript-eslint` nie obsługuje jeszcze wersji 7.
 

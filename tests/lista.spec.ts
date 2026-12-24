@@ -127,6 +127,7 @@ test('wczytuje zakładkę z pliku Excel i rozdziela formatki na płyty według g
   await page.getByTestId('plik-listy').setInputFiles({ name: 'szafka.xlsx', mimeType: 'application/octet-stream', buffer: await plikZProgramu() });
   const okno = page.getByRole('dialog', { name: 'szafka.xlsx' });
   await expect(okno.getByText('Zła zakładka')).toHaveCount(0);
+  await expect(okno.getByLabel(/^Nazwa mebla/)).toHaveValue('szafka');
   // Drzwi mają tę samą grubość co korpus, ale mogą być z innej płyty.
   await okno.getByLabel('Płyta dla pozycji 4').selectOption({ label: 'Nowa: Płyta 18 mm (2)' });
   await okno.getByRole('button', { name: 'Dodaj 4 pozycje' }).click();
@@ -136,12 +137,12 @@ test('wczytuje zakładkę z pliku Excel i rozdziela formatki na płyty według g
   await expect(page.getByText('4 sztuki w 2 pozycjach')).toBeVisible();
   await expect(pole(page, 'Długość', 1)).toHaveValue('1200');
   // Wieniec 36 mm to dwie sztuki z płyty 18 mm.
-  await expect(pole(page, 'Opis', 2)).toHaveValue('Wieniec dolny (36 z 2 × 18)');
+  await expect(pole(page, 'Opis', 2)).toHaveValue('szafka: wieniec dolny (36 z 2 × 18)');
   await expect(pole(page, 'Sztuk', 2)).toHaveValue('2');
   await expect(page.getByRole('cell', { name: '18', exact: true })).toHaveCount(2);
   await plyta.selectOption({ label: 'Płyta 3 mm' });
   await expect(page.getByRole('cell', { name: '3', exact: true })).toHaveCount(1);
-  await expect(pole(page, 'Opis', 1)).toHaveValue('Ścianka tylna korpusu');
+  await expect(pole(page, 'Opis', 1)).toHaveValue('szafka: ścianka tylna korpusu');
   await expect(page.getByRole('img', { name: 'Płyta 1, 1 formatek' })).toBeVisible();
   await plyta.selectOption({ label: 'Płyta 18 mm (2)' });
   await expect(pole(page, 'Szerokość', 1)).toHaveValue('396,5');

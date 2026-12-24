@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { czytajLiczbe, naFormatke, nowyWiersz } from '../lista/wiersz';
 import { MaterialSchemat } from '../model/schemat';
-import { dobierzPlyte, importuj, podzielTabele, rozwarstwij, zgadnijMapowanie } from './tabela';
+import { dobierzPlyte, importuj, nazwaMebla, opisZMeblem, podzielTabele, rozwarstwij, zgadnijMapowanie } from './tabela';
 
 const wczytaj = (tekst: string) => {
   const t = podzielTabele(tekst);
@@ -42,6 +42,15 @@ describe('import tabeli', () => {
     expect(w.wiersze[0]?.dane.dlugosc).toBe('abc');
     expect(w.ostrzezenia).toEqual(['Pozycja 1: nieznany rodzaj okleiny „X”. Ustaw go ręcznie.']);
   });
+});
+
+it('dokłada do opisu nazwę mebla z nazwy pliku', () => {
+  expect(nazwaMebla('szafka nad umywalka\u0328 1.2.xlsx')).toBe('szafka nad umywalką 1.2');
+  expect(opisZMeblem('szafka nad umywalką', 'Lewa strona korpusu, Prawa strona korpusu')).toBe('szafka nad umywalką: lewa strona korpusu, prawa strona korpusu');
+  expect(opisZMeblem('Szafka', 'Ścianka HDF')).toBe('Szafka: ścianka HDF');
+  expect(opisZMeblem('Szafka', 'HDF tył')).toBe('Szafka: HDF tył');
+  expect(opisZMeblem(' ', 'Drzwi')).toBe('Drzwi');
+  expect(opisZMeblem('Szafka', '')).toBe('Szafka');
 });
 
 describe('dobór płyty', () => {

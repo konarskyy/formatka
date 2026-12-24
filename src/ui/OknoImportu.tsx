@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { dobierzPlyte, importuj, type Mapowanie, type PoleImportu, rozwarstwij, warstwy, zgadnijMapowanie } from '../core/import/tabela';
+import { dobierzPlyte, importuj, type Mapowanie, opisZMeblem, type PoleImportu, rozwarstwij, warstwy, zgadnijMapowanie } from '../core/import/tabela';
 import { opisPlyty } from '../core/eksport/ergosfera';
 import { czytajLiczbe } from '../core/lista/wiersz';
 import { nazwaTymczasowa } from '../core/model/nazwaPlyty';
@@ -8,7 +8,12 @@ import { akcje, pustyMaterial } from '../store/zlecenie';
 import { odmien } from './format';
 import { Okno } from './Okno';
 
-export interface Import { nazwa: string; tabela: string[][]; blad: string | null }
+export interface Import {
+  nazwa: string;
+  /** Dopisywana przed opisem każdej formatki. */
+  mebel: string;
+  tabela: string[][]; blad: string | null;
+}
 
 const NAZWY: Record<PoleImportu, string> = {
   opis: 'Opis', dlugosc: 'Długość', szerokosc: 'Szerokość', sztuki: 'Sztuk', grubosc: 'Grubość', dluga1: 'Okleina długa 1', dluga2: 'Okleina długa 2',
@@ -20,7 +25,8 @@ const NOWA = 'nowa:';
 
 interface Props { zrodlo: Import; materialy: Material[]; aktywnyId: string; onZamknij: () => void }
 
-export function OknoImportu({ zrodlo: { nazwa, tabela, blad }, materialy, aktywnyId, onZamknij }: Props) {
+export function OknoImportu({ zrodlo: { nazwa, mebel: zPliku, tabela, blad }, materialy, aktywnyId, onZamknij }: Props) {
+  const [mebel, setMebel] = useState(zPliku);
   const [reczne, setReczne] = useState<Partial<Mapowanie>>({});
   /** Płyty wybrane ręcznie, według numeru wiersza w podglądzie. */
   const [wybrane, setWybrane] = useState<Record<number, string>>({});
@@ -40,7 +46,8 @@ export function OknoImportu({ zrodlo: { nazwa, tabela, blad }, materialy, aktywn
     const wybor = wybrane[i] ?? domyslna;
     const nowa = plyta.rodzaj === 'nowa' ? plyta.grubosc : (materialy.find((m) => m.id === domyslna) ?? pasujace[0])?.grubosc;
     const grubosc = wybor.startsWith(NOWA) ? Number(wybor.slice(NOWA.length)) : materialy.find((m) => m.id === wybor)?.grubosc;
-    const dane = czytelna && grubosc !== undefined ? rozwarstwij(w.dane, g, grubosc) : w.dane;
+    const opisane = { ...w.dane, opis: opisZMeblem(mebel, w.dane.opis) };
+    const dane = czytelna && grubosc !== undefined ? rozwarstwij(opisane, g, grubosc) : opisane;
     return { ...w, dane, wybor, nowa: czytelna && nowa !== undefined ? `${NOWA}${nowa}` : null, pasujace };
   });
   const doDodania = pozycje.filter((p) => p.wybor !== POMIN);
@@ -58,7 +65,10 @@ export function OknoImportu({ zrodlo: { nazwa, tabela, blad }, materialy, aktywn
   if (blad !== null) return <Okno tytul={nazwa} onZamknij={onZamknij}><p role="alert" className="text-lg font-semibold text-blad">{blad}</p></Okno>;
   return (
     <Okno tytul={nazwa} onZamknij={onZamknij}>
-      <div className="max-h-[46vh] overflow-y-auto border border-linia">
+      <label className="mb-4 block font-semibold">Nazwa mebla, dopisywana przed opisem
+        <input className="pole mt-1 font-normal" value={mebel} onChange={(e) => { setMebel(e.target.value); }} />
+      </label>
+      <div className="max-h-[42vh] overflow-y-auto border border-linia">
         <table className="w-full text-[15px]">
           <thead>
             <tr className="text-left">

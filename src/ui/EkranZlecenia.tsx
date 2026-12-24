@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { podzielTabele } from '../core/import/tabela';
+import { nazwaMebla, podzielTabele } from '../core/import/tabela';
 import { BladPliku, czytajListeRozkrojow } from '../core/import/xlsx';
 import { opisPlyty } from '../core/eksport/ergosfera';
 import { czyPusty } from '../core/lista/wiersz';
@@ -30,11 +30,13 @@ function czytajTekst(bajty: ArrayBuffer): string {
 async function czytajPlik(plik: File): Promise<Import> {
   try {
     const bajty = await plik.arrayBuffer();
-    const tabela = /\.(csv|txt)$/i.test(plik.name) ? podzielTabele(czytajTekst(bajty)) : czytajListeRozkrojow(new Uint8Array(bajty));
-    return { nazwa: plik.name, tabela, blad: tabela.length === 0 ? 'Lista w pliku jest pusta.' : null };
+    const csv = /\.(csv|txt)$/i.test(plik.name);
+    const tabela = csv ? podzielTabele(czytajTekst(bajty)) : czytajListeRozkrojow(new Uint8Array(bajty));
+    // CSV zapisuje też ta aplikacja i wtedy opisy mają już nazwę mebla.
+    return { nazwa: plik.name, mebel: csv ? '' : nazwaMebla(plik.name), tabela, blad: tabela.length === 0 ? 'Lista w pliku jest pusta.' : null };
   } catch (e) {
     if (!(e instanceof BladPliku)) console.error(e);
-    return { nazwa: plik.name, tabela: [], blad: e instanceof BladPliku ? e.message : 'Nie udało się odczytać pliku.' };
+    return { nazwa: plik.name, mebel: '', tabela: [], blad: e instanceof BladPliku ? e.message : 'Nie udało się odczytać pliku.' };
   }
 }
 
@@ -107,7 +109,7 @@ function Zlecenie({ zapis }: { zapis: string }) {
       <main className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)]">
         <section aria-label="Lista formatek" className="flex min-h-0 min-w-0 flex-col border-r border-linia">
           <div className="min-h-0 flex-1 overflow-auto pr-3 pl-2">
-            <TabelaFormatek wiersze={wiersze} zaznaczony={zaznaczony} uslojenie={material.uslojenie} grubosc={material.grubosc} niezmieszczone={new Map(rozkroj?.niezmieszczone.map((n) => [n.formatkaId, `Nie mieści się: ${n.sztuki} szt. ${n.powod}`]))} onWklejTabele={(tekst) => { setDoImportu({ nazwa: 'Wklejona lista', tabela: podzielTabele(tekst), blad: null }); }} />
+            <TabelaFormatek wiersze={wiersze} zaznaczony={zaznaczony} uslojenie={material.uslojenie} grubosc={material.grubosc} niezmieszczone={new Map(rozkroj?.niezmieszczone.map((n) => [n.formatkaId, `Nie mieści się: ${n.sztuki} szt. ${n.powod}`]))} onWklejTabele={(tekst) => { setDoImportu({ nazwa: 'Wklejona lista', mebel: '', tabela: podzielTabele(tekst), blad: null }); }} />
           </div>
           <div className="flex flex-none flex-wrap items-center gap-2 border-t border-linia px-6 py-2.5">
             <button type="button" className="przycisk" onClick={() => { const id = akcje.dodaj(); requestAnimationFrame(() => { document.querySelector<HTMLInputElement>(`[data-wiersz="${id}"][data-pole="opis"]`)?.focus(); }); }}>Dodaj formatkę</button>
