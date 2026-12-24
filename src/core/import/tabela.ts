@@ -123,7 +123,7 @@ export function warstwy(element: number, plyta: number): number | null {
   return element === SKLEJANE.grubosc && plyta === SKLEJANE.warstwa ? SKLEJANE.warstwy : null;
 }
 
-/** Zamienia element sklejany na sztuki do wycięcia. Wymiary zostają bez naddatku. */
+/** Zamienia element sklejany na sztuki do wycięcia. Wymiary zostają bez naddatku (potwierdził właściciel 2026-12-24). */
 export function rozwarstwij(dane: DaneWiersza, element: number, plyta: number): DaneWiersza {
   const n = warstwy(element, plyta) ?? 1;
   if (n === 1) return dane;
