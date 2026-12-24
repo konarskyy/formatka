@@ -1,0 +1,120 @@
+import { expect, type Page, test } from '@playwright/test';
+import { LISTA } from './dane';
+
+const pole = (page: Page, nazwa: string, nr: number) => page.getByLabel(`${nazwa}, pozycja ${nr}`, { exact: true });
+
+async function wklejListe(page: Page) {
+  await page.getByRole('button', { name: 'Wklej z Excela' }).click();
+  await page.getByRole('textbox', { name: /Zaznacz komórki/ }).fill(LISTA);
+  await page.getByRole('button', { name: 'Dodaj 6 pozycji' }).click();
+  await expect(page.getByText('1 płyta', { exact: true })).toBeVisible();
+}
+
+test.beforeEach(async ({ page }) => {
+  const bledy: string[] = [];
+  page.on('pageerror', (e) => bledy.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') bledy.push(m.text()); });
+  await page.goto('/');
+  await page.exposeFunction('bledyStrony', () => bledy);
+});
+
+test.afterEach(async ({ page }) => {
+  expect(await page.evaluate(() => (window as unknown as { bledyStrony: () => Promise<string[]> }).bledyStrony())).toEqual([]);
+});
+
+test('wpisuje formatki samą klawiaturą', async ({ page }) => {
+  await pole(page, 'Opis', 1).fill('Bok');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('720,5');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('505');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('4');
+  await page.keyboard.press('Enter');
+  await expect(pole(page, 'Opis', 2)).toBeFocused();
+  await expect(page.getByText('4 sztuki w 1 pozycji')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Płyta 1, 4 formatek' })).toBeVisible();
+});
+
+test('wkleja listę z Excela razem z okleiną i pokazuje rozkrój', async ({ page }) => {
+  await wklejListe(page);
+  await expect(page.getByText('15 sztuk w 6 pozycjach')).toBeVisible();
+  // 3 286 232 mm² formatek na płycie 2800 × 2070.
+  await expect(page.getByText('56,7%', { exact: true })).toBeVisible();
+  await expect(page.getByText('okleiny 42x2')).toBeVisible();
+  await expect(pole(page, 'Uwagi', 1)).toHaveValue('frez na plecy');
+  // Cały główny ekran mieści się bez przewijania na boki.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+  await page.getByRole('button', { name: 'Kolejność cięć' }).click();
+  await expect(page.getByText('Obrzynanie').nth(3)).toBeVisible();
+});
+
+test('wklejenie w komórkę tabeli otwiera podgląd', async ({ page }) => {
+  await pole(page, 'Opis', 1).focus();
+  await page.evaluate((t) => {
+    const dane = new DataTransfer();
+    dane.setData('text/plain', t);
+    document.activeElement?.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dane, bubbles: true, cancelable: true }));
+  }, LISTA);
+  await expect(page.getByRole('dialog', { name: 'Wklej z Excela lub CSV' })).toBeVisible();
+});
+
+test('wczytuje CSV w kodowaniu Windows-1250', async ({ page }) => {
+  // „Półka” w Windows-1250: ó = F3, ł = B3.
+  const buffer = Buffer.concat([Buffer.from('Nazwa;D'), Buffer.from([0xb3]), Buffer.from('ugo'), Buffer.from([0x9c, 0xe6]), Buffer.from(';Szeroko'), Buffer.from([0x9c, 0xe6]), Buffer.from(';Sztuk\r\nP'), Buffer.from([0xf3, 0xb3]), Buffer.from('ka;564;490;2\r\n')]);
+  await page.getByTestId('plik-csv').setInputFiles({ name: 'lista.csv', mimeType: 'text/csv', buffer });
+  await page.getByRole('button', { name: 'Dodaj 1 pozycję' }).click();
+  await expect(pole(page, 'Opis', 1)).toHaveValue('Półka');
+});
+
+test('błędny wymiar i za duża formatka są opisane i nie znikają', async ({ page }) => {
+  await wklejListe(page);
+  await pole(page, 'Długość', 1).fill('abc');
+  await expect(page.getByText('Rozkrój nie obejmuje 1 pozycji z błędem.')).toBeVisible();
+  await pole(page, 'Długość', 1).fill('3000');
+  await expect(page.getByText('Nie mieści się: 4 sztuki.')).toBeVisible();
+  await expect(page.getByText(/Nie mieści się: 4 szt\./)).toBeVisible();
+});
+
+test('cofa, ponawia, duplikuje i usuwa', async ({ page }) => {
+  await wklejListe(page);
+  await page.getByRole('button', { name: 'Usuń pozycję 1' }).click();
+  await expect(pole(page, 'Opis', 1)).toHaveValue('Wieniec');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(pole(page, 'Opis', 1)).toHaveValue('Bok');
+  await page.getByRole('button', { name: 'Ponów' }).click();
+  await expect(pole(page, 'Opis', 1)).toHaveValue('Wieniec');
+  await page.getByRole('button', { name: 'Duplikuj pozycję 1' }).click();
+  await expect(pole(page, 'Długość', 2)).toBeFocused();
+  await expect(pole(page, 'Opis', 2)).toHaveValue('Wieniec');
+});
+
+test('zmienia płytę, okleinę i korzysta z resztki', async ({ page }) => {
+  await wklejListe(page);
+  await page.getByRole('button', { name: 'Okleina i obrót, pozycja 4' }).click();
+  await page.getByLabel('Długa, górna').selectOption('2');
+  await page.getByRole('button', { name: 'Zamknij' }).click();
+  await expect(page.getByText('okleiny 2', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Zmień' }).click();
+  await page.getByLabel('Rzaz piły').fill('-1');
+  await page.getByRole('button', { name: 'Zapisz' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByLabel('Rzaz piły').fill('4');
+  await page.getByRole('button', { name: 'Dodaj resztkę' }).click();
+  await page.getByLabel('Długość', { exact: true }).fill('1500');
+  await page.getByLabel('Szerokość', { exact: true }).fill('800');
+  await page.getByRole('button', { name: 'Zapisz' }).click();
+  await expect(page.getByText('rzaz 4')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Resztka 1/ })).toBeVisible();
+});
+
+test('drugi materiał ma osobną listę', async ({ page }) => {
+  await wklejListe(page);
+  await page.getByRole('button', { name: 'Dodaj płytę' }).click();
+  await page.getByLabel('Kod i nazwa płyty').fill('Dąb 18');
+  await page.getByRole('button', { name: 'Zapisz' }).click();
+  await expect(page.getByText('0 sztuk w 0 pozycjach')).toBeVisible();
+  await page.getByLabel('Płyta', { exact: true }).selectOption({ label: 'Płyta 18 mm' });
+  await expect(page.getByText('15 sztuk w 6 pozycjach')).toBeVisible();
+});

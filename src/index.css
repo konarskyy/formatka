@@ -1,1 +1,35 @@
 @import 'tailwindcss';
+@import '@fontsource/barlow/latin-ext-400.css';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-ext-600.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow/latin-ext-700.css';
+@import '@fontsource/barlow/latin-700.css';
+
+@theme {
+  --font-sans: 'Barlow', Arial, sans-serif;
+  --color-miarka: #ffd21f;
+  --color-miarka-jasna: #fff3bf;
+  --color-tusz: #17181a;
+  --color-szary: #5a5d61;
+  --color-linia: #d9dadc;
+  --color-odpad: #e9eaeb;
+  --color-sosna: #f1e3c6;
+  --color-okleina: #0b4fb3;
+  --color-blad: #b3140c;
+}
+
+@layer base {
+  body { color: var(--color-tusz); font-variant-numeric: tabular-nums; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: 0.45; }
+  :focus-visible { outline: 3px solid var(--color-okleina); outline-offset: 1px; }
+  dialog::backdrop { background: rgb(23 24 26 / 0.5); }
+}
+
+@layer components {
+  .przycisk { @apply inline-flex min-h-10 items-center justify-center rounded border-[1.5px] border-tusz bg-white px-4 text-base font-semibold whitespace-nowrap; }
+  .przycisk-glowny { @apply bg-tusz text-white; }
+  .pole { @apply h-10 w-full rounded border-[1.5px] border-tusz bg-white px-2.5 text-lg; }
+  .pole[aria-invalid='true'] { @apply border-[3px] border-blad; }
+}

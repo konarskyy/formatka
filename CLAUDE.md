@@ -8,9 +8,10 @@ Plan i postęp: `PLAN.md`.
 - `npm test`: testy (Vitest)
 - `npm run lint`: ESLint
 - `npm run build`: sprawdzenie typów i budowanie
+- `npm run test:e2e`: testy w przeglądarce (Playwright)
 - `npm run dev`: podgląd lokalny
 
-Po każdej części uruchom wszystkie trzy pierwsze.
+Po każdej części uruchom wszystkie cztery pierwsze.
 
 ## Zasady
 

@@ -1,0 +1,111 @@
+import { create } from 'zustand';
+import { czyPusty, type Krawedzie, nowyWiersz, type Wiersz } from '../core/lista/wiersz';
+import { type Material, PLYTA_DOMYSLNA, type Resztka, type Ustawienia, USTAWIENIA_DOMYSLNE } from '../core/model/schemat';
+
+export interface Zlecenie {
+  nazwa: string;
+  materialy: Material[];
+  wiersze: Wiersz[];
+  resztki: Resztka[];
+  ustawienia: Ustawienia;
+}
+
+interface Stan {
+  zlecenie: Zlecenie;
+  przeszlosc: Zlecenie[];
+  przyszlosc: Zlecenie[];
+  /** Kolejne litery wpisywane w jedno pole tworzą jeden krok cofania. */
+  scalanie: string | null;
+  materialId: string;
+  zaznaczony: string | null;
+}
+
+const LIMIT_COFANIA = 200;
+const noweId = () => crypto.randomUUID();
+
+export function pustyMaterial(): Material {
+  return { id: noweId(), nazwa: '', grubosc: 18, plyta: { ...PLYTA_DOMYSLNA }, cena: null, uslojenie: false };
+}
+
+function noweZlecenie(): Zlecenie {
+  const m = { ...pustyMaterial(), nazwa: 'Płyta 18 mm' };
+  return { nazwa: 'Nowe zlecenie', materialy: [m], wiersze: [nowyWiersz(noweId(), m.id)], resztki: [], ustawienia: USTAWIENIA_DOMYSLNE };
+}
+
+const poczatkowe = noweZlecenie();
+
+export const useZlecenie = create<Stan>(() => ({
+  zlecenie: poczatkowe, przeszlosc: [], przyszlosc: [], scalanie: null, materialId: poczatkowe.materialy[0]?.id ?? '', zaznaczony: null,
+}));
+
+function zmien(f: (z: Zlecenie) => Zlecenie, scalanie: string | null = null, reszta: Partial<Stan> = {}): void {
+  useZlecenie.setState((s) => ({
+    zlecenie: f(s.zlecenie),
+    przeszlosc: scalanie !== null && scalanie === s.scalanie ? s.przeszlosc : [...s.przeszlosc, s.zlecenie].slice(-LIMIT_COFANIA),
+    przyszlosc: [],
+    scalanie,
+    ...reszta,
+  }));
+}
+
+/** Po cofnięciu aktywny materiał mógł zniknąć, wtedy wybierz pierwszy. */
+function zAktywnym(z: Zlecenie, materialId: string): Partial<Stan> {
+  return { zlecenie: z, scalanie: null, materialId: z.materialy.some((m) => m.id === materialId) ? materialId : (z.materialy[0]?.id ?? '') };
+}
+
+const wstawPo = (wiersze: Wiersz[], poId: string | null, nowe: Wiersz[]) => {
+  const nr = poId === null ? -1 : wiersze.findIndex((w) => w.id === poId);
+  return nr < 0 ? [...wiersze, ...nowe] : wiersze.toSpliced(nr + 1, 0, ...nowe);
+};
+
+export const akcje = {
+  cofnij: () => { useZlecenie.setState((s) => {
+    const z = s.przeszlosc.at(-1);
+    return z ? { ...zAktywnym(z, s.materialId), przeszlosc: s.przeszlosc.slice(0, -1), przyszlosc: [s.zlecenie, ...s.przyszlosc] } : s;
+  }); },
+  ponow: () => { useZlecenie.setState((s) => {
+    const [z, ...przyszlosc] = s.przyszlosc;
+    return z ? { ...zAktywnym(z, s.materialId), przeszlosc: [...s.przeszlosc, s.zlecenie], przyszlosc } : s;
+  }); },
+  zakonczPole: () => { useZlecenie.setState({ scalanie: null }); },
+  zaznacz: (id: string | null) => { useZlecenie.setState({ zaznaczony: id }); },
+  wybierzMaterial: (materialId: string) => { useZlecenie.setState({ materialId, zaznaczony: null }); },
+  nazwij: (nazwa: string) => { zmien((z) => ({ ...z, nazwa }), 'nazwa'); },
+
+  edytuj: (id: string, pole: 'opis' | 'dlugosc' | 'szerokosc' | 'sztuki' | 'uwagi', wartosc: string) => {
+    zmien((z) => ({ ...z, wiersze: z.wiersze.map((w) => (w.id === id ? { ...w, [pole]: wartosc } : w)) }), `${id}.${pole}`);
+  },
+  ustaw: (id: string, dane: { obrot?: boolean; krawedzie?: Krawedzie }) => {
+    zmien((z) => ({ ...z, wiersze: z.wiersze.map((w) => (w.id === id ? { ...w, ...dane } : w)) }));
+  },
+  /** Zwraca id nowego wiersza, żeby można było ustawić w nim kursor. */
+  dodaj: (): string => {
+    const id = noweId();
+    zmien((z) => ({ ...z, wiersze: [...z.wiersze, nowyWiersz(id, useZlecenie.getState().materialId)] }), null, { zaznaczony: id });
+    return id;
+  },
+  duplikuj: (id: string): string => {
+    const nowe = noweId();
+    zmien((z) => {
+      const w = z.wiersze.find((x) => x.id === id);
+      return w ? { ...z, wiersze: wstawPo(z.wiersze, id, [{ ...w, id: nowe }]) } : z;
+    }, null, { zaznaczony: nowe });
+    return nowe;
+  },
+  usun: (id: string) => { zmien((z) => ({ ...z, wiersze: z.wiersze.filter((w) => w.id !== id) }), null, { zaznaczony: null }); },
+  importuj: (wiersze: Omit<Wiersz, 'id' | 'materialId'>[]) => {
+    const { materialId } = useZlecenie.getState();
+    zmien((z) => ({
+      ...z,
+      wiersze: [...z.wiersze.filter((w) => w.materialId !== materialId || !czyPusty(w)), ...wiersze.map((w) => nowyWiersz(noweId(), materialId, w))],
+    }));
+  },
+  zapiszUstawienia: (material: Material, ustawienia: Ustawienia, resztki: Resztka[]) => {
+    zmien((z) => ({
+      ...z, ustawienia,
+      materialy: z.materialy.some((m) => m.id === material.id) ? z.materialy.map((m) => (m.id === material.id ? material : m)) : [...z.materialy, material],
+      resztki: [...z.resztki.filter((r) => r.materialId !== material.id), ...resztki],
+      wiersze: z.materialy.some((m) => m.id === material.id) ? z.wiersze : [...z.wiersze, nowyWiersz(noweId(), material.id)],
+    }), null, { materialId: material.id });
+  },
+};

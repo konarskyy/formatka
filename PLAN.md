@@ -4,8 +4,8 @@
 
 - [x] Podstawa: projekt, testy, lint, budowanie
 - [x] Obliczenia: wymiary, okleina, rozkrój, kontrola wyniku, kolejność cięć
-- [ ] Główny ekran: tabela z klawiaturą i cofaniem, wklejanie z Excela, import CSV, ustawienia, resztki, rysunek płyt, liczenie w Web Workerze
-- [ ] Zlecenia: lista, zapis offline, logowanie i synchronizacja, kopia zapasowa do JSON
+- [x] Główny ekran: tabela z klawiaturą i cofaniem, wklejanie z Excela, import CSV, ustawienia, resztki, rysunek płyt, liczenie w Web Workerze
+- [ ] Zlecenia: lista, zapis offline, logowanie i synchronizacja przez Dexie Cloud, kopia zapasowa do JSON
 - [ ] Zamówienie: formularz Ergosfery, CSV, XLSX, wydruk A4
 - [ ] Odbiór: instalacja na MacBooku Air i próba na prawdziwym zamówieniu
 
@@ -20,4 +20,4 @@
 
 - Rzaz i obrzynanie w Ergosferze (teraz 5 i 10 mm)
 - Czy Ergosfera frezuje krawędź przed oklejaniem i o ile
-- Serwer do wspólnych zleceń
+- Co dokładnie oznacza okleina „42x2”, „42x1” i „G” w formularzu

@@ -3,7 +3,7 @@
 Aplikacja do projektowania mebli i rozkroju płyt na własny użytek: od wymiarów
 mebla, przez listę formatek, do planu cięcia i zamówienia u dostawcy.
 
-**Stan:** gotowe są obliczenia rozkroju z testami, ekrany powstają. Postęp jest w [PLAN.md](PLAN.md).
+**Stan:** działa główny ekran z listą i rozkrojem, ale zlecenia nie są jeszcze zapisywane. Postęp jest w [PLAN.md](PLAN.md).
 
 ## Co ma robić pierwsza wersja
 
@@ -32,5 +32,6 @@ Potrzebny jest Node.js 22 lub nowszy.
 ```
 npm install
 npm test
+npm run test:e2e
 npm run dev
 ```

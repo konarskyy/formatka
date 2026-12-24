@@ -32,3 +32,6 @@ Thumbs.db
 /dane/
 /zamowienia/
 /kopie-zapasowe/
+
+# klucze Dexie Cloud (sekret)
+dexie-cloud.key
