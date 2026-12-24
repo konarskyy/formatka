@@ -81,7 +81,7 @@ test('zapisuje formularz Ergosfery dopiero po uzupełnieniu danych', async ({ pa
   await bok.getByLabel('środek formatki').check();
   await expect(zapisz).toBeEnabled();
   await bok.getByLabel('od przodu', { exact: true }).check();
-  await bok.getByLabel('Frez na listwę LED, mm od przodu').fill('32,5');
+  await bok.getByLabel('Frez na listwę LED, mm od przodu do osi').fill('32,5');
   await bok.getByLabel('Inne', { exact: true }).check();
   await bok.getByLabel('Inna cecha').pressSequentially('zaokrąglić róg');
   await page.getByRole('button', { name: /^5 Front/ }).click();
@@ -102,7 +102,7 @@ test('zapisuje formularz Ergosfery dopiero po uzupełnieniu danych', async ({ pa
   const s = w.worksheets[0];
   if (!s) throw new Error('brak arkusza');
   expect(['C5', 'C9', 'C10', 'C13', 'C14'].map((a) => s.getCell(a).value)).toEqual(['Firma testowa', '28.12.2026', 'Kuchnia: góra', 'Egger W960 SM, 18 mm', 'Egger W960 SM']);
-  expect(['B', 'C', 'D', 'E', 'G', 'K'].map((k) => s.getCell(`${k}20`).value)).toEqual(['Bok', 720, 505, 4, 1, 'frez na plecy na 510, rząd otworów, frez na listwę LED 32,5 mm od przodu, zaokrąglić róg']);
+  expect(['B', 'C', 'D', 'E', 'G', 'K'].map((k) => s.getCell(`${k}20`).value)).toEqual(['Bok', 720, 505, 4, 1, 'frez na plecy na 510, rząd otworów, frez na listwę LED 32,5 mm od przodu do osi frezu, zaokrąglić róg']);
   expect(s.getCell('K24').value).toBe('nawierty na puszki zawiasów: 2 szt. na element');
   expect([20, 21, 22, 23, 24, 25].reduce((suma, r) => suma + Number(s.getCell(`E${r}`).value), 0)).toBe(15);
 

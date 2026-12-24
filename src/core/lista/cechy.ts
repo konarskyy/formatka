@@ -5,7 +5,7 @@ import { czytajLiczbe } from './wiersz';
  * więc wpisy z Excela, z tabeli i z listy wyboru są tym samym.
  */
 export type KluczCechy = 'plecy' | 'puszki' | 'otwory' | 'led' | 'inne';
-/** Wartość cechy „led”, gdy frez ma być na środku. W innym razie to odległość od przodu formatki w mm. */
+/** Wartość cechy „led”, gdy frez ma być na środku. W innym razie to odległość od przodu formatki do osi frezu w mm (potwierdził właściciel 2026-12-24). */
 export const SRODEK = 'środek';
 /** Zaznaczone cechy z wpisaną wartością. Cecha bez pola do wpisania ma pusty tekst. */
 export type Cechy = Partial<Record<KluczCechy, string>>;
@@ -22,7 +22,7 @@ const WZORY: readonly (readonly [KluczCechy, RegExp])[] = [
   ['plecy', /^frez na plecy(?: na (.+))?$/i],
   ['puszki', /^nawierty na puszki zawiasów(?:: (\d+) szt\. na element)?$/i],
   ['otwory', /^rząd otworów$/i],
-  ['led', /^frez na listwę led(?: ([\d.,]+) mm od przodu| na (środku) formatki)?$/i],
+  ['led', /^frez na listwę led(?: ([\d.,]+) mm od przodu(?: do osi frezu)?| na (środku) formatki)?$/i],
 ];
 
 /** Czego nie rozpozna, trafia do „inne”, żeby żaden wpis nie zginął. */
@@ -48,7 +48,7 @@ export function zapiszCechy(c: Cechy): string {
     plecy === undefined ? '' : plecy === '' ? 'frez na plecy' : `frez na plecy na ${plecy}`,
     puszki === undefined ? '' : puszki === '' ? 'nawierty na puszki zawiasów' : `nawierty na puszki zawiasów: ${puszki} szt. na element`,
     c.otwory === undefined ? '' : 'rząd otworów',
-    led === undefined ? '' : led === '' ? 'frez na listwę LED' : led === SRODEK ? 'frez na listwę LED na środku formatki' : `frez na listwę LED ${led} mm od przodu`,
+    led === undefined ? '' : led === '' ? 'frez na listwę LED' : led === SRODEK ? 'frez na listwę LED na środku formatki' : `frez na listwę LED ${led} mm od przodu do osi frezu`,
     c.inne?.trim() ?? '',
   ].filter((x) => x !== '').join(', ');
 }

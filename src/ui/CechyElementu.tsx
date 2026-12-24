@@ -63,9 +63,9 @@ function PolozenieLed({ id, wartosc, onZmien }: { id: string; wartosc: string; o
         <label className="flex items-center gap-2">
           <input type="radio" name={`led-${id}`} className="size-5 accent-tusz" checked={!naSrodku} onChange={() => { onZmien(''); akcje.zakonczPole(); }} />od przodu
         </label>
-        <input autoFocus={wartosc === ''} disabled={naSrodku} aria-label="Frez na listwę LED, mm od przodu" placeholder={naSrodku ? '' : '…'} inputMode="decimal" className="pole w-24 disabled:opacity-40" value={naSrodku ? '' : wartosc}
+        <input autoFocus={wartosc === ''} disabled={naSrodku} aria-label="Frez na listwę LED, mm od przodu do osi" placeholder={naSrodku ? '' : '…'} inputMode="decimal" className="pole w-24 disabled:opacity-40" value={naSrodku ? '' : wartosc}
           onChange={(e) => { onZmien(e.target.value.replace(/[^\d.,]/g, '')); }} onBlur={akcje.zakonczPole} />
-        mm
+        mm do osi frezu
       </span>
       <label className="flex items-center gap-2">
         <input type="radio" name={`led-${id}`} className="size-5 accent-tusz" checked={naSrodku} onChange={() => { onZmien(SRODEK); akcje.zakonczPole(); }} />środek formatki
