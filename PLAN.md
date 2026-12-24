@@ -11,15 +11,25 @@
 - [x] Artykuły (okucia) z plików, zsumowane po numerze identyfikacyjnym
 - [ ] Odbiór: instalacja na MacBooku Air i próba na prawdziwym zamówieniu
 
+## Etap 2: kalkulatory
+
+- [x] Szuflady systemowe Blum (LEGRABOX, MERIVOBOX, TANDEMBOX, METABOX): dno i ścianka tylna
+- [x] Szuflady skrzynkowe na MOVENTO, TANDEM i na prowadnicach bocznych
+- [x] Dodawanie formatek szuflad do zlecenia
+- [x] Półki i zawiasy: położenie, kolizje, PDF z osiami wierceń
+- [x] Równy rozstaw, przekątna, łuk
+- [ ] Odbiór: porównanie z prawdziwym meblem
+
 ## Kolejne etapy, każdy po osobnej zgodzie
 
-- Etap 2: kalkulatory szuflad, półek i zawiasów
 - Etap 3: szafy i skosy
 - Etap 4: projekty i koszty
 - Etap 5: planer 3D
 
 ## Do potwierdzenia
 
+- Usłojenie dna i ścianki tylnej szuflady: przyjęte od lewej do prawej
+- Czy Ergosfera frezuje felc 38 mm w dnie LEGRABOX
 - Rzaz i obrzynanie w Ergosferze (teraz 5 i 10 mm)
 - Czy Ergosfera frezuje krawędź przed oklejaniem i o ile
 - Co dokładnie oznacza okleina „42x2”, „42x1” i „G” w formularzu

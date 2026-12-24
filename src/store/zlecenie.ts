@@ -90,15 +90,17 @@ export const akcje = {
     return nowe;
   },
   usun: (id: string) => { zmien((z) => ({ ...z, wiersze: z.wiersze.filter((w) => w.id !== id) }), null, { zaznaczony: null }); },
-  /** Dopisuje formatki, nowe płyty i artykuły jednym krokiem cofania. */
-  importuj: (wiersze: Omit<Wiersz, 'id'>[], nowePlyty: Material[], artykuly: Omit<Zestaw, 'id'>[]) => {
+  /** Dopisuje formatki, nowe płyty i artykuły jednym krokiem cofania. Zwraca id nowych wierszy. */
+  importuj: (wiersze: Omit<Wiersz, 'id'>[], nowePlyty: Material[], artykuly: Omit<Zestaw, 'id'>[]): string[] => {
+    const noweWiersze = wiersze.map((w) => nowyWiersz(noweId(), w.materialId, w));
     const uzyte = new Set(wiersze.map((w) => w.materialId));
     zmien((z) => ({
       ...z,
       materialy: [...z.materialy, ...nowePlyty],
       artykuly: [...z.artykuly, ...artykuly.map((a) => ({ ...a, id: noweId() }))],
-      wiersze: [...z.wiersze.filter((w) => !uzyte.has(w.materialId) || !czyPusty(w)), ...wiersze.map((w) => nowyWiersz(noweId(), w.materialId, w))],
+      wiersze: [...z.wiersze.filter((w) => !uzyte.has(w.materialId) || !czyPusty(w)), ...noweWiersze],
     }));
+    return noweWiersze.map((w) => w.id);
   },
   dodajArtykuly: (artykuly: Omit<Zestaw, 'id'>[]) => {
     if (artykuly.length > 0) zmien((z) => ({ ...z, artykuly: [...z.artykuly, ...artykuly.map((a) => ({ ...a, id: noweId() }))] }));

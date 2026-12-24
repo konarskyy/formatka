@@ -9,3 +9,11 @@ test('na telefonie strona nie rozjeżdża się na boki', async ({ page }) => {
   await expect(page.getByRole('img', { name: 'Płyta 1, 15 formatek' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('na telefonie kalkulatory mieszczą się na szerokość', async ({ page }) => {
+  await page.goto('/#/kalkulatory');
+  for (const nazwa of ['Szuflady systemowe', 'Szuflady skrzynkowe', 'Półki i zawiasy', 'Równy rozstaw', 'Przekątna i łuk']) {
+    await page.getByRole('button', { name: nazwa }).click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), nazwa).toBe(true);
+  }
+});
