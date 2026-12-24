@@ -3,7 +3,7 @@
 Aplikacja do projektowania mebli i rozkroju płyt na własny użytek: od wymiarów
 mebla, przez listę formatek, do planu cięcia i zamówienia u dostawcy.
 
-**Stan:** planowanie. Kodu aplikacji jeszcze nie ma.
+**Stan:** gotowe są obliczenia rozkroju z testami, ekrany powstają. Postęp jest w [PLAN.md](PLAN.md).
 
 ## Co ma robić pierwsza wersja
 
@@ -19,8 +19,18 @@ Później: kalkulatory szuflad i zawiasów, szafy i skosy, koszty, planer 3D.
 
 - Interfejs po polsku, wymiary w milimetrach.
 - Praca głównie na laptopie, także bez internetu.
-- Bez kont, płatności i telemetrii.
+- Wspólne zlecenia dla dwóch osób, bez płatności i telemetrii.
 
 ## Planowane technologie
 
 React, TypeScript, Vite, Tailwind, Zustand, Dexie (IndexedDB), Zod, Vitest, Playwright.
+
+## Uruchomienie
+
+Potrzebny jest Node.js 22 lub nowszy.
+
+```
+npm install
+npm test
+npm run dev
+```

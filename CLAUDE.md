@@ -1,0 +1,37 @@
+# Formatka
+
+Aplikacja do rozkroju płyt meblowych na własny użytek firmy (dwie osoby, MacBook Air).
+Plan i postęp: `PLAN.md`.
+
+## Polecenia
+
+- `npm test`: testy (Vitest)
+- `npm run lint`: ESLint
+- `npm run build`: sprawdzenie typów i budowanie
+- `npm run dev`: podgląd lokalny
+
+Po każdej części uruchom wszystkie trzy pierwsze.
+
+## Zasady
+
+- Interfejs, nazwy domenowe w kodzie i komentarze po polsku (w kodzie bez polskich znaków). Wymiary w mm.
+- `src/core` to czyste funkcje bez Reacta, bazy i `Math.random`. Pilnuje tego ESLint.
+- W obliczeniach wymiary są liczbami całkowitymi w dziesiątych częściach mm (`model/jednostki.ts`).
+- Błędny wymiar to zmarnowana płyta. Nie zgaduj wzorów, luzów ani danych okuć. Każdy wzór ma opis, źródło albo „do potwierdzenia” i test.
+- Kolejny etap zaczynaj dopiero po zgodzie właściciela.
+- Repozytorium jest publiczne: żadnych danych klientów, telefonów, adresów e-mail ani prawdziwych formularzy.
+
+## Ustalenia
+
+- Długość formatki biegnie wzdłuż usłojenia i może być mniejsza od szerokości. Nie zamieniaj tych wymiarów.
+- Na liście są wymiary gotowe, po oklejeniu. Odejmowanie okleiny jest ustawieniem, domyślnie wyłączonym.
+- Płyty tnie Ergosfera. Głównym plikiem wyjściowym jest jej formularz Excel, jeden na materiał.
+- Zlecenia są wspólne dla obu osób, więc zapis ma działać offline i synchronizować się przez serwer. Dostęp do danych tylko przez `src/db`.
+- TypeScript 6.0, bo `typescript-eslint` nie obsługuje jeszcze wersji 7.
+
+## Rozkrój
+
+- `ukladanie.ts` układa sztuki w podanej kolejności i buduje drzewo cięć gilotynowych.
+- `szukanie.ts` porównuje strategie i poprawia układ stałą liczbą prób z ustalonym ziarnem, nigdy z limitem czasu. Kryteria: najmniej nieułożonych, najmniej nowych płyt, największa resztka, najkrótsze cięcie.
+- `kontrola.ts` sprawdza wynik niezależnie od algorytmu. Nie używaj w niej funkcji układających. Układ z błędem kończy się wyjątkiem, nie rysunkiem.
+- Formatka, której nie da się ułożyć, trafia do `niezmieszczone` z powodem. Nigdy jej nie pomijaj.
