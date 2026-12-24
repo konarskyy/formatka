@@ -27,7 +27,7 @@ export function podzielNaFormularze(formatki: readonly Formatka[]): Formatka[][]
   return Array.from({ length: Math.ceil(formatki.length / MAKS_POZYCJI) }, (_, i) => formatki.slice(i * MAKS_POZYCJI, (i + 1) * MAKS_POZYCJI));
 }
 
-const xml = (t: string) => t
+export const xml = (t: string) => t
   // Znaki sterujące są w XML niedozwolone i Excel odrzuciłby cały plik.
   // eslint-disable-next-line no-control-regex
   .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')

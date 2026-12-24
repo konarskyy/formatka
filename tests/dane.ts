@@ -23,6 +23,11 @@ export async function plikZProgramu(zakladka = 'Lista rozkrojów skumulowany'): 
     [1, 'Ścianka tylna korpusu', 1170, 790, 3, 'X-7', 'X-8'],
     [2, 'Drzwi', 1196, 396.5, 18, 'X-9', 'X-10'],
   ]);
+  w.addWorksheet('Wykaz artykułów skumulowany').addRows([
+    ['Ilość', 'Nr ident.', 'Nr art.', 'Oznaczenie', 'Kolor/Powierzchnia'],
+    [6, '00012345', 'Z-1', 'Zawias', 'niklowany'],
+    [1, '00054321', 'Z-2', 'Zawieszka', 'biała'],
+  ]);
   return Buffer.from(await w.xlsx.writeBuffer());
 }
 

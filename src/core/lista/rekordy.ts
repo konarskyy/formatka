@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { type Zlecenie, TrescSchemat } from './zlecenie';
+import type { Zestaw } from './artykuly';
 import type { Wiersz } from './wiersz';
 
 /**
@@ -18,6 +19,11 @@ export interface Naglowek {
   ustawienia: string;
   utworzono: string;
   zmieniono: string;
+  /**
+   * Artykuły jednego mebla, JSON. Każdy mebel ma osobne pole, więc meble dodane jednocześnie przez dwie osoby się łączą.
+   * Osobna tabela zatrzymałaby synchronizację na komputerze ze starszą wersją aplikacji. Pusty tekst to mebel usunięty.
+   */
+  [artykuly: `artykuly_${string}`]: string;
 }
 
 export interface Pozycja {
@@ -36,14 +42,18 @@ export interface Pozycja {
   uwagi: string;
 }
 
-export type TrescNaglowka = Pick<Naglowek, 'nazwa' | 'materialy' | 'resztki' | 'ustawienia'>;
+type PoleArtykulow = `artykuly_${string}`;
+export type TrescNaglowka = Pick<Naglowek, 'nazwa' | 'materialy' | 'resztki' | 'ustawienia' | PoleArtykulow>;
 const POLA_NAGLOWKA = ['nazwa', 'materialy', 'resztki', 'ustawienia'] as const;
 const POLA_WIERSZA = ['materialId', 'opis', 'dlugosc', 'szerokosc', 'sztuki', 'obrot', 'krawedzie', 'uwagi'] as const;
 
 const kolejno = (a: Pozycja, b: Pozycja) => a.lp - b.lp || (a.id < b.id ? -1 : 1);
 
 export function trescNaglowka(z: Zlecenie): TrescNaglowka {
-  return { nazwa: z.nazwa, materialy: JSON.stringify(z.materialy), resztki: JSON.stringify(z.resztki), ustawienia: JSON.stringify(z.ustawienia) };
+  return {
+    nazwa: z.nazwa, materialy: JSON.stringify(z.materialy), resztki: JSON.stringify(z.resztki), ustawienia: JSON.stringify(z.ustawienia),
+    ...Object.fromEntries(z.artykuly.map((a) => [`artykuly_${a.id}`, JSON.stringify(a)])),
+  };
 }
 
 const polaWiersza = (w: Wiersz) => ({
@@ -77,11 +87,16 @@ const zJson = z.string().transform((t, ctx): unknown => {
 });
 const NaglowekSchemat = z.object({ nazwa: z.string(), materialy: zJson, resztki: zJson, ustawienia: zJson });
 
+const polaArtykulow = (n: TrescNaglowka) => Object.keys(n).filter((p): p is PoleArtykulow => p.startsWith('artykuly_'));
+const wedlugMebla = (a: Zestaw, b: Zestaw) => String(a.mebel).localeCompare(String(b.mebel), 'pl') || (a.id < b.id ? -1 : 1);
+
 /** Składa zlecenie z rekordów. Zwraca null, gdy zapis jest uszkodzony. */
 export function zRekordow(n: TrescNaglowka, pozycje: readonly Pozycja[]): Zlecenie | null {
   const naglowek = NaglowekSchemat.safeParse(n);
   if (!naglowek.success) return null;
-  const wynik = TrescSchemat.safeParse({ ...naglowek.data, wiersze: [...pozycje].sort(kolejno).map((p) => ({ ...p, krawedzie: p.krawedzie.split('|') })) });
+  const artykuly = z.array(zJson).safeParse(polaArtykulow(n).filter((p) => n[p] !== '').map((p) => n[p]));
+  if (!artykuly.success) return null;
+  const wynik = TrescSchemat.safeParse({ ...naglowek.data, artykuly: (artykuly.data as Zestaw[]).sort(wedlugMebla), wiersze: [...pozycje].sort(kolejno).map((p) => ({ ...p, krawedzie: p.krawedzie.split('|') })) });
   return wynik.success ? wynik.data : null;
 }
 
@@ -115,7 +130,14 @@ export function polacz(wspolne: Zlecenie, ekran: Zlecenie, baza: Zlecenie): Zlec
     const nr = poprzedni ? wiersze.findIndex((w) => w.id === poprzedni.id) : -1;
     wiersze.splice(poprzedni && nr < 0 ? wiersze.length : nr + 1, 0, c);
   }
-  return { nazwa: pole('nazwa'), materialy: pole('materialy'), resztki: pole('resztki'), ustawienia: pole('ustawienia'), wiersze };
+  // Zestaw artykułów się nie zmienia, można go tylko dodać albo usunąć.
+  const maja = (l: readonly Zestaw[]) => new Set(l.map((a) => a.id));
+  const [byly, naEkranie, wBazie] = [maja(wspolne.artykuly), maja(ekran.artykuly), maja(baza.artykuly)];
+  const artykuly = [
+    ...baza.artykuly.filter((a) => naEkranie.has(a.id) || !byly.has(a.id)),
+    ...ekran.artykuly.filter((a) => !wBazie.has(a.id) && !byly.has(a.id)),
+  ].sort(wedlugMebla);
+  return { nazwa: pole('nazwa'), materialy: pole('materialy'), resztki: pole('resztki'), ustawienia: pole('ustawienia'), artykuly, wiersze };
 }
 
 /** Pola, które trzeba zmienić w istniejącym rekordzie. */
@@ -123,5 +145,6 @@ export function roznicaPozycji(stara: Pozycja, nowa: Pozycja): Partial<Pozycja> 
   return Object.fromEntries((['lp', ...POLA_WIERSZA] as const).filter((p) => stara[p] !== nowa[p]).map((p) => [p, nowa[p]]));
 }
 export function roznicaNaglowka(stary: TrescNaglowka, nowy: TrescNaglowka): Partial<TrescNaglowka> {
-  return Object.fromEntries(POLA_NAGLOWKA.filter((p) => stary[p] !== nowy[p]).map((p) => [p, nowy[p]]));
+  const pola = new Set([...POLA_NAGLOWKA, ...polaArtykulow(stary), ...polaArtykulow(nowy)]);
+  return Object.fromEntries([...pola].filter((p) => stary[p] !== nowy[p]).map((p) => [p, nowy[p] ?? '']));
 }

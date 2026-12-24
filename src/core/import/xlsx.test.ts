@@ -2,7 +2,14 @@ import ExcelJS from 'exceljs';
 import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { importuj, zgadnijMapowanie } from './tabela';
-import { czytajListeRozkrojow } from './xlsx';
+import { czytajArtykuly } from './artykuly';
+import { czytajPlikMebla } from './xlsx';
+
+const czytajListeRozkrojow = (p: Uint8Array) => {
+  const { lista, bladListy } = czytajPlikMebla(p);
+  if (bladListy !== null) throw new Error(bladListy);
+  return lista;
+};
 
 const NAGLOWEK = ['Ilość', 'Oznaczenie', 'Długość wymiar stały (mm)', 'Szerokość wymiar stały (mm)', 'Grubość wymiar stały (mm)', 'Numer rysunku', 'Nr części'];
 
@@ -47,6 +54,20 @@ describe('plik Excel z listą rozkrojów', () => {
       expect([t[0]?.[0], t[0]?.[1], t[0]?.[26]]).toEqual(['', 'Półka', '401,5']);
       expect(t[1]).toEqual(['ałb', '774']);
     }
+  });
+
+  it('czyta wykaz artykułów i zachowuje zera na początku numerów', async () => {
+    const w = new ExcelJS.Workbook();
+    w.addWorksheet('Wykaz artykułów').addRows([['Ilość', 'Nr ident.'], [9, 'zła zakładka']]);
+    w.addWorksheet('Wykaz artykułów skumulowany').addRows([['Ilość', 'Nr ident.', 'Nr art.', 'Oznaczenie', 'Kolor/Powierzchnia'], [6, '00012345', ' 71X', 'Zawias', 'niklowany'], [1.5, '00054321', '', 'Listwa', '']]);
+    const { artykuly, bladListy } = czytajPlikMebla(new Uint8Array(await w.xlsx.writeBuffer()));
+    expect(bladListy).toContain('nie ma zakładki');
+    expect(artykuly && czytajArtykuly(artykuly)).toEqual([
+      { ilosc: '6', nrIdent: '00012345', nrArt: '71X', nazwa: 'Zawias', kolor: 'niklowany' },
+      { ilosc: '1,5', nrIdent: '00054321', nrArt: '', nazwa: 'Listwa', kolor: '' },
+    ]);
+    expect(czytajPlikMebla(await plik([NAGLOWEK])).artykuly).toBeNull();
+    expect(czytajArtykuly([['Ilość', 'Oznaczenie'], ['1', 'Zawias']])).toBeNull();
   });
 
   it('zły plik opisuje po polsku', async () => {

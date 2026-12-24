@@ -7,7 +7,8 @@
 - [x] Główny ekran: tabela z klawiaturą i cofaniem, wczytywanie listy z pliku Excel (zakładka „Lista rozkrojów skumulowany”) i CSV, ustawienia, resztki, rysunek płyt, liczenie w Web Workerze
 - [x] Zlecenia: lista, zapis offline, kopia zapasowa do JSON
 - [x] Wspólne zlecenia przez Dexie Cloud: logowanie kodem z e-maila, zaproszenie drugiej osoby, łączenie zmian zrobionych bez internetu
-- [x] Zamówienie: formularz Ergosfery, CSV, wydruk A4
+- [x] Zamówienie: formularz Ergosfery z listą cech elementów, CSV, wydruk A4
+- [x] Artykuły (okucia) z plików, zsumowane po numerze identyfikacyjnym
 - [ ] Odbiór: instalacja na MacBooku Air i próba na prawdziwym zamówieniu
 
 ## Kolejne etapy, każdy po osobnej zgodzie

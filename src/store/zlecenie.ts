@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { Zestaw } from '../core/lista/artykuly';
 import { czyPusty, type Krawedzie, nowyWiersz, type Wiersz } from '../core/lista/wiersz';
 import type { Zlecenie } from '../core/lista/zlecenie';
 import { nazwaTymczasowa } from '../core/model/nazwaPlyty';
@@ -23,7 +24,7 @@ export function pustyMaterial(): Material {
 
 export function noweZlecenie(): Zlecenie {
   const m = { ...pustyMaterial(), nazwa: nazwaTymczasowa(18, []) };
-  return { nazwa: 'Nowe zlecenie', materialy: [m], wiersze: [nowyWiersz(noweId(), m.id)], resztki: [], ustawienia: USTAWIENIA_DOMYSLNE };
+  return { nazwa: 'Nowe zlecenie', materialy: [m], wiersze: [nowyWiersz(noweId(), m.id)], resztki: [], ustawienia: USTAWIENIA_DOMYSLNE, artykuly: [] };
 }
 
 const poczatkowe = noweZlecenie();
@@ -89,15 +90,20 @@ export const akcje = {
     return nowe;
   },
   usun: (id: string) => { zmien((z) => ({ ...z, wiersze: z.wiersze.filter((w) => w.id !== id) }), null, { zaznaczony: null }); },
-  /** Dopisuje formatki i nowe płyty jednym krokiem cofania. */
-  importuj: (wiersze: Omit<Wiersz, 'id'>[], nowePlyty: Material[]) => {
+  /** Dopisuje formatki, nowe płyty i artykuły jednym krokiem cofania. */
+  importuj: (wiersze: Omit<Wiersz, 'id'>[], nowePlyty: Material[], artykuly: Omit<Zestaw, 'id'>[]) => {
     const uzyte = new Set(wiersze.map((w) => w.materialId));
     zmien((z) => ({
       ...z,
       materialy: [...z.materialy, ...nowePlyty],
+      artykuly: [...z.artykuly, ...artykuly.map((a) => ({ ...a, id: noweId() }))],
       wiersze: [...z.wiersze.filter((w) => !uzyte.has(w.materialId) || !czyPusty(w)), ...wiersze.map((w) => nowyWiersz(noweId(), w.materialId, w))],
     }));
   },
+  dodajArtykuly: (artykuly: Omit<Zestaw, 'id'>[]) => {
+    if (artykuly.length > 0) zmien((z) => ({ ...z, artykuly: [...z.artykuly, ...artykuly.map((a) => ({ ...a, id: noweId() }))] }));
+  },
+  usunArtykuly: (id: string) => { zmien((z) => ({ ...z, artykuly: z.artykuly.filter((a) => a.id !== id) })); },
   /** Pusty wzór przywraca nazwę tymczasową, bo płyta zawsze musi mieć nazwę. */
   ustawWzor: (materialId: string, wzor: string) => {
     zmien((z) => ({

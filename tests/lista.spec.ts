@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import ExcelJS from 'exceljs';
 import { LISTA, plikZProgramu, test, wczytajListe } from './dane';
 
 const pole = (page: Page, nazwa: string, nr: number) => page.getByLabel(`${nazwa}, pozycja ${nr}`, { exact: true });
@@ -155,7 +156,7 @@ test('wczytuje zakładkę z pliku Excel i rozdziela formatki na płyty według g
 
 test('plik bez właściwej zakładki niczego nie dodaje', async ({ page }) => {
   await page.getByTestId('plik-listy').setInputFiles({ name: 'inny.xlsx', mimeType: 'application/octet-stream', buffer: await plikZProgramu('Arkusz') });
-  await expect(page.getByRole('alert')).toHaveText('W pliku nie ma zakładki „Lista rozkrojów skumulowany”. Zakładki w pliku: „Lista rozkrojów”, „Arkusz”.');
+  await expect(page.getByRole('alert')).toHaveText('W pliku nie ma zakładki „Lista rozkrojów skumulowany”. Zakładki w pliku: „Lista rozkrojów”, „Arkusz”, „Wykaz artykułów skumulowany”.');
 });
 
 test('wczytuje kilka plików naraz i pokazuje, którego nie da się wczytać', async ({ page }) => {
@@ -175,4 +176,27 @@ test('wczytuje kilka plików naraz i pokazuje, którego nie da się wczytać', a
   await expect(pole(page, 'Opis', 2)).toHaveValue('regał: ścianka tylna korpusu');
   await page.getByRole('button', { name: 'Cofnij' }).click();
   await expect(page.getByText('0 sztuk w 0 pozycjach')).toBeVisible();
+});
+
+test('sumuje artykuły z kilku plików po numerze i zapisuje je do Excela', async ({ page }) => {
+  const plik = async (name: string) => ({ name, mimeType: 'application/octet-stream', buffer: await plikZProgramu() });
+  await page.getByTestId('plik-listy').setInputFiles([await plik('szafka.xlsx'), await plik('regał.xlsx')]);
+  await page.getByRole('button', { name: 'Dodaj 8 pozycji' }).click();
+  await expect(page.getByText('Zapisano na tym komputerze')).toBeVisible();
+  // Artykuły zostają zapisane w bazie.
+  await page.reload();
+  await page.getByRole('button', { name: 'Artykuły do zamówienia' }).click();
+  const okno = page.getByRole('dialog', { name: 'Artykuły do zamówienia' });
+  await expect(okno.getByRole('row', { name: /^12 00012345 Z-1 Zawias/ })).toContainText('regał: 6, szafka: 6');
+
+  await okno.getByTestId('plik-artykulow').setInputFiles([await plik('komoda.xlsx')]);
+  await expect(okno.getByRole('row', { name: /^18 00012345/ })).toBeVisible();
+  await okno.getByRole('button', { name: 'Usuń artykuły: szafka' }).click();
+  await expect(okno.getByRole('row', { name: /^12 00012345/ })).toContainText('komoda: 6');
+
+  const pobranie = page.waitForEvent('download');
+  await okno.getByRole('button', { name: 'Zapisz plik Excel' }).click();
+  const w = new ExcelJS.Workbook();
+  await w.xlsx.readFile(await (await pobranie).path());
+  expect(['A2', 'B2', 'A3', 'B3'].map((a) => w.worksheets[0]?.getCell(a).value)).toEqual([12, '00012345', 2, '00054321']);
 });

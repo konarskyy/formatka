@@ -5,15 +5,9 @@ import { czytajLiczbe } from '../core/lista/wiersz';
 import { nazwaTymczasowa } from '../core/model/nazwaPlyty';
 import { type Material, MaterialSchemat, PLYTA_DOMYSLNA } from '../core/model/schemat';
 import { akcje, pustyMaterial } from '../store/zlecenie';
+import type { Import } from './czytajPlik';
 import { odmien } from './format';
 import { Okno } from './Okno';
-
-export interface Import {
-  nazwa: string;
-  /** Dopisywana przed opisem każdej formatki. */
-  mebel: string;
-  tabela: string[][]; blad: string | null;
-}
 
 const NAZWY: Record<PoleImportu, string> = {
   opis: 'Opis', dlugosc: 'Długość', szerokosc: 'Szerokość', sztuki: 'Sztuk', grubosc: 'Grubość', dluga1: 'Okleina długa 1', dluga2: 'Okleina długa 2',
@@ -71,9 +65,12 @@ export function OknoImportu({ zrodla, materialy, aktywnyId, onZamknij }: Props) 
   // Ta sama nowa płyta jest wspólna dla wszystkich plików.
   const nowe = [...new Set(doDodania.map((p) => p.wybor).filter((x) => x.startsWith(NOWA)))].map((x) => x.slice(NOWA.length));
 
+  // Plik z samymi pominiętymi formatkami nie dokłada też artykułów.
+  const zArtykulami = listy.filter((l) => (l.zrodlo.artykuly?.length ?? 0) > 0 && l.pozycje.some((p) => p.wybor !== POMIN));
+
   const dodaj = () => {
     const nowePlyty = new Map(nowe.map((g) => [`${NOWA}${g}`, { ...pustyMaterial(), nazwa: nazwaTymczasowa(Number(g), materialy), grubosc: Number(g) }]));
-    akcje.importuj(doDodania.map((p) => ({ ...p.dane, materialId: nowePlyty.get(p.wybor)?.id ?? p.wybor })), [...nowePlyty.values()]);
+    akcje.importuj(doDodania.map((p) => ({ ...p.dane, materialId: nowePlyty.get(p.wybor)?.id ?? p.wybor })), [...nowePlyty.values()], zArtykulami.map((l) => ({ mebel: l.zmiany.mebel.trim(), artykuly: l.zrodlo.artykuly ?? [] })));
     onZamknij();
   };
 
@@ -115,6 +112,9 @@ export function OknoImportu({ zrodla, materialy, aktywnyId, onZamknij }: Props) 
               ))}
             </tbody>
           </table>
+          <p className={`mt-2 text-[15px] ${zrodlo.bladArtykulow ? 'font-semibold text-blad' : ''}`}>
+            {zrodlo.bladArtykulow ? `Nie wczytam artykułów: ${zrodlo.bladArtykulow}` : zrodlo.artykuly ? `Artykuły do zamówienia: ${zrodlo.artykuly.length}. Zsumują się z innymi meblami.` : 'W pliku nie ma wykazu artykułów.'}
+          </p>
           {pominiete > 0 ? <p className="mt-2 text-[15px]">Pominięte wiersze bez wymiarów: {pominiete}.</p> : null}
           {ostrzezenia.map((o) => <p key={o} className="mt-1 text-[15px] font-semibold text-blad">{o}</p>)}
           <details className="mt-3" open={naglowek === undefined || !saWymiary}>

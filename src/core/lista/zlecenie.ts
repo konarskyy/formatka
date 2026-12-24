@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MaterialSchemat, ResztkaSchemat, UstawieniaSchemat } from '../model/schemat';
+import { ZestawSchemat } from './artykuly';
 import { czyPusty, naFormatke, type Wiersz } from './wiersz';
 
 const Krawedz = z.string();
@@ -22,6 +23,8 @@ export const TrescSchemat = z.object({
   wiersze: z.array(WierszSchemat),
   resztki: z.array(ResztkaSchemat),
   ustawienia: UstawieniaSchemat,
+  /** Artykuły (okucia) z wczytanych plików. Starsze zapisy ich nie mają. */
+  artykuly: z.array(ZestawSchemat).default([]),
 });
 
 /** Treść zlecenia, którą użytkownik edytuje i może cofać. */

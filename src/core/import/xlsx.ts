@@ -2,7 +2,15 @@ import { strFromU8, unzipSync } from 'fflate';
 
 /** Zakładka z listą formatek w pliku z programu do projektowania mebli. Końcówka bywa różna. */
 const ZAKLADKA = /^lista rozkrojów skumulowan/i;
+const ZAKLADKA_ARTYKULOW = /^wykaz artykułów skumulowan/i;
 export const NAZWA_ZAKLADKI = 'Lista rozkrojów skumulowany';
+
+export interface PlikMebla {
+  lista: string[][];
+  bladListy: string | null;
+  /** null, gdy w pliku nie ma zakładki „Wykaz artykułów skumulowany”. */
+  artykuly: string[][] | null;
+}
 
 /** Błąd z opisem dla użytkownika. */
 export class BladPliku extends Error {}
@@ -37,8 +45,8 @@ function numerKolumny(adres: string): number {
   return nr - 1;
 }
 
-/** Czyta z pliku .xlsx zakładkę „Lista rozkrojów skumulowany” jako tabelę tekstów. Pomija puste wiersze. */
-export function czytajListeRozkrojow(plik: Uint8Array): string[][] {
+/** Czyta z pliku .xlsx zakładki z formatkami i z artykułami jako tabele tekstów. Pomija puste wiersze. */
+export function czytajPlikMebla(plik: Uint8Array): PlikMebla {
   let pliki: Record<string, Uint8Array>;
   try {
     pliki = unzipSync(plik, { filter: (f) => /^xl\/(?:_rels\/|worksheets\/|workbook|sharedStrings)/i.test(f.name) });
@@ -54,15 +62,26 @@ export function czytajListeRozkrojow(plik: Uint8Array): string[][] {
     nazwa: atrybut(s.atrybuty, 'name') ?? '',
     relacja: atrybut(s.atrybuty, '\\w+:id'),
   }));
-  const zakladka = zakladki.find((z) => ZAKLADKA.test(z.nazwa.normalize('NFC').trim().replace(/\s+/g, ' ')));
-  if (!zakladka) throw new BladPliku(`W pliku nie ma zakładki „${NAZWA_ZAKLADKI}”. Zakładki w pliku: ${zakladki.map((z) => `„${z.nazwa}”`).join(', ')}.`);
-
-  const cel = elementy(relacje, 'Relationship').find((r) => atrybut(r.atrybuty, 'Id') === zakladka.relacja);
-  const sciezka = cel ? (atrybut(cel.atrybuty, 'Target') ?? '') : '';
-  const arkusz = czesc(sciezka.startsWith('/') ? sciezka.slice(1) : `xl/${sciezka}`);
-  if (arkusz === undefined) throw new BladPliku(`Nie da się odczytać zakładki „${zakladka.nazwa}”.`);
+  const znajdz = (wzor: RegExp) => zakladki.find((z) => wzor.test(z.nazwa.normalize('NFC').trim().replace(/\s+/g, ' ')));
 
   const teksty = elementy(czesc('xl/sharedStrings.xml') ?? '', 'si').map((s) => tekst(s.tresc));
+  const czytaj = (zakladka: { nazwa: string; relacja: string | undefined }) => {
+    const cel = elementy(relacje, 'Relationship').find((r) => atrybut(r.atrybuty, 'Id') === zakladka.relacja);
+    const sciezka = cel ? (atrybut(cel.atrybuty, 'Target') ?? '') : '';
+    const arkusz = czesc(sciezka.startsWith('/') ? sciezka.slice(1) : `xl/${sciezka}`);
+    if (arkusz === undefined) throw new BladPliku(`Nie da się odczytać zakładki „${zakladka.nazwa}”.`);
+    return czytajArkusz(arkusz, teksty);
+  };
+
+  const [lista, artykuly] = [znajdz(ZAKLADKA), znajdz(ZAKLADKA_ARTYKULOW)];
+  return {
+    lista: lista ? czytaj(lista) : [],
+    bladListy: lista ? null : `W pliku nie ma zakładki „${NAZWA_ZAKLADKI}”. Zakładki w pliku: ${zakladki.map((z) => `„${z.nazwa}”`).join(', ')}.`,
+    artykuly: artykuly ? czytaj(artykuly) : null,
+  };
+}
+
+function czytajArkusz(arkusz: string, teksty: readonly string[]): string[][] {
   return elementy(arkusz, 'row').map((w) => {
     const komorki: string[] = [];
     for (const k of elementy(w.tresc, 'c')) {

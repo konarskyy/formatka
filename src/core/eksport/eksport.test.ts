@@ -5,6 +5,8 @@ import { importuj, podzielTabele, zgadnijMapowanie } from '../import/tabela';
 import { naFormatke, nowyWiersz, type Wiersz } from '../lista/wiersz';
 import type { ZapisaneZlecenie } from '../lista/zlecenie';
 import { USTAWIENIA_DOMYSLNE } from '../model/schemat';
+import { sumujArtykuly } from '../lista/artykuly';
+import { arkuszArtykulow } from './arkusz';
 import { naCsv } from './csv';
 import { type DaneZamowienia, MAKS_POZYCJI, podzielNaFormularze, wypelnijFormularz } from './ergosfera';
 import { czytajKopie, utworzKopie, zleceniaDoDopisania } from './kopia';
@@ -75,9 +77,16 @@ it('CSV wczytuje się z powrotem bez zmian', () => {
   expect(wynik.ostrzezenia).toEqual([]);
 });
 
+it('plik z artykułami zachowuje numery jako tekst, a ilości jako liczby', async () => {
+  const a = { nrIdent: '00012345', nrArt: '7<1', nazwa: 'Zawias & "puszka"', kolor: '' };
+  const s = await otworz(arkuszArtykulow(sumujArtykuly([{ id: '1', mebel: 'Szafka', artykuly: [{ ...a, ilosc: '6' }] }, { id: '2', mebel: 'Regał', artykuly: [{ ...a, ilosc: '3' }] }])));
+  expect(s.name).toBe('Artykuły');
+  expect(['A', 'B', 'C', 'D', 'F'].map((k) => s.getCell(`${k}2`).value)).toEqual([9, '00012345', '7<1', 'Zawias & "puszka"', 'Szafka: 6, Regał: 3']);
+});
+
 describe('kopia zapasowa', () => {
   const zlecenie: ZapisaneZlecenie = {
-    id: 'z1', nazwa: 'Kuchnia', utworzono: '2026-12-24T10:00:00.000Z', zmieniono: '2026-12-24T11:00:00.000Z', wiersze, resztki: [], ustawienia: USTAWIENIA_DOMYSLNE,
+    id: 'z1', nazwa: 'Kuchnia', utworzono: '2026-12-24T10:00:00.000Z', zmieniono: '2026-12-24T11:00:00.000Z', wiersze, resztki: [], ustawienia: USTAWIENIA_DOMYSLNE, artykuly: [],
     materialy: [{ id: 'm', nazwa: 'Biały', grubosc: 18, plyta: { dlugosc: 2800, szerokosc: 2070 }, cena: null, uslojenie: false, obrzeze: '' }],
   };
 
