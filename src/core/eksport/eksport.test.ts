@@ -14,7 +14,7 @@ import { czytajKopie, utworzKopie, zleceniaDoDopisania } from './kopia';
 const szablon = new Uint8Array(readFileSync('src/szablony/ergosfera.xlsx'));
 const DANE: DaneZamowienia = { zamawiajacy: 'Firma <A> & B', telefon: '000', email: 'a@example.com', data: '24.12.2026', nazwa: 'Kuchnia', plyta: 'Biały, 18 mm', obrzeze: 'Biały' };
 const wiersze: Wiersz[] = [
-  nowyWiersz('a', 'm', { opis: 'Bok; "lewy"', dlugosc: '757,5', szerokosc: '540', sztuki: '2', krawedzie: ['1', '', '2', '42x2'], uwagi: 'frez na plecy na 520' }),
+  nowyWiersz('a', 'm', { opis: 'Bok; "lewy"', dlugosc: '757,25', szerokosc: '540', sztuki: '2', krawedzie: ['1', '', '2', '42x2'], uwagi: 'frez na plecy na 520' }),
   nowyWiersz('b', 'm', { opis: 'Wieniec', dlugosc: '414', szerokosc: '540', sztuki: '3', krawedzie: ['', '42x1', '', ''] }),
 ];
 const formatki = wiersze.map((w) => naFormatke(w).formatka).filter((f) => f !== null);
@@ -32,11 +32,11 @@ describe('formularz Ergosfery', () => {
     const s = await otworz(wypelnijFormularz(szablon, DANE, formatki));
     const w = (a: string) => s.getCell(a).value;
     expect(['C5', 'C6', 'C7', 'C9', 'C10', 'C13', 'C14'].map(w)).toEqual(['Firma <A> & B', '000', 'a@example.com', '24.12.2026', 'Kuchnia', 'Biały, 18 mm', 'Biały']);
-    expect(['A', 'B', 'C', 'D', 'E', 'G', 'H', 'I', 'J', 'K'].map((k) => w(`${k}20`))).toEqual([1, 'Bok; "lewy"', 757.5, 540, 2, 1, null, 2, '42x2', 'frez na plecy na 520']);
+    expect(['A', 'B', 'C', 'D', 'E', 'G', 'H', 'I', 'J', 'K'].map((k) => w(`${k}20`))).toEqual([1, 'Bok; "lewy"', 757.25, 540, 2, 1, null, 2, '42x2', 'frez na plecy na 520']);
     // Długość mniejsza od szerokości zostaje na swoim miejscu.
     expect(['A', 'B', 'C', 'D', 'E', 'G', 'H', 'I', 'J', 'K'].map((k) => w(`${k}21`))).toEqual([2, 'Wieniec', 414, 540, 3, null, '42x1', null, null, null]);
     expect(w('B22')).toBeNull();
-    // Format „0” pokazałby 757,5 jako 758.
+    // Format „0” pokazałby 757,25 jako 757.
     expect(s.getCell('C20').numFmt ?? 'General').toBe('General');
     expect(s.getCell('D139').numFmt ?? 'General').toBe('General');
   });

@@ -5,7 +5,7 @@ import { czyGilotynowy, sprawdzUklad } from './kontrola';
 import { rozkroj } from './rozkroj';
 import type { Arkusz, Sztuka, Uklad, Wezel } from './typy';
 
-const mm = (min: number, max: number) => fc.integer({ min: min * 10, max: max * 10 }).map((x) => x / 10);
+const mm = (min: number, max: number) => fc.integer({ min: min * 100, max: max * 100 }).map((x) => x / 100);
 const lista = fc.array(fc.record({ d: mm(40, 3000), s: mm(40, 2200), n: fc.integer({ min: 1, max: 5 }), obrot: fc.boolean() }), { minLength: 1, maxLength: 10 });
 const resztki = fc.array(fc.record({ d: mm(100, 1500), s: mm(100, 1000), n: fc.integer({ min: 1, max: 2 }) }), { maxLength: 3 });
 
@@ -38,7 +38,7 @@ describe('własności rozkroju', () => {
         for (const a of w.arkusze) {
           const t = a.arkusz.obrzynanie;
           const obszar = { x: t, y: t, w: a.arkusz.dlugosc - 2 * t, h: a.arkusz.szerokosc - 2 * t };
-          expect(sprawdzDrzewo(a.drzewo, obszar, Math.round(rzaz * 10))).toBe(a.sztuki.length);
+          expect(sprawdzDrzewo(a.drzewo, obszar, Math.round(rzaz * 100))).toBe(a.sztuki.length);
           if (uslojenie) expect(a.sztuki.every((s) => !s.obrocona)).toBe(true);
         }
       }),

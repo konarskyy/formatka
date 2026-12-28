@@ -26,15 +26,18 @@ test.afterEach(async ({ page }) => {
 test('wpisuje formatki samą klawiaturą', async ({ page }) => {
   await pole(page, 'Opis', 1).fill('Bok');
   await page.keyboard.press('Tab');
-  await page.keyboard.type('720,5');
+  await page.keyboard.type('2170,25');
   await page.keyboard.press('Tab');
-  await page.keyboard.type('505');
+  await page.keyboard.type('1505,75');
   await page.keyboard.press('Tab');
   await page.keyboard.type('4');
   await page.keyboard.press('Enter');
   await expect(pole(page, 'Opis', 2)).toBeFocused();
   await expect(page.getByText('4 sztuki w 1 pozycji')).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Płyta 1, 4 formatek' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Płyta 1, 1 formatek' })).toBeVisible();
+  await expect(page.getByText('Pozycja 1: 2170,25 × 1505,75').first()).toBeAttached();
+  // Cały wymiar jest widoczny w polu, nic nie jest ucięte.
+  for (const nazwa of ['Długość', 'Szerokość']) expect(await pole(page, nazwa, 1).evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
 });
 
 test('wczytuje listę razem z okleiną i pokazuje rozkrój', async ({ page }) => {

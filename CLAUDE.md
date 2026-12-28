@@ -17,7 +17,7 @@ Po każdej części uruchom wszystkie cztery pierwsze.
 
 - Interfejs, nazwy domenowe w kodzie i komentarze po polsku (w kodzie bez polskich znaków). Wymiary w mm.
 - `src/core` to czyste funkcje bez Reacta, bazy i `Math.random`. Pilnuje tego ESLint.
-- W obliczeniach wymiary są liczbami całkowitymi w dziesiątych częściach mm (`model/jednostki.ts`).
+- W obliczeniach wymiary są liczbami całkowitymi w setnych częściach mm (`model/jednostki.ts`), bo wymiary wpisuje się z dokładnością do dwóch miejsc po przecinku.
 - Błędny wymiar to zmarnowana płyta. Nie zgaduj wzorów, luzów ani danych okuć. Każdy wzór ma opis, źródło albo „do potwierdzenia” i test.
 - Kolejny etap zaczynaj dopiero po zgodzie właściciela.
 - Repozytorium jest publiczne: żadnych danych klientów, telefonów, adresów e-mail ani prawdziwych formularzy.

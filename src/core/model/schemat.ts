@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { SETNE_W_MM } from './jednostki';
 
-const maks1Miejsce = (v: number) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-6;
-const DOKLADNOSC = 'Podaj wymiar z dokładnością do 0,1 mm.';
+const maks2Miejsca = (v: number) => Math.abs(v * SETNE_W_MM - Math.round(v * SETNE_W_MM)) < 1e-6;
+const DOKLADNOSC = 'Podaj wymiar z najwyżej dwoma miejscami po przecinku.';
 
-const wymiar = z.number('Wpisz liczbę w milimetrach.').positive('Wymiar musi być większy od zera.').refine(maks1Miejsce, DOKLADNOSC);
-const odstep = z.number('Wpisz liczbę w milimetrach.').min(0, 'Wartość nie może być ujemna.').refine(maks1Miejsce, DOKLADNOSC);
+const wymiar = z.number('Wpisz liczbę w milimetrach.').positive('Wymiar musi być większy od zera.').refine(maks2Miejsca, DOKLADNOSC);
+const odstep = z.number('Wpisz liczbę w milimetrach.').min(0, 'Wartość nie może być ujemna.').refine(maks2Miejsca, DOKLADNOSC);
 const sztuki = z.number('Wpisz liczbę sztuk.').int('Liczba sztuk musi być całkowita.').min(1, 'Wpisz co najmniej 1 sztukę.');
 
 export const OkleinaSchemat = z.object({
