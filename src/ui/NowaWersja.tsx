@@ -28,7 +28,7 @@ export function NowaWersja({ naLiscie }: { naLiscie: boolean }) {
   }, [jest, naLiscie, updateServiceWorker]);
 
   return jest && !odlozona ? (
-    <div role="status" className="fixed right-5 bottom-20 z-20 flex items-center gap-3 rounded-md border-[1.5px] border-tusz bg-tlo p-4 print:hidden">
+    <div role="status" className="fixed right-5 bottom-20 z-20 flex items-center gap-3 rounded-md border border-ramka shadow-lg bg-tlo p-4 print:hidden">
       <span className="font-semibold">Jest nowa wersja aplikacji.</span>
       <button type="button" className="przycisk przycisk-glowny" onClick={() => void updateServiceWorker()}>Odśwież</button>
       <button type="button" className="przycisk" onClick={() => { setOdlozona(true); }}>Później</button>

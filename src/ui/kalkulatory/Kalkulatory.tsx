@@ -16,17 +16,18 @@ export function Kalkulatory({ cel, nazwaZlecenia }: { cel: CelFormatek; nazwaZle
   const [{ zakladka }, ustaw] = usePola('zakladka', { zakladka: 'systemowe' });
   const aktywna = ZAKLADKI.find((z) => z.id === zakladka) ?? ZAKLADKI[0];
   return (
-    <main className="mx-auto w-full max-w-7xl px-6 py-6">
+    <main className="strona"><div className="max-w-6xl px-5 py-5 sm:px-8">
       <div className="mb-4 flex flex-wrap items-baseline gap-x-6">
-        <h1 className="text-3xl font-bold">Kalkulatory</h1>
-        {cel ? <a href={`#/zlecenie/${cel.id}`} className="font-semibold text-okleina underline">Wróć do zlecenia „{nazwaZlecenia}”</a> : null}
+        <h1 className="text-[20px] font-semibold tracking-[-0.01em]">Kalkulatory</h1>
+        {cel ? <a href={`#/zlecenie/${cel.id}`} className="odnosnik">Wróć do zlecenia „{nazwaZlecenia}”</a> : null}
       </div>
-      <nav aria-label="Kalkulatory" className="mb-6 flex flex-wrap gap-x-6 border-b-2 border-tusz">
+      <nav aria-label="Kalkulatory" className="mb-6 flex flex-wrap gap-x-5 border-b border-linia">
         {ZAKLADKI.map((z) => (
-          <button key={z.id} type="button" aria-current={z === aktywna ? 'page' : undefined} className={`px-1 py-2 text-lg font-semibold ${z === aktywna ? 'border-b-[6px] border-miarka' : 'border-b-[6px] border-transparent text-szary hover:text-tusz'}`} onClick={() => { ustaw({ zakladka: z.id }); }}>{z.nazwa}</button>
+          <button key={z.id} type="button" aria-current={z === aktywna ? 'page' : undefined} className={`-mb-px py-2 text-[14px] font-medium ${z === aktywna ? 'border-b-2 border-akcent' : 'border-b-2 border-transparent text-szary hover:text-tusz'}`} onClick={() => { ustaw({ zakladka: z.id }); }}>{z.nazwa}</button>
         ))}
       </nav>
       {aktywna?.tresc(cel)}
+      </div>
     </main>
   );
 }

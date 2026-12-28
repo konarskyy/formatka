@@ -21,7 +21,7 @@ test('zlecenie przetrwa odświeżenie strony i szybkie wyjście', async ({ page 
   // Wyjście przed upływem opóźnienia zapisu.
   await page.getByLabel('Opis, pozycja 1', { exact: true }).fill('Bok lewy');
   await page.getByRole('link', { name: 'Zlecenia' }).click();
-  await page.getByRole('link', { name: 'Otwórz: Kuchnia' }).click();
+  await page.getByRole('link', { name: 'Kuchnia', exact: true }).click();
   await expect(page.getByLabel('Opis, pozycja 1', { exact: true })).toHaveValue('Bok lewy');
 });
 
@@ -47,10 +47,10 @@ test('duplikuje, usuwa po potwierdzeniu i przywraca z kopii', async ({ page }) =
 
   await page.getByRole('button', { name: 'Usuń: Szafa', exact: true }).click();
   await page.getByRole('button', { name: 'Usuń zlecenie' }).click();
-  await expect(page.getByRole('listitem')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /^Usuń: / })).toHaveCount(1);
   await page.getByTestId('plik-kopii').setInputFiles({ name: 'kopia.json', mimeType: 'application/json', buffer: readFileSync(kopia) });
   await expect(page.getByText('Dopisano 1 zlecenie.')).toBeVisible();
-  await expect(page.getByRole('listitem')).toHaveCount(2);
+  await expect(page.getByRole('button', { name: /^Usuń: / })).toHaveCount(2);
   await page.getByTestId('plik-kopii').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
   await expect(page.getByText(/nie jest kopią zapasową/)).toBeVisible();
 });
@@ -162,7 +162,7 @@ test('przenosi zlecenia z pierwszej wersji aplikacji', async ({ page }) => {
   });
   await page.reload();
   await expect(page.getByRole('link', { name: 'Stare zlecenie', exact: true })).toBeVisible();
-  await expect(page.getByText(/Biały 18, 3 sztuki/)).toBeVisible();
+  await expect(page.getByRole('row', { name: /Stare zlecenie Biały 18 3 / })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('listitem')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /^Usuń: / })).toHaveCount(1);
 });

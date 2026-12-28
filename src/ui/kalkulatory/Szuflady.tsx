@@ -20,7 +20,7 @@ function DodajDoZlecenia({ formatki, mebel, cel }: { formatki: FormatkaSzuflady[
   const [wybor, setWybor] = useState<Record<string, string>>({});
   const [dodano, setDodano] = useState<{ podpis: string; idWierszy: string[]; po: Zlecenie } | null>(null);
   const zlecenie = useZlecenie((s) => s.zlecenie);
-  if (!cel) return <p className="mt-5 text-lg">Aby dodać te formatki do zlecenia, otwórz kalkulatory z wnętrza zlecenia. Wpisane wymiary zostaną.</p>;
+  if (!cel) return <p className="mt-5">Aby dodać te formatki do zlecenia, otwórz kalkulatory z wnętrza zlecenia. Wpisane wymiary zostaną.</p>;
   const grubosci = [...new Set(formatki.map((f) => f.grubosc))];
   const plyta = (g: number) => {
     const pasujace = cel.materialy.filter((m) => m.grubosc === g);
@@ -39,11 +39,11 @@ function DodajDoZlecenia({ formatki, mebel, cel }: { formatki: FormatkaSzuflady[
   // Drugie kliknięcie nie może dopisać tych samych formatek, chyba że dodanie cofnięto.
   const swieze = dodano?.podpis === podpis && zlecenie.wiersze.some((w) => dodano.idWierszy.includes(w.id));
   return (
-    <div className="mt-5 flex flex-col gap-4 rounded-md bg-odpad p-5">
+    <div className="mt-5 flex flex-col gap-4 border border-linia bg-pasek p-4 rounded-md">
       {grubosci.map((g) => {
         const { pasujace, wybrana } = plyta(g);
         return (
-          <label key={g} className="font-semibold">Płyta {tekstMm(g)} mm
+          <label key={g} className="text-[13px] font-medium">Płyta {tekstMm(g)} mm
             <select className="pole mt-1 font-normal" value={wybrana} onChange={(e) => { setWybor({ ...wybor, [g]: e.target.value }); }}>
               {pasujace.map((m) => <option key={m.id} value={m.id}>{opisPlyty(m)}</option>)}
               <option value={NOWA}>nowa płyta {tekstMm(g)} mm, wzór wpiszesz później</option>
@@ -53,7 +53,7 @@ function DodajDoZlecenia({ formatki, mebel, cel }: { formatki: FormatkaSzuflady[
       })}
       <div className="flex flex-wrap items-center gap-4">
         <button type="button" className="przycisk przycisk-glowny" disabled={swieze} onClick={dodaj}>Dodaj do zlecenia</button>
-        {swieze ? <p role="status" className="font-semibold">Dodano {formatki.length} {odmien(formatki.length, 'pozycję', 'pozycje', 'pozycji')}. <a href={`#/zlecenie/${cel.id}`} className="text-okleina underline">Pokaż listę</a>{zlecenie === dodano.po ? <button type="button" className="ml-3 text-okleina underline" onClick={akcje.cofnij}>Cofnij</button> : null}</p> : null}
+        {swieze ? <p role="status" className="font-semibold">Dodano {formatki.length} {odmien(formatki.length, 'pozycję', 'pozycje', 'pozycji')}. <a href={`#/zlecenie/${cel.id}`} className="odnosnik">Pokaż listę</a>{zlecenie === dodano.po ? <button type="button" className="ml-3 odnosnik" onClick={akcje.cofnij}>Cofnij</button> : null}</p> : null}
       </div>
     </div>
   );
@@ -68,19 +68,19 @@ function Formatki({ wynik, mebel, cel, opisNl }: { wynik: Wynik<WynikSzuflad>; m
         <DuzaLiczba nazwa="Szerokość wewnątrz korpusu" wartosc={`${tekstMm(lw)} mm`} />
         <DuzaLiczba nazwa={opisNl} wartosc={`${tekstMm(nl)} mm`} />
       </div>
-      <table className="w-full text-[15px]">
-        <thead><tr className="border-b-2 border-tusz text-left"><th className="py-1">Formatka</th><th className="text-right">Długość</th><th className="text-right">Szerokość</th><th className="text-right">Grubość</th><th className="text-right">Sztuk</th></tr></thead>
+      <table className="w-full text-[14px]">
+        <thead><tr className="border-b border-ramka text-left text-[12.5px] text-szary *:font-medium"><th className="py-1">Formatka</th><th className="text-right">Długość</th><th className="text-right">Szerokość</th><th className="text-right">Grubość</th><th className="text-right">Sztuk</th></tr></thead>
         <tbody>
           {formatki.map((f) => (
             <tr key={f.opis} className="border-b border-linia align-top">
-              <td className="py-1.5 pr-2">{f.opis}{f.uwagi ? <span className="block text-sm text-szary">{f.uwagi}</span> : null}</td>
-              <td className="py-1.5 text-right text-lg font-bold">{tekstMm(f.dlugosc)}</td><td className="py-1.5 text-right text-lg font-bold">{tekstMm(f.szerokosc)}</td>
+              <td className="py-1.5 pr-2">{f.opis}{f.uwagi ? <span className="block text-[12.5px] text-szary">{f.uwagi}</span> : null}</td>
+              <td className="py-1.5 text-right text-[16px] font-semibold">{tekstMm(f.dlugosc)}</td><td className="py-1.5 text-right text-[16px] font-semibold">{tekstMm(f.szerokosc)}</td>
               <td className="py-1.5 text-right">{tekstMm(f.grubosc)}</td><td className="py-1.5 text-right font-semibold">{f.sztuki}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-sm text-szary">Długość biegnie wzdłuż usłojenia. Fronty szuflad nie są liczone.</p>
+      <p className="mt-2 text-[12.5px] text-szary">Długość biegnie wzdłuż usłojenia. Fronty szuflad nie są liczone.</p>
       <DodajDoZlecenia formatki={formatki} mebel={mebel} cel={cel} />
       {strona === null ? null : <Zrodlo href={`${KATALOG}${strona}/`}>katalog Bluma, strona {strona}</Zrodlo>}
     </>
@@ -118,7 +118,7 @@ export function SzufladySystemowe({ cel }: { cel: CelFormatek }) {
           <Wybor {...w} klucz="wysokosc" nazwa="Wysokość boku" opcje={(system?.wysokosci ?? []).map((x) => [x.nazwa, x.nazwa] as const)} ustaw={(z) => { ustaw({ ...z, nl: '' }); }} />
         </Para>
         <Wybor {...w} klucz="nl" nazwa="Długość prowadnicy" opcje={opcjeNl(wysokosc?.nl ?? [])} />
-        <p className="text-sm text-szary">Dno i ścianka tylna są z płyty 16 mm, bo tylko dla niej Blum podaje wymiary. Stalowa ścianka tylna wymaga innego dna.</p>
+        <p className="text-[12.5px] text-szary">Dno i ścianka tylna są z płyty 16 mm, bo tylko dla niej Blum podaje wymiary. Stalowa ścianka tylna wymaga innego dna.</p>
       </>}
       wynik={<Formatki wynik={wynik} mebel={k.mebel} cel={cel} opisNl="Prowadnica" />}
     />
@@ -150,7 +150,7 @@ export function SzufladySkrzynkowe({ cel }: { cel: CelFormatek }) {
       </>}
       wynik={<>
         <Formatki wynik={wynik} mebel={k.mebel} cel={cel} opisNl={boczne ? 'Długość szuflady' : 'Prowadnica'} />
-        {wynik.bledy ? null : <p className="mt-3 text-[15px]">Boki idą na całą długość, przód i tył są między nimi, a dno siedzi w rowku na czterech ściankach.{boczne ? '' : ' Spód dna musi być 12–15 mm nad dolną krawędzią boku. Skrzynka może być do 1,5 mm węższa, nigdy szersza.'}</p>}
+        {wynik.bledy ? null : <p className="mt-3 text-[14px]">Boki idą na całą długość, przód i tył są między nimi, a dno siedzi w rowku na czterech ściankach.{boczne ? '' : ' Spód dna musi być 12–15 mm nad dolną krawędzią boku. Skrzynka może być do 1,5 mm węższa, nigdy szersza.'}</p>}
       </>}
     />
   );

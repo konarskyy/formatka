@@ -68,6 +68,10 @@ Po każdej części uruchom wszystkie cztery pierwsze.
 
 ## Motyw
 
-- Kolory są tylko w zmiennych w `src/index.css`: jasne w `@theme`, ciemne w bloku `data-motyw='ciemny'`. W komponentach nie używaj `white`, `black` ani kolorów wpisanych na stałe. Tło to `tlo`, napis na czerni i czerwieni też `tlo`, a napis na żółtym `na-miarce`.
+- Wygląd wybrał właściciel 2026-12-28: jasny pasek boczny, jeden zielony akcent, cienkie linie, czcionka Inter. Bez grubych czarnych ramek, podkreślonych linków i dużych kolorowych pól. Kolor ma coś znaczyć: akcent to główny przycisk, zaznaczenie i okleina, czerwony to błąd.
+- Kolory są tylko w zmiennych w `src/index.css`: jasne w `@theme`, ciemne w bloku `data-motyw='ciemny'`. W komponentach nie używaj `white`, `black` ani kolorów wpisanych na stałe. Napis na `akcent` ma kolor `na-akcencie`.
+- Przyciski mają klasy `przycisk`, `przycisk-glowny` (jeden na widok) i `przycisk-cichy`, linki `odnosnik`, podpisy pól `etykieta`, a ikony są w `ui/Ikona.tsx`. Treść obok paska bocznego ma klasę `strona`. Poniżej 1024 px pasek jest u góry.
+- Płyty zlecenia przełącza się w pasku bocznym. Pola wymiarów muszą zmieścić „2170,25” bez ucięcia, pilnuje tego test.
+- Podgląd wierceń ma czcionkę Barlow, tę samą co PDF.
 - Wybór (jasny, jak w systemie, ciemny) pamięta przeglądarka, domyślnie idzie za systemem (`ui/motyw.ts`). Skrypt w `index.html` ustawia motyw przed pierwszym rysowaniem.
 - Wydruk i PDF są zawsze jasne.

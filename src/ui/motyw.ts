@@ -20,8 +20,8 @@ let motyw = odczytaj();
 
 function zastosuj() {
   document.documentElement.dataset['motyw'] = motyw === 'ciemny' || (motyw === 'systemowy' && ciemnySystem.matches) ? 'ciemny' : 'jasny';
-  // Pasek okna zainstalowanej aplikacji ma kolor nagłówka.
-  const naglowek = getComputedStyle(document.documentElement).getPropertyValue('--color-naglowek').trim();
+  // Pasek okna zainstalowanej aplikacji ma kolor paska bocznego.
+  const naglowek = getComputedStyle(document.documentElement).getPropertyValue('--color-pasek').trim();
   if (naglowek) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', naglowek);
 }
 

@@ -3,10 +3,11 @@ import { kolejnoscCiec } from '../core/rozkroj/ciecia';
 import type { RozkrojMaterialu } from '../core/rozkroj/rozkroj';
 import { akcje } from '../store/zlecenie';
 import { liczba, odmien, wymiar } from './format';
+import { Ikona } from './Ikona';
 import { RysunekPlyty } from './RysunekPlyty';
 
 function Liczba({ wartosc, opis }: { wartosc: string; opis: string }) {
-  return <div className="flex flex-col"><strong className="text-3xl leading-tight font-bold whitespace-nowrap">{wartosc}</strong><span className="text-sm text-szary">{opis}</span></div>;
+  return <div className="flex flex-col"><span className="text-[12.5px] text-szary">{opis}</span><strong className="text-[19px] leading-tight font-semibold tracking-[-0.01em] whitespace-nowrap">{wartosc}</strong></div>;
 }
 
 interface Props {
@@ -26,22 +27,21 @@ export function PanelRozkroju({ rozkroj, okleina, numery, zaznaczony, bledneWier
   const nr = Math.min(wybrany, Math.max(0, arkusze.length - 1));
   const arkusz = arkusze[nr];
   const brak = rozkroj?.niezmieszczone.reduce((s, n) => s + n.sztuki, 0) ?? 0;
-  const zakladka = (aktywna: boolean) => `min-h-9 rounded border-[1.5px] border-tusz px-3 text-[15px] font-semibold whitespace-nowrap ${aktywna ? 'bg-tusz text-tlo' : 'bg-tlo'}`;
-
+  const zakladka = (aktywna: boolean) => `h-7.5 px-2.5 text-[13px] font-medium whitespace-nowrap rounded-md ${aktywna ? 'bg-wybrane text-tusz' : 'text-szary hover:text-tusz'}`;
   return (
-    <section aria-label="Rozkrój" aria-busy={liczy} className="flex min-w-0 flex-col gap-3 overflow-y-auto px-6 py-3.5">
+    <section aria-label="Rozkrój" aria-busy={liczy} className="flex min-w-0 flex-col gap-3.5 overflow-y-auto px-5 py-3.5">
       {blad ? <p role="alert" className="font-semibold text-blad">Nie pokazuję rozkroju, bo nie przeszedł kontroli. {blad}</p> : null}
-      {brak > 0 ? <p role="alert" className="rounded bg-blad px-3 py-2 text-lg font-semibold text-tlo">Nie mieści się: {brak} {odmien(brak, 'sztuka', 'sztuki', 'sztuk')}. Powód jest przy pozycji na liście.</p> : null}
+      {brak > 0 ? <p role="alert" className="rounded-md border border-blad/30 bg-blad/8 px-3 py-2 font-medium text-blad">Nie mieści się: {brak} {odmien(brak, 'sztuka', 'sztuki', 'sztuk')}. Powód jest przy pozycji na liście.</p> : null}
       {bledneWiersze > 0 ? <p role="alert" className="font-semibold text-blad">Rozkrój nie obejmuje {bledneWiersze} {odmien(bledneWiersze, 'pozycji', 'pozycji', 'pozycji')} z błędem.</p> : null}
       {rozkroj && arkusz ? (
         <>
-          <div className="flex flex-wrap gap-x-8 gap-y-2">
-            <Liczba wartosc={`${rozkroj.liczbaPlyt} ${odmien(rozkroj.liczbaPlyt, 'płyta', 'płyty', 'płyt')}`} opis="do kupienia" />
-            <Liczba wartosc={`${liczba(rozkroj.wykorzystanie * 100, 1)}%`} opis="wykorzystania" />
-            <Liczba wartosc={`${liczba(rozkroj.dlugoscCieciaMb, 1)} m`} opis="cięcia" />
-            {[...okleina].map(([rodzaj, m]) => <Liczba key={rodzaj} wartosc={`${liczba(m, 1)} m`} opis={`okleiny ${rodzaj}`} />)}
+          <div className="flex flex-wrap gap-x-7 gap-y-2">
+            <Liczba wartosc={`${rozkroj.liczbaPlyt} ${odmien(rozkroj.liczbaPlyt, 'płyta', 'płyty', 'płyt')}`} opis="Do kupienia" />
+            <Liczba wartosc={`${liczba(rozkroj.wykorzystanie * 100, 1)}%`} opis="Wykorzystanie" />
+            <Liczba wartosc={`${liczba(rozkroj.dlugoscCieciaMb, 1)} m`} opis="Cięcie" />
+            {[...okleina].map(([rodzaj, m]) => <Liczba key={rodzaj} wartosc={`${liczba(m, 1)} m`} opis={`Okleina ${rodzaj}`} />)}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-1">
             {arkusze.map((a, i) => {
               const uzyte = a.sztuki.reduce((s, p) => s + p.w * p.h, 0) / (a.arkusz.dlugosc * a.arkusz.szerokosc);
               return (
@@ -50,7 +50,7 @@ export function PanelRozkroju({ rozkroj, okleina, numery, zaznaczony, bledneWier
                 </button>
               );
             })}
-            <button type="button" aria-pressed={ciecia} className={`${zakladka(ciecia)} ml-auto`} onClick={() => { setCiecia(!ciecia); }}>Kolejność cięć</button>
+            <button type="button" aria-pressed={ciecia} className={`${zakladka(ciecia)} ml-auto inline-flex items-center gap-1.5`} onClick={() => { setCiecia(!ciecia); }}><Ikona nazwa="lista" />Kolejność cięć</button>
           </div>
           {ciecia ? (
             <ol className="list-decimal columns-2 gap-8 pl-7 text-[15px]">
@@ -65,7 +65,7 @@ export function PanelRozkroju({ rozkroj, okleina, numery, zaznaczony, bledneWier
           )}
         </>
       ) : brak === 0 && !blad ? (
-        <p className="m-auto max-w-sm py-16 text-center text-lg">{liczy && numery.size > 0 ? 'Liczę rozkrój…' : 'Wpisz pierwszą formatkę albo wczytaj listę z pliku Excel. Rozkrój pojawi się tutaj.'}</p>
+        <p className="m-auto max-w-sm py-16 text-center text-[15px] text-szary">{liczy && numery.size > 0 ? 'Liczę rozkrój…' : 'Wpisz pierwszą formatkę albo wczytaj listę z pliku Excel. Rozkrój pojawi się tutaj.'}</p>
       ) : null}
     </section>
   );

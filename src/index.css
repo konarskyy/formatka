@@ -1,51 +1,73 @@
 @import 'tailwindcss';
-@import '@fontsource/barlow/latin-ext-400.css';
-@import '@fontsource/barlow/latin-400.css';
-@import '@fontsource/barlow/latin-ext-600.css';
-@import '@fontsource/barlow/latin-600.css';
-@import '@fontsource/barlow/latin-ext-700.css';
-@import '@fontsource/barlow/latin-700.css';
+/* Barlow zostaje tylko w podglądzie wierceń, żeby wyglądał tak samo jak PDF. */
+@import '@fontsource/barlow/latin-ext-400.css' layer(base);
+@import '@fontsource/barlow/latin-400.css' layer(base);
+@import '@fontsource/barlow/latin-ext-600.css' layer(base);
+@import '@fontsource/barlow/latin-600.css' layer(base);
+
+/* Same znaki łacińskie, bo aplikacja offline zapisuje na komputerze wszystkie dołączone czcionki. */
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url('@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113;
+}
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
 
 @theme {
-  --font-sans: 'Barlow', Arial, sans-serif;
+  --font-sans: 'Inter Variable', Arial, sans-serif;
+  --font-rysunek: 'Barlow', Arial, sans-serif;
   --color-tlo: #ffffff;
-  --color-naglowek: #ffd21f;
-  --color-miarka: #ffd21f;
-  /* Napisy na żółtym tle są ciemne w obu motywach. */
-  --color-na-miarce: #17181a;
-  --color-miarka-jasna: #fff3bf;
-  --color-tusz: #17181a;
-  --color-szary: #5a5d61;
-  --color-linia: #d9dadc;
-  --color-odpad: #e9eaeb;
-  --color-sosna: #f1e3c6;
-  --color-okleina: #0b4fb3;
-  --color-blad: #b3140c;
+  --color-pasek: #f7f7f5;
+  --color-wybrane: #ebebe7;
+  --color-tusz: #1b1d1c;
+  --color-szary: #656966;
+  --color-linia: #e6e6e2;
+  --color-ramka: #cfd0cb;
+  --color-odpad: #f4f4f1;
+  --color-akcent: #1c5c46;
+  --color-na-akcencie: #ffffff;
+  --color-akcent-jasny: #eaf3ee;
+  --color-link: #1c5c46;
+  --color-sosna: #f3ecdf;
+  --color-kreska: #a89a80;
+  --color-okleina: #1c5c46;
+  --color-blad: #b42318;
+  --color-zapisane: #2f9e5b;
 }
 
 /* Tylko na ekranie, więc wydruk zawsze wychodzi w jasnych kolorach. */
 @media screen {
   :root[data-motyw='ciemny'] {
     color-scheme: dark;
-    --color-tlo: #17191c;
-    --color-naglowek: #25282c;
-    --color-miarka-jasna: #423a17;
-    --color-tusz: #ecedee;
-    --color-szary: #a9adb3;
-    --color-linia: #3f4349;
-    --color-odpad: #25282c;
-    --color-sosna: #5a4a2f;
-    --color-okleina: #8ab8ff;
-    --color-blad: #ff8a80;
+    --color-tlo: #1a1c1b;
+    --color-pasek: #141615;
+    --color-wybrane: #282b2a;
+    --color-tusz: #ebedeb;
+    --color-szary: #a3a8a5;
+    --color-linia: #2e3230;
+    --color-ramka: #484d4a;
+    --color-odpad: #242726;
+    --color-akcent: #2b7a5b;
+    --color-akcent-jasny: #1f352b;
+    --color-link: #7fcaa9;
+    --color-sosna: #453e31;
+    --color-kreska: #8a7d64;
+    --color-okleina: #6cc29c;
+    --color-blad: #ff8f84;
   }
 }
 
 @layer base {
-  body { background: var(--color-tlo); color: var(--color-tusz); font-variant-numeric: tabular-nums; }
+  body { background: var(--color-tlo); color: var(--color-tusz); font-size: 14px; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
   button { cursor: pointer; }
-  button:disabled { cursor: default; opacity: 0.45; }
-  :focus-visible { outline: 3px solid var(--color-okleina); outline-offset: 1px; }
-  dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+  button:disabled { cursor: default; opacity: 0.4; }
+  :focus-visible { outline: 2px solid var(--color-link); outline-offset: 1px; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+  input[type='checkbox'], input[type='radio'] { accent-color: var(--color-akcent); }
 }
 
 @page { size: A4 landscape; margin: 10mm; }
@@ -54,8 +76,17 @@
 }
 
 @layer components {
-  .przycisk { @apply inline-flex min-h-10 items-center justify-center rounded border-[1.5px] border-tusz bg-tlo px-4 text-base font-semibold whitespace-nowrap; }
-  .przycisk-glowny { @apply bg-tusz text-tlo; }
-  .pole { @apply h-10 w-full rounded border-[1.5px] border-tusz bg-tlo px-2.5 text-lg; }
-  .pole[aria-invalid='true'] { @apply border-[3px] border-blad; }
+  .przycisk { @apply inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-ramka bg-tlo px-3 text-[13.5px] font-medium whitespace-nowrap enabled:hover:bg-odpad; }
+  .przycisk-glowny { @apply border-akcent bg-akcent text-na-akcencie enabled:hover:bg-akcent enabled:hover:brightness-110; }
+  .przycisk-cichy { @apply inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-2 text-[13.5px] font-medium whitespace-nowrap text-szary enabled:hover:bg-odpad enabled:hover:text-tusz; }
+  .odnosnik { @apply font-medium text-link underline-offset-3 hover:underline; }
+  .pole { @apply h-9 w-full rounded-md border border-ramka bg-tlo px-2.5 text-[15px]; }
+  .pole[aria-invalid='true'] { @apply border-blad ring-1 ring-blad; }
+  .etykieta { @apply text-[13px] font-medium; }
+  .nawigacja { @apply flex min-h-8 items-center gap-2.5 rounded-md px-2 py-1 text-left text-szary hover:bg-wybrane hover:text-tusz aria-[current]:bg-wybrane aria-[current]:text-tusz; }
+  /* Miejsce na pasek boczny. Na wąskim ekranie pasek jest u góry. */
+  @media screen and (min-width: 64rem) { .strona { padding-left: 212px; } }
+  .akcje-wiersza { opacity: 0; }
+  tr:hover .akcje-wiersza, tr:focus-within .akcje-wiersza, tr[data-zaznaczony] .akcje-wiersza { opacity: 1; }
+  @media (hover: none) { .akcje-wiersza { opacity: 1; } }
 }

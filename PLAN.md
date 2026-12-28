@@ -23,6 +23,7 @@
 ## Przed etapem 3
 
 - [x] Tryb ciemny: suwak jasny, jak w systemie, ciemny
+- [x] Nowy wygląd: pasek boczny, zielony akcent, nowa ikona
 
 ## Kolejne etapy, każdy po osobnej zgodzie
 

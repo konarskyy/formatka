@@ -19,7 +19,7 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,xlsx,ttf}'], cleanupOutdatedCaches: true },
       manifest: {
         name: 'Formatka', short_name: 'Formatka', description: 'Rozkrój płyt meblowych', lang: 'pl', display: 'standalone',
-        start_url: './', scope: './', theme_color: '#ffd21f', background_color: '#ffffff',
+        start_url: './', scope: './', theme_color: '#f7f7f5', background_color: '#ffffff',
         icons: [
           { src: 'ikona-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'ikona-512.png', sizes: '512x512', type: 'image/png' },

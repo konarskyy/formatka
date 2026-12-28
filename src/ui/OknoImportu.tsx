@@ -77,20 +77,20 @@ export function OknoImportu({ zrodla, materialy, aktywnyId, onZamknij }: Props) 
   return (
     <Okno tytul={zrodla.length === 1 ? (zrodla[0]?.nazwa ?? '') : `Wczytywanie ${zrodla.length} plików`} onZamknij={onZamknij}>
       {bledne.length > 0 ? (
-        <div role="alert" className="mb-4 text-lg font-semibold text-blad">
+        <div role="alert" className="mb-4 font-medium text-blad">
           {bledne.map((z, i) => <p key={i}>{zrodla.length > 1 ? `Nie wczytam pliku ${z.nazwa}. ` : ''}{z.blad}</p>)}
         </div>
       ) : null}
       {listy.map(({ nr, zrodlo, zmiany: z, mapowanie, pozycje, naglowek, przyklad, pominiete, ostrzezenia, wymiary: saWymiary }) => (
         <section key={nr} aria-label={zrodlo.nazwa} className="mb-6">
-          {zrodla.length > 1 ? <h3 className="mb-2 border-t-2 border-tusz pt-3 text-xl font-bold">{zrodlo.nazwa}</h3> : null}
-          <label className="mb-3 block font-semibold">Nazwa mebla, dopisywana przed opisem
+          {zrodla.length > 1 ? <h3 className="mb-2 border-t border-ramka pt-3 text-[13.5px] font-semibold">{zrodlo.nazwa}</h3> : null}
+          <label className="mb-3 block etykieta">Nazwa mebla, dopisywana przed opisem
             <input className="pole mt-1 font-normal" value={z.mebel} onChange={(e) => { zmien(nr, { mebel: e.target.value }); }} />
           </label>
-          <table className="w-full border border-linia text-[15px]">
+          <table className="w-full border border-linia text-[13.5px]">
             <thead>
               <tr className="text-left">
-                {['Opis', 'Wymiary', 'Sztuk', 'Grubość', 'Płyta'].map((n) => <th key={n} className="border-b-2 border-tusz px-2 py-1 font-semibold">{n}</th>)}
+                {['Opis', 'Wymiary', 'Sztuk', 'Grubość', 'Płyta'].map((n) => <th key={n} className="border-b border-ramka px-2 py-1 font-semibold">{n}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -101,7 +101,7 @@ export function OknoImportu({ zrodla, materialy, aktywnyId, onZamknij }: Props) 
                   <td className="px-2 py-1">{dane.sztuki}</td>
                   <td className="px-2 py-1">{grubosc}</td>
                   <td className="px-2 py-1">
-                    <select aria-label={`Płyta dla pozycji ${i + 1}`} aria-invalid={wybor === ''} className="pole h-9 min-w-52 text-[15px]" value={wybor} onChange={(e) => { zmien(nr, { plyty: { ...z.plyty, [i]: e.target.value } }); }}>
+                    <select aria-label={`Płyta dla pozycji ${i + 1}`} aria-invalid={wybor === ''} className="pole h-9 min-w-52 text-[13.5px]" value={wybor} onChange={(e) => { zmien(nr, { plyty: { ...z.plyty, [i]: e.target.value } }); }}>
                       {wybor === '' ? <option value="">Wybierz płytę</option> : null}
                       {pasujace.map((m) => <option key={m.id} value={m.id}>{opisPlyty(m)}</option>)}
                       {nowa !== null ? <option value={nowa}>{`Nowa: ${nazwaTymczasowa(Number(nowa.slice(NOWA.length)), materialy)}`}</option> : null}
@@ -112,17 +112,17 @@ export function OknoImportu({ zrodla, materialy, aktywnyId, onZamknij }: Props) 
               ))}
             </tbody>
           </table>
-          <p className={`mt-2 text-[15px] ${zrodlo.bladArtykulow ? 'font-semibold text-blad' : ''}`}>
+          <p className={`mt-2 text-[13.5px] ${zrodlo.bladArtykulow ? 'font-medium text-blad' : ''}`}>
             {zrodlo.bladArtykulow ? `Nie wczytam artykułów: ${zrodlo.bladArtykulow}` : zrodlo.artykuly ? `Artykuły do zamówienia: ${zrodlo.artykuly.length}. Zsumują się z innymi meblami.` : 'W pliku nie ma wykazu artykułów.'}
           </p>
-          {pominiete > 0 ? <p className="mt-2 text-[15px]">Pominięte wiersze bez wymiarów: {pominiete}.</p> : null}
-          {ostrzezenia.map((o) => <p key={o} className="mt-1 text-[15px] font-semibold text-blad">{o}</p>)}
+          {pominiete > 0 ? <p className="mt-2 text-[13.5px]">Pominięte wiersze bez wymiarów: {pominiete}.</p> : null}
+          {ostrzezenia.map((o) => <p key={o} className="mt-1 text-[13.5px] font-medium text-blad">{o}</p>)}
           <details className="mt-3" open={naglowek === undefined || !saWymiary}>
             <summary className="cursor-pointer font-semibold">Kolumny w pliku</summary>
             <div className="mt-1 grid grid-cols-3 gap-3">
               {(Object.keys(NAZWY) as PoleImportu[]).map((pole) => (
-                <label key={pole} className="text-[15px] font-semibold">{NAZWY[pole]}
-                  <select className="pole mt-0.5 text-base font-normal" value={mapowanie[pole] ?? ''} onChange={(e) => { zmien(nr, { mapowanie: { ...z.mapowanie, [pole]: e.target.value === '' ? null : Number(e.target.value) }, plyty: {} }); }}>
+                <label key={pole} className="text-[13.5px] etykieta">{NAZWY[pole]}
+                  <select className="pole mt-0.5 text-[14px] font-normal" value={mapowanie[pole] ?? ''} onChange={(e) => { zmien(nr, { mapowanie: { ...z.mapowanie, [pole]: e.target.value === '' ? null : Number(e.target.value) }, plyty: {} }); }}>
                     <option value="">brak</option>
                     {Array.from({ length: Math.max(0, ...zrodlo.tabela.map((w) => w.length)) }, (_, k) => <option key={k} value={k}>{`${k + 1}. ${naglowek?.[k] || przyklad?.[k] || 'pusta'}`}</option>)}
                   </select>
@@ -134,13 +134,13 @@ export function OknoImportu({ zrodla, materialy, aktywnyId, onZamknij }: Props) 
       ))}
       {listy.length > 0 ? (
         <div className="sticky -bottom-6 -mx-6 -mb-6 border-t border-linia bg-tlo px-6 py-4">
-          {nowe.length > 0 ? <p className="mb-2 text-[15px]">{odmien(nowe.length, 'Nowa płyta dostanie', 'Nowe płyty dostaną', 'Nowe płyty dostaną')} format {PLYTA_DOMYSLNA.dlugosc} × {PLYTA_DOMYSLNA.szerokosc}. Kod, nazwę i format zmienisz po wczytaniu.</p> : null}
+          {nowe.length > 0 ? <p className="mb-2 text-[13.5px]">{odmien(nowe.length, 'Nowa płyta dostanie', 'Nowe płyty dostaną', 'Nowe płyty dostaną')} format {PLYTA_DOMYSLNA.dlugosc} × {PLYTA_DOMYSLNA.szerokosc}. Kod, nazwę i format zmienisz po wczytaniu.</p> : null}
           <div className="flex gap-3">
             <button type="button" className="przycisk przycisk-glowny" disabled={!gotowe} onClick={dodaj}>
               {gotowe ? `Dodaj ${doDodania.length} ${odmien(doDodania.length, 'pozycję', 'pozycje', 'pozycji')}` : 'Dodaj'}
             </button>
-            {!wymiary ? <p className="self-center text-[15px] font-semibold text-blad">Wskaż kolumny z długością i szerokością.</p>
-              : bezPlyty ? <p className="self-center text-[15px] font-semibold text-blad">Wybierz płytę dla każdej pozycji.</p> : null}
+            {!wymiary ? <p className="self-center text-[13.5px] font-medium text-blad">Wskaż kolumny z długością i szerokością.</p>
+              : bezPlyty ? <p className="self-center text-[13.5px] font-medium text-blad">Wybierz płytę dla każdej pozycji.</p> : null}
           </div>
         </div>
       ) : null}

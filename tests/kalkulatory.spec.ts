@@ -22,7 +22,7 @@ test('szuflady LEGRABOX trafiają do zlecenia jednym kliknięciem i dają się c
   await page.getByRole('button', { name: 'Dodaj do zlecenia' }).click();
   await page.getByRole('link', { name: 'Pokaż listę' }).click();
 
-  await page.getByLabel('Płyta', { exact: true }).selectOption({ label: 'Płyta 16 mm' });
+  await page.getByRole('button', { name: 'Płyta 16 mm', exact: true }).click();
   await expect(page.getByText('4 sztuki w 2 pozycjach')).toBeVisible();
   await expect(page.getByLabel('Opis, pozycja 1', { exact: true })).toHaveValue('Szafka: dno szuflady LEGRABOX K');
   await expect(page.getByLabel('Długość, pozycja 1', { exact: true })).toHaveValue('424');

@@ -10,6 +10,13 @@ async function dodajListe(page: Page) {
   await expect(page.getByText('1 płyta', { exact: true })).toBeVisible();
 }
 
+const plyta = (page: Page, nazwa: string) => page.getByRole('group', { name: 'Płyty w zleceniu' }).getByRole('button', { name: nazwa, exact: true });
+
+async function sprawdzPlyty(page: Page, nazwy: string[]) {
+  await expect(page.getByRole('group', { name: 'Płyty w zleceniu' }).getByRole('button')).toHaveCount(nazwy.length + 1);
+  for (const nazwa of nazwy) await expect(plyta(page, nazwa)).toBeVisible();
+}
+
 test.beforeEach(async ({ page }) => {
   const bledy: string[] = [];
   page.on('pageerror', (e) => bledy.push(e.message));
@@ -45,7 +52,7 @@ test('wczytuje listę razem z okleiną i pokazuje rozkrój', async ({ page }) =>
   await expect(page.getByText('15 sztuk w 6 pozycjach')).toBeVisible();
   // 3 286 232 mm² formatek na płycie 2800 × 2070.
   await expect(page.getByText('56,7%', { exact: true })).toBeVisible();
-  await expect(page.getByText('okleiny 42x2')).toBeVisible();
+  await expect(page.getByText('Okleina 42x2')).toBeVisible();
   await expect(pole(page, 'Cechy', 1)).toHaveValue('frez na plecy na 520');
   // Cały główny ekran mieści się bez przewijania na boki.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight)).toBe(true);
@@ -101,7 +108,7 @@ test('zmienia płytę, okleinę i korzysta z resztki', async ({ page }) => {
   await page.getByLabel('Krótka, lewa').selectOption('');
   await expect(page.getByLabel('Wszystkie boki')).toHaveValue('rozne');
   await page.getByRole('button', { name: 'Zamknij' }).click();
-  await expect(page.getByText('okleiny 2', { exact: true })).toBeVisible();
+  await expect(page.getByText('Okleina 2', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Zmień' }).click();
   await page.getByLabel('Rzaz piły').fill('-1');
@@ -122,8 +129,8 @@ test('drugi materiał ma osobną listę', async ({ page }) => {
   await page.getByLabel('Kod i nazwa płyty').fill('Dąb 18');
   await page.getByRole('button', { name: 'Zapisz' }).click();
   await expect(page.getByText('0 sztuk w 0 pozycjach')).toBeVisible();
-  await page.getByLabel('Płyta', { exact: true }).selectOption({ label: 'Płyta 18 mm' });
-  await expect(page.getByLabel('Płyta', { exact: true }).locator('option')).toHaveText(['Płyta 18 mm', 'Dąb 18, 18 mm']);
+  await expect(plyta(page, 'Dąb 18, 18 mm')).toHaveAttribute('aria-current', 'true');
+  await plyta(page, 'Płyta 18 mm').click();
   await expect(page.getByText('15 sztuk w 6 pozycjach')).toBeVisible();
 });
 
@@ -136,25 +143,24 @@ test('wczytuje zakładkę z pliku Excel i rozdziela formatki na płyty według g
   await okno.getByLabel('Płyta dla pozycji 4').selectOption({ label: 'Nowa: Płyta 18 mm (2)' });
   await okno.getByRole('button', { name: 'Dodaj 4 pozycje' }).click();
 
-  const plyta = page.getByLabel('Płyta', { exact: true });
-  await expect(plyta.locator('option')).toHaveText(['Płyta 18 mm', 'Płyta 3 mm', 'Płyta 18 mm (2)']);
+  await sprawdzPlyty(page, ['Płyta 18 mm', 'Płyta 3 mm', 'Płyta 18 mm (2)']);
   await expect(page.getByText('4 sztuki w 2 pozycjach')).toBeVisible();
   await expect(pole(page, 'Długość', 1)).toHaveValue('1200');
   // Wieniec 36 mm to dwie sztuki z płyty 18 mm.
   await expect(pole(page, 'Opis', 2)).toHaveValue('szafka: wieniec dolny (36 z 2 × 18)');
   await expect(pole(page, 'Sztuk', 2)).toHaveValue('2');
   await expect(page.getByRole('cell', { name: '18', exact: true })).toHaveCount(2);
-  await plyta.selectOption({ label: 'Płyta 3 mm' });
+  await plyta(page, 'Płyta 3 mm').click();
   await expect(page.getByRole('cell', { name: '3', exact: true })).toHaveCount(1);
   await expect(pole(page, 'Opis', 1)).toHaveValue('szafka: ścianka tylna korpusu');
   await expect(page.getByRole('img', { name: 'Płyta 1, 1 formatek' })).toBeVisible();
-  await plyta.selectOption({ label: 'Płyta 18 mm (2)' });
+  await plyta(page, 'Płyta 18 mm (2)').click();
   await expect(pole(page, 'Szerokość', 1)).toHaveValue('396,5');
 
   // Całe wczytanie to jeden krok cofania, także po zapisaniu w bazie.
   await expect(page.getByText('Zapisano na tym komputerze')).toBeVisible();
   await page.getByRole('button', { name: 'Cofnij' }).click();
-  await expect(plyta).toHaveCount(0);
+  await sprawdzPlyty(page, ['Płyta 18 mm']);
   await expect(page.getByText('0 sztuk w 0 pozycjach')).toBeVisible();
 });
 
@@ -172,11 +178,10 @@ test('wczytuje kilka plików naraz i pokazuje, którego nie da się wczytać', a
   await okno.getByRole('button', { name: 'Dodaj 7 pozycji' }).click();
 
   // Obie ścianki 3 mm trafiają na jedną nową płytę.
-  const plyta = page.getByLabel('Płyta', { exact: true });
-  await expect(plyta.locator('option')).toHaveText(['Płyta 18 mm', 'Płyta 3 mm']);
+  await sprawdzPlyty(page, ['Płyta 18 mm', 'Płyta 3 mm']);
   await expect(page.getByText('10 sztuk w 5 pozycjach')).toBeVisible();
   await expect(pole(page, 'Opis', 4)).toHaveValue('regał: lewa strona korpusu, prawa strona korpusu');
-  await plyta.selectOption({ label: 'Płyta 3 mm' });
+  await plyta(page, 'Płyta 3 mm').click();
   await expect(pole(page, 'Opis', 2)).toHaveValue('regał: ścianka tylna korpusu');
   await page.getByRole('button', { name: 'Cofnij' }).click();
   await expect(page.getByText('0 sztuk w 0 pozycjach')).toBeVisible();
