@@ -31,11 +31,11 @@ function Pytanie({ pytanie }: { pytanie: Interakcja }) {
   return (
     <Okno tytul={TYTULY[pytanie.type] ?? pytanie.title} onZamknij={() => { pytanie.onCancel(); }}>
       {pytanie.alerts.map((a) => (
-        <p key={a.message} role={a.type === 'info' ? 'status' : 'alert'} className={`mb-4 text-lg ${a.type === 'info' ? '' : 'font-semibold text-blad'}`}>{KOMUNIKATY[a.messageCode]?.(a.messageParams) ?? a.message}</p>
+        <p key={a.message} role={a.type === 'info' ? 'status' : 'alert'} className={`mb-4 ${a.type === 'info' ? '' : 'font-medium text-blad'}`}>{KOMUNIKATY[a.messageCode]?.(a.messageParams) ?? a.message}</p>
       ))}
       <form onSubmit={(e) => { e.preventDefault(); pytanie.onSubmit(pole === 'email' ? { email: wartosc.trim() } : pole === 'otp' ? { otp: wartosc.trim() } : {}); }}>
         {pole ? (
-          <label className="mb-5 block font-semibold">{pole === 'email' ? 'Adres e-mail' : 'Kod z e-maila'}
+          <label className="mb-5 block etykieta">{pole === 'email' ? 'Adres e-mail' : 'Kod z e-maila'}
             <input autoFocus required type={pole === 'email' ? 'email' : 'text'} autoComplete={pole === 'email' ? 'email' : 'one-time-code'} className="pole mt-1 font-normal" value={wartosc} onChange={(e) => { setWartosc(e.target.value); }} />
           </label>
         ) : null}

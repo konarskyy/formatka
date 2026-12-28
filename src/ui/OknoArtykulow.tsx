@@ -25,21 +25,21 @@ export function OknoArtykulow({ zlecenie, onZamknij }: { zlecenie: Zlecenie; onZ
 
   return (
     <Okno tytul="Artykuły do zamówienia" onZamknij={onZamknij}>
-      {bledy.length > 0 ? <div role="alert" className="mb-3 font-semibold text-blad">{bledy.map((b) => <p key={b}>{b}</p>)}</div> : null}
+      {bledy.length > 0 ? <div role="alert" className="mb-3 font-medium text-blad">{bledy.map((b) => <p key={b}>{b}</p>)}</div> : null}
       {nieczytelne.length > 0 ? (
-        <div role="alert" className="mb-3 font-semibold text-blad">
+        <div role="alert" className="mb-3 font-medium text-blad">
           {nieczytelne.map((s) => <p key={s.nrIdent + s.nazwa}>{s.nrIdent} {s.nazwa}: nieczytelna ilość w meblu {s.nieczytelne.join(', ')}. Nie ma jej w sumie.</p>)}
         </div>
       ) : null}
       {sumy.length > 0 ? (
-        <table className="w-full border border-linia text-[15px]">
+        <table className="w-full border border-linia text-[13.5px]">
           <thead>
-            <tr className="text-left">{['Ilość', 'Nr ident.', 'Nr art.', 'Oznaczenie', 'Kolor'].map((n) => <th key={n} className="border-b-2 border-tusz px-2 py-1 font-semibold">{n}</th>)}</tr>
+            <tr className="text-left">{['Ilość', 'Nr ident.', 'Nr art.', 'Oznaczenie', 'Kolor'].map((n) => <th key={n} className="border-b border-ramka px-2 py-1 font-semibold">{n}</th>)}</tr>
           </thead>
           <tbody>
             {sumy.map((s) => (
               <tr key={JSON.stringify([s.nrIdent, s.nrArt, s.nazwa, s.kolor])} className="border-b border-linia align-top">
-                <td className="px-2 py-1 text-right text-[17px] font-bold">{ilosc(s.ilosc)}</td>
+                <td className="px-2 py-1 text-right text-[14px] font-semibold">{ilosc(s.ilosc)}</td>
                 <td className="px-2 py-1 whitespace-nowrap">{s.nrIdent}</td>
                 <td className="px-2 py-1 whitespace-nowrap">{s.nrArt}</td>
                 <td className="px-2 py-1">{s.nazwa}{s.meble.length > 1 ? <span className="block text-sm text-szary">{s.meble.map((m) => `${m.mebel}: ${ilosc(m.ilosc)}`).join(', ')}</span> : null}</td>
@@ -48,15 +48,15 @@ export function OknoArtykulow({ zlecenie, onZamknij }: { zlecenie: Zlecenie; onZ
             ))}
           </tbody>
         </table>
-      ) : <p className="text-lg">Nie ma jeszcze artykułów. Wczytaj pliki mebli, a wykazy z nich zsumują się tutaj.</p>}
+      ) : <p>Nie ma jeszcze artykułów. Wczytaj pliki mebli, a wykazy z nich zsumują się tutaj.</p>}
       {zlecenie.artykuly.length > 0 ? (
         <>
-          <h3 className="mt-5 text-lg font-bold">Z tych mebli</h3>
+          <h3 className="mt-5 text-[13.5px] font-semibold">Z tych mebli</h3>
           <ul className="mt-1 border-t border-linia">
             {zlecenie.artykuly.map((z) => (
               <li key={z.id} className="flex items-center gap-3 border-b border-linia py-1.5">
                 <span className="mr-auto">{z.mebel || 'Bez nazwy'}, {z.artykuly.length} {odmien(z.artykuly.length, 'artykuł', 'artykuły', 'artykułów')}</span>
-                <button type="button" className="px-2 py-1 font-semibold underline" aria-label={`Usuń artykuły: ${z.mebel}`} onClick={() => { akcje.usunArtykuly(z.id); }}>Usuń</button>
+                <button type="button" className="przycisk-cichy" aria-label={`Usuń artykuły: ${z.mebel}`} onClick={() => { akcje.usunArtykuly(z.id); }}>Usuń</button>
               </li>
             ))}
           </ul>

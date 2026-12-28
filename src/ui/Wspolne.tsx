@@ -43,20 +43,20 @@ export function Wspolne({ sync }: { sync: Synchronizacja }) {
   };
 
   return (
-    <section aria-label="Wspólne zlecenia" className="mt-10 rounded-md bg-odpad p-5">
-      <h2 className="text-xl font-bold">Wspólne zlecenia</h2>
+    <section aria-label="Wspólne zlecenia" className="border-t border-linia pt-4">
+      <h2 className="text-[14px] font-semibold">Wspólne zlecenia</h2>
       {sync.email === null ? (
         <>
-          <p className="mt-1 mb-4 max-w-2xl">Po zalogowaniu te same zlecenia widać na obu komputerach. Hasła nie ma, kod przychodzi na e-mail.</p>
-          <button type="button" className="przycisk przycisk-glowny" disabled={zajete} onClick={() => { cloud.login().catch(() => undefined); }}>Zaloguj się</button>
+          <p className="mt-1 mb-3 max-w-2xl text-szary">Po zalogowaniu te same zlecenia widać na obu komputerach. Hasła nie ma, kod przychodzi na e-mail.</p>
+          <button type="button" className="przycisk" disabled={zajete} onClick={() => { cloud.login().catch(() => undefined); }}>Zaloguj się</button>
         </>
       ) : (
         <>
-          <p className="mt-1 mb-4">Zalogowano: <strong>{sync.email}</strong>. <button type="button" className="font-semibold text-okleina underline" onClick={() => { cloud.logout().catch(() => undefined); }}>Wyloguj</button></p>
+          <p className="mt-1 mb-4">Zalogowano: <strong>{sync.email}</strong>. <button type="button" className="odnosnik" onClick={() => { cloud.logout().catch(() => undefined); }}>Wyloguj</button></p>
           {zaproszenia.map((z) => (
             <div key={z.id} className="mb-4 flex flex-wrap items-center gap-3">
-              <span className="text-lg">{z.invitedBy?.email ?? 'Druga osoba'} zaprasza do wspólnych zleceń. Twoje zlecenia też staną się wspólne.</span>
-              <button type="button" className="przycisk przycisk-glowny" disabled={zajete} onClick={() => { wykonaj(() => z.accept()); }}>Dołącz</button>
+              <span>{z.invitedBy?.email ?? 'Druga osoba'} zaprasza do wspólnych zleceń. Twoje zlecenia też staną się wspólne.</span>
+              <button type="button" className="przycisk" disabled={zajete} onClick={() => { wykonaj(() => z.accept()); }}>Dołącz</button>
             </div>
           ))}
           {osoby && osoby.length > 0 ? (
@@ -66,7 +66,7 @@ export function Wspolne({ sync }: { sync: Synchronizacja }) {
           ) : null}
           {zaproszenia.length === 0 ? (
             <form onSubmit={wyslij} className="flex flex-wrap items-end gap-2">
-              <label className="w-72 font-semibold">E-mail drugiej osoby
+              <label className="w-72 etykieta">E-mail drugiej osoby
                 <input type="email" required className="pole mt-1 font-normal" value={adres} onChange={(e) => { setAdres(e.target.value); }} />
               </label>
               <button type="submit" className="przycisk" disabled={zajete}>Zaproś</button>
@@ -74,7 +74,7 @@ export function Wspolne({ sync }: { sync: Synchronizacja }) {
           ) : null}
         </>
       )}
-      {blad ? <p role="alert" className="mt-3 font-semibold text-blad">{blad}</p> : null}
+      {blad ? <p role="alert" className="mt-3 font-medium text-blad">{blad}</p> : null}
     </section>
   );
 }

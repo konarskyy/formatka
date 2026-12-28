@@ -34,15 +34,15 @@ export function OknoUstawien({ material, nowy, ustawienia, resztki, onZamknij }:
   };
 
   const pole = (klucz: string, nazwa: string, wartosc: string, zmien: (v: string) => void) => (
-    <label key={klucz} className="font-semibold">{nazwa}
+    <label key={klucz} className="etykieta">{nazwa}
       <input className="pole mt-1 font-normal" value={wartosc} aria-invalid={klucz in bledy} onChange={(e) => { zmien(e.target.value); }} />
-      {bledy[klucz] ? <span className="text-[15px] text-blad">{bledy[klucz]}</span> : null}
+      {bledy[klucz] ? <span className="text-[13.5px] text-blad">{bledy[klucz]}</span> : null}
     </label>
   );
   const zP = (klucz: keyof typeof p, nazwa: string) => pole(klucz, nazwa, p[klucz], (v) => { setP({ ...p, [klucz]: v }); });
   const wybor = (nazwa: string, stan: boolean, ustaw: (v: boolean) => void) => (
-    <label className="flex items-center gap-3 text-base">
-      <input type="checkbox" className="size-5 accent-tusz" checked={stan} onChange={(e) => { ustaw(e.target.checked); }} />{nazwa}
+    <label className="flex items-center gap-3 text-[14px]">
+      <input type="checkbox" className="size-4" checked={stan} onChange={(e) => { ustaw(e.target.checked); }} />{nazwa}
     </label>
   );
   const zmienResztke = (id: string, dane: Partial<WierszResztki>) => { setLista(lista.map((x) => (x.id === id ? { ...x, ...dane } : x))); };
@@ -53,10 +53,10 @@ export function OknoUstawien({ material, nowy, ustawienia, resztki, onZamknij }:
         <div className="grid grid-cols-[2fr_1fr] gap-4">{zP('nazwa', 'Kod i nazwa płyty')}{zP('grubosc', 'Grubość')}</div>
         <div className="grid grid-cols-2 gap-4">{zP('dlugosc', 'Długość płyty, wzdłuż usłojenia')}{zP('szerokosc', 'Szerokość płyty')}</div>
         {wybor('Płyta ma usłojenie, nie obracaj formatek', uslojenie, setUslojenie)}
-        <h3 className="text-lg font-bold">Cięcie, dla całego zlecenia</h3>
+        <h3 className="text-[13.5px] font-semibold">Cięcie, dla całego zlecenia</h3>
         <div className="grid grid-cols-2 gap-4">{zP('rzaz', 'Rzaz piły')}{zP('obrzynanie', 'Obrzynanie z każdej strony')}</div>
         {wybor('Wymiary na liście są gotowe, odejmij od nich okleinę', odejmujOkleine, setOdejmujOkleine)}
-        <h3 className="text-lg font-bold">Własne resztki tej płyty</h3>
+        <h3 className="text-[13.5px] font-semibold">Własne resztki tej płyty</h3>
         {lista.map((r) => (
           <div key={r.id} className="grid grid-cols-[1fr_1fr_1fr_auto] items-start gap-3">
             {pole(`${r.id}.dlugosc`, 'Długość', r.dlugosc, (v) => { zmienResztke(r.id, { dlugosc: v }); })}

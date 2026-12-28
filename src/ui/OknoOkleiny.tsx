@@ -16,11 +16,11 @@ export function OknoOkleiny({ wiersz, uslojenie, onZamknij }: { wiersz: Wiersz; 
   const wspolna = wiersz.krawedzie.every((k) => k === pierwsza) ? pierwsza : ROZNE;
   return (
     <Okno tytul="Okleina i obrót" onZamknij={onZamknij}>
-      <div className="mb-4 flex items-center gap-4 text-base">
+      <div className="mb-4 flex items-center gap-4 text-[14px]">
         <IkonaOkleiny krawedzie={wiersz.krawedzie} />
         <span>{wiersz.opis || 'Formatka'} {wiersz.dlugosc} × {wiersz.szerokosc}. Krawędzie długie biegną wzdłuż długości.</span>
       </div>
-      <label className="mb-4 block border-b border-linia pb-4 font-semibold">Wszystkie boki
+      <label className="mb-4 block border-b border-linia pb-4 etykieta">Wszystkie boki
         <select className="pole mt-1 font-normal" value={wspolna} onChange={(e) => { const v = e.target.value; akcje.ustaw(wiersz.id, { krawedzie: [v, v, v, v] }); }}>
           {wspolna === ROZNE ? <option value={ROZNE} disabled>różnie</option> : null}
           <option value="">bez okleiny</option>
@@ -29,7 +29,7 @@ export function OknoOkleiny({ wiersz, uslojenie, onZamknij }: { wiersz: Wiersz; 
       </label>
       <div className="grid grid-cols-2 gap-4">
         {NAZWY.map((nazwa, i) => (
-          <label key={nazwa} className="font-semibold">{nazwa}
+          <label key={nazwa} className="etykieta">{nazwa}
             <select className="pole mt-1 font-normal" value={wiersz.krawedzie[i]} onChange={(e) => { ustaw(i, e.target.value); }}>
               <option value="">bez okleiny</option>
               {RODZAJE_OKLEINY.map((r) => <option key={r.rodzaj} value={r.rodzaj}>{r.opis}</option>)}
@@ -37,8 +37,8 @@ export function OknoOkleiny({ wiersz, uslojenie, onZamknij }: { wiersz: Wiersz; 
           </label>
         ))}
       </div>
-      <label className="mt-5 flex items-center gap-3 text-base">
-        <input type="checkbox" className="size-5 accent-tusz" checked={wiersz.obrot && !uslojenie} disabled={uslojenie} onChange={(e) => { akcje.ustaw(wiersz.id, { obrot: e.target.checked }); }} />
+      <label className="mt-5 flex items-center gap-3 text-[14px]">
+        <input type="checkbox" className="size-4" checked={wiersz.obrot && !uslojenie} disabled={uslojenie} onChange={(e) => { akcje.ustaw(wiersz.id, { obrot: e.target.checked }); }} />
         {uslojenie ? 'Materiał ma usłojenie, więc formatki nie są obracane.' : 'Można obrócić przy rozkroju'}
       </label>
     </Okno>

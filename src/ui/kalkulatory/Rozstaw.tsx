@@ -14,13 +14,13 @@ function Polozenia({ wynik, nazwa, szerokosc, dlugosc, opis }: { wynik: Wynik<Ro
       <DuzaLiczba nazwa={nazwa} wartosc={`${liczba(setneNaMm(odstep), 2)} mm`} />
       <svg aria-hidden="true" viewBox="0 0 1000 60" className="mb-4 block w-full" preserveAspectRatio="none">
         <rect x="0" y="0" width="1000" height="60" className="fill-odpad" />
-        {polozenia.map((x, i) => <rect key={i} x={(setneNaMm(x) / dlugosc) * 1000 - (szerokosc > 0 ? 0 : 1.5)} y="0" width={Math.max(3, (szerokosc / dlugosc) * 1000)} height="60" className="fill-tusz" />)}
+        {polozenia.map((x, i) => <rect key={i} x={(setneNaMm(x) / dlugosc) * 1000 - (szerokosc > 0 ? 0 : 1.5)} y="0" width={Math.max(3, (szerokosc / dlugosc) * 1000)} height="60" className="fill-kreska" />)}
       </svg>
       <p className="mb-1 font-semibold">{opis}</p>
-      <ol className="flex flex-wrap gap-x-6 gap-y-1 text-lg">
-        {polozenia.map((x, i) => <li key={i}><span className="text-sm text-szary">{i + 1}.</span> <strong>{wymiar(x)}</strong></li>)}
+      <ol className="flex flex-wrap gap-x-6 gap-y-1">
+        {polozenia.map((x, i) => <li key={i}><span className="text-[12.5px] text-szary">{i + 1}.</span> <strong>{wymiar(x)}</strong></li>)}
       </ol>
-      <p className="mt-3 text-sm text-szary">Każdy wymiar jest liczony od początku i zaokrąglony do 0,01 mm, więc błąd się nie sumuje.</p>
+      <p className="mt-3 text-[12.5px] text-szary">Każdy wymiar jest liczony od początku i zaokrąglony do 0,01 mm, więc błąd się nie sumuje.</p>
     </>
   );
 }
@@ -59,14 +59,14 @@ export function PrzekatnaILuk() {
   return (
     <div className="flex flex-col gap-10">
       <div>
-        <h2 className="mb-3 text-2xl font-bold">Przekątna prostokąta</h2>
+        <h2 className="mb-3 text-[17px] font-semibold">Przekątna prostokąta</h2>
         <Uklad
           formularz={<Para><Pole {...wp} klucz="dlugosc" nazwa="Długość" /><Pole {...wp} klucz="szerokosc" nazwa="Szerokość" /></Para>}
           wynik={d.bledy ? <BrakWyniku bledy={d.bledy} /> : <><DuzaLiczba nazwa="Przekątna" wartosc={`${wymiar(d.dane)} mm`} /><p>Korpus jest prostokątny, gdy obie przekątne mają ten wymiar.</p></>}
         />
       </div>
       <div className="border-t border-linia pt-6">
-        <h2 className="mb-3 text-2xl font-bold">Łuk</h2>
+        <h2 className="mb-3 text-[17px] font-semibold">Łuk</h2>
         <Uklad
           formularz={<>
             <Pole {...wl} klucz="cieciwa" nazwa="Szerokość łuku" pomoc="W linii prostej od końca do końca." />
@@ -79,8 +79,8 @@ export function PrzekatnaILuk() {
               <DuzaLiczba nazwa="Długość po łuku" wartosc={`${wymiar(a.dane.dlugoscLuku)} mm`} />
             </div>
             <p className="mb-1 font-semibold">Punkty do trasowania łuku:</p>
-            <table className="text-lg">
-              <thead><tr className="border-b-2 border-tusz text-right text-sm"><th className="pr-8">Od lewej</th><th>W górę</th></tr></thead>
+            <table>
+              <thead><tr className="border-b border-ramka text-right text-[12.5px]"><th className="pr-8">Od lewej</th><th>W górę</th></tr></thead>
               <tbody>{a.dane.punkty.map((x) => <tr key={x.x} className="border-b border-linia text-right"><td className="pr-8">{wymiar(x.x)}</td><td className="font-semibold">{wymiar(x.y)}</td></tr>)}</tbody>
             </table>
           </>}

@@ -1,6 +1,7 @@
 import { type ChangeEvent, type ClipboardEvent, Fragment, type KeyboardEvent, useRef, useState } from 'react';
 import { czyPusty, naFormatke, type Wiersz } from '../core/lista/wiersz';
 import { akcje } from '../store/zlecenie';
+import { Ikona } from './Ikona';
 import { IkonaOkleiny } from './IkonaOkleiny';
 import { OknoOkleiny } from './OknoOkleiny';
 
@@ -13,7 +14,7 @@ const POLA = [
 ] as const;
 type Pole = (typeof POLA)[number]['pole'];
 const LICZBOWE: readonly Pole[] = ['dlugosc', 'szerokosc', 'sztuki'];
-const TH = 'sticky top-0 z-10 h-9 border-b-2 border-tusz bg-tlo px-1.5 text-sm font-semibold';
+const TH = 'sticky top-0 z-10 h-9 border-b border-ramka bg-tlo px-1.5 text-[12.5px] font-medium text-szary whitespace-nowrap';
 
 interface Props {
   wiersze: Wiersz[];
@@ -73,17 +74,17 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmi
       onKeyDown: (e: KeyboardEvent) => { klawisz(e, nr, w, pole); },
       onPaste: wklej,
     };
-    const klasy = `w-full rounded-sm border bg-transparent px-1.5 hover:border-linia focus:bg-tlo ${blad === undefined ? 'border-transparent' : 'border-2 border-blad bg-tlo'}`;
+    const klasy = `w-full rounded-sm border bg-transparent hover:border-linia focus:bg-tlo ${blad === undefined ? 'border-transparent' : 'border-2 border-blad bg-tlo'}`;
     // Opis z nazwą mebla bywa długi, a rozróżnia go dopiero końcówka. Pole jest zawsze tym samym elementem, żeby pisanie nie gubiło kursora.
-    if (pole === 'opis') return <textarea {...wspolne} title={w.opis} rows={Math.min(3, Math.max(1, Math.ceil(w.opis.length / 28)))} className={`${klasy} block resize-none overflow-hidden py-1 text-[15px] leading-[22px]`} />;
-    return <input {...wspolne} inputMode={LICZBOWE.includes(pole) ? 'decimal' : 'text'} className={`${klasy} h-8 text-ellipsis ${LICZBOWE.includes(pole) ? 'text-right text-[17px] font-semibold' : 'text-[15px]'}`} />;
+    if (pole === 'opis') return <textarea {...wspolne} title={w.opis} rows={Math.min(3, Math.max(1, Math.ceil(w.opis.length / 28)))} className={`${klasy} block px-1.5 field-sizing-content resize-none overflow-hidden py-1 text-[14px] leading-[22px]`} />;
+    return <input {...wspolne} inputMode={LICZBOWE.includes(pole) ? 'decimal' : 'text'} className={`${klasy} h-8 text-ellipsis ${LICZBOWE.includes(pole) ? 'px-1 text-right text-[15px] font-medium' : 'px-1.5 text-[14px] text-szary'}`} />;
   };
 
   return (
     <>
-      <table ref={tabela} className="w-full min-w-[700px] table-fixed border-separate border-spacing-0">
+      <table ref={tabela} className="w-full min-w-[660px] table-fixed border-separate border-spacing-0">
         <colgroup>
-          <col className="w-[5%]" /><col className="w-[28%]" /><col className="w-[11%]" /><col className="w-[11%]" /><col className="w-[9%]" /><col className="w-[7%]" /><col className="w-[8%]" /><col className="w-[13%]" /><col className="w-[8%]" />
+          <col className="w-[4.5%]" /><col className="w-[25.5%]" /><col className="w-[11.5%]" /><col className="w-[11.5%]" /><col className="w-[9%]" /><col className="w-[7%]" /><col className="w-[8%]" /><col className="w-[15.5%]" /><col className="w-[7.5%]" />
         </colgroup>
         <thead>
           <tr>
@@ -94,7 +95,7 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmi
             <th scope="col" className={`${TH} text-right`}>Grubość</th>
             <th scope="col" className={`${TH} text-right`}>Sztuk</th>
             <th scope="col" className={TH}>Okleina</th>
-            <th scope="col" className={`${TH} text-left`}>Cechy elementu</th>
+            <th scope="col" className={`${TH} text-left`}>Cechy</th>
             <th scope="col" className={TH}><span className="sr-only">Działania</span></th>
           </tr>
         </thead>
@@ -104,30 +105,30 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmi
             const tekstBledu = [...new Set(Object.values(bledy))].join(' ') || niezmieszczone.get(w.id);
             const td = `${tekstBledu ? '' : 'border-b border-linia'} px-0.5`;
             return [
-              <tr key={w.id} className={w.id === zaznaczony ? 'bg-miarka-jasna' : ''}>
-                <th scope="row" className={`${td} pr-2 text-right text-sm font-normal text-szary`}>{nr + 1}</th>
+              <tr key={w.id} data-zaznaczony={w.id === zaznaczony ? '' : undefined} className={w.id === zaznaczony ? 'bg-akcent-jasny' : ''}>
+                <th scope="row" className={`${td} pr-2 text-right text-[12.5px] font-normal text-szary`}>{nr + 1}</th>
                 {POLA.slice(0, 4).map(({ pole, nazwa }) => {
                   const zaDuza = niezmieszczone.has(w.id) && (pole === 'dlugosc' || pole === 'szerokosc') ? '' : undefined;
                   return (
                     <Fragment key={pole}>
                       <td className={td}>{komorka(w, nr, pole, nazwa, pole in bledy ? '' : zaDuza)}</td>
-                      {pole === 'szerokosc' ? <td className={`${td} pr-2 text-right text-[17px]`} title="Grubość płyty. Zmienisz ją przyciskiem „Zmień”.">{czyPusty(w) ? '' : String(grubosc).replace('.', ',')}</td> : null}
+                      {pole === 'szerokosc' ? <td className={`${td} pr-2 text-right text-[14px] text-szary`} title="Grubość płyty. Zmienisz ją przyciskiem „Zmień”.">{czyPusty(w) ? '' : String(grubosc).replace('.', ',')}</td> : null}
                     </Fragment>
                   );
                 })}
                 <td className={td}>
-                  <button type="button" aria-label={`Okleina i obrót, pozycja ${nr + 1}`} className="flex h-8 w-full items-center justify-center rounded-sm hover:bg-odpad" onClick={() => { akcje.zaznacz(w.id); setOkleinaId(w.id); }}>
+                  <button type="button" aria-label={`Okleina i obrót, pozycja ${nr + 1}`} className="flex h-8 w-full items-center justify-center rounded-md hover:bg-odpad" onClick={() => { akcje.zaznacz(w.id); setOkleinaId(w.id); }}>
                     <IkonaOkleiny krawedzie={w.krawedzie} />
                   </button>
                 </td>
                 <td className={td}>{komorka(w, nr, 'uwagi', 'Cechy', undefined)}</td>
                 <td className={td}>
-                  <div className="flex justify-end">
-                    <button type="button" aria-label={`Duplikuj pozycję ${nr + 1}`} title="Duplikuj (⌘D)" className="p-1.5 hover:bg-odpad" onClick={() => { skocz(akcje.duplikuj(w.id), 'dlugosc'); }}>
-                      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5.500 5.500h9v9h-9zM11 3V2H2v9h1" /></svg>
+                  <div className="akcje-wiersza flex justify-end text-szary">
+                    <button type="button" aria-label={`Duplikuj pozycję ${nr + 1}`} title="Duplikuj (⌘D)" className="rounded-md p-1.5 hover:bg-wybrane hover:text-tusz" onClick={() => { skocz(akcje.duplikuj(w.id), 'dlugosc'); }}>
+                      <Ikona nazwa="kopiuj" />
                     </button>
-                    <button type="button" aria-label={`Usuń pozycję ${nr + 1}`} title="Usuń" className="p-1.5 hover:bg-odpad" onClick={() => { akcje.usun(w.id); }}>
-                      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3.500 3.500l10 10M13.500 3.500l-10 10" /></svg>
+                    <button type="button" aria-label={`Usuń pozycję ${nr + 1}`} title="Usuń" className="rounded-md p-1.5 hover:bg-wybrane hover:text-tusz" onClick={() => { akcje.usun(w.id); }}>
+                      <Ikona nazwa="usun" />
                     </button>
                   </div>
                 </td>
@@ -135,7 +136,7 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmi
               tekstBledu ? (
                 <tr key={`${w.id}-blad`}>
                   <td className="border-b border-linia" />
-                  <td colSpan={8} id={`blad-${w.id}`} className="border-b border-linia px-2 pb-1.5 text-[15px] font-semibold text-blad">{tekstBledu}</td>
+                  <td colSpan={8} id={`blad-${w.id}`} className="border-b border-linia px-2 pb-1.5 text-[13px] font-medium text-blad">{tekstBledu}</td>
                 </tr>
               ) : null,
             ];

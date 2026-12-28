@@ -48,7 +48,7 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
   };
 
   const pole = (klucz: keyof Kontakt, nazwa: string, typ: string) => (
-    <label className="font-semibold">{nazwa}
+    <label className="etykieta">{nazwa}
       <input type={typ} className="pole mt-1 font-normal" value={kontakt?.[klucz] ?? ''} onChange={(e) => { if (kontakt) setKontakt({ ...kontakt, [klucz]: e.target.value }); }} />
     </label>
   );
@@ -57,11 +57,11 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
     <Okno tytul="Zamówienie do Ergosfery" onZamknij={onZamknij}>
       <div className="grid gap-4 sm:grid-cols-2">
         {pole('zamawiajacy', 'Zamawiający', 'text')}{pole('telefon', 'Telefon', 'tel')}{pole('email', 'Adres e-mail', 'email')}
-        <label className="font-semibold">Data<input type="date" className="pole mt-1 font-normal" value={data} onChange={(e) => { if (e.target.value) setData(e.target.value); }} /></label>
+        <label className="etykieta">Data<input type="date" className="pole mt-1 font-normal" value={data} onChange={(e) => { if (e.target.value) setData(e.target.value); }} /></label>
       </div>
-      <p className="mt-1 text-[15px] text-szary">Dane zamawiającego zostają zapamiętane na tym komputerze.</p>
-      <label className="mt-4 flex items-center gap-3 text-lg">
-        <input type="checkbox" className="size-5 accent-tusz" checked={potwierdzone} onChange={(e) => { setPotwierdzone(e.target.checked); }} />
+      <p className="mt-1 text-[13.5px] text-szary">Dane zamawiającego zostają zapamiętane na tym komputerze.</p>
+      <label className="mt-4 flex items-center gap-3">
+        <input type="checkbox" className="size-4" checked={potwierdzone} onChange={(e) => { setPotwierdzone(e.target.checked); }} />
         Potwierdzam: wymiary na liście są gotowe, po oklejeniu
       </label>
       {zlecenie.materialy.map((m) => {
@@ -77,14 +77,14 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
           : wzorPlyty(m) === '' ? 'Wpisz wzór płyty.'
           : !potwierdzone ? 'Potwierdź wymiary.' : null;
         return (
-          <section key={m.id} aria-label={m.nazwa} className="mt-5 border-t-2 border-tusz pt-3">
-            <h3 className="text-xl font-bold">{opisPlyty(m)}</h3>
-            <p className="text-[15px]">W pliku: {sztuki} {odmien(sztuki, 'sztuka', 'sztuki', 'sztuk')} w {pozycje} {odmien(pozycje, 'pozycji', 'pozycjach', 'pozycjach')}, z cechami {zCechami} {odmien(zCechami, 'sztuka', 'sztuki', 'sztuk')}.</p>
+          <section key={m.id} aria-label={m.nazwa} className="mt-5 border-t border-ramka pt-3">
+            <h3 className="text-[13.5px] font-semibold">{opisPlyty(m)}</h3>
+            <p className="text-[13.5px]">W pliku: {sztuki} {odmien(sztuki, 'sztuka', 'sztuki', 'sztuk')} w {pozycje} {odmien(pozycje, 'pozycji', 'pozycjach', 'pozycjach')}, z cechami {zCechami} {odmien(zCechami, 'sztuka', 'sztuki', 'sztuk')}.</p>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              <label className="font-semibold">Wzór płyty
+              <label className="etykieta">Wzór płyty
                 <input className="pole mt-1 font-normal" placeholder="np. Egger W960 SM" value={wzorPlyty(m)} onChange={(e) => { akcje.ustawWzor(m.id, e.target.value); }} onBlur={akcje.zakonczPole} />
               </label>
-              <label className="font-semibold">Obrzeże, kod i nazwa
+              <label className="etykieta">Obrzeże, kod i nazwa
                 <input className="pole mt-1 font-normal" placeholder={okleina && wzorPlyty(m) !== '' ? `jak płyta: ${wzorPlyty(m)}` : ''} value={m.obrzeze} onChange={(e) => { akcje.ustawObrzeze(m.id, e.target.value); }} onBlur={akcje.zakonczPole} />
               </label>
             </div>
@@ -99,12 +99,12 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button type="button" className="przycisk przycisk-glowny" disabled={przeszkoda !== null || !kontakt} onClick={() => void zapisz(m)}>Zapisz plik Excel</button>
               <button type="button" className="przycisk" disabled={pozycje === 0} onClick={() => { pobierz(`${zlecenie.nazwa} ${m.nazwa}.csv`, naCsv(wiersze, m.grubosc), 'text/csv;charset=utf-8'); }}>Zapisz CSV</button>
-              {przeszkoda ? <span className="text-[15px] font-semibold">{przeszkoda}</span> : null}
+              {przeszkoda ? <span className="text-[13.5px] font-semibold">{przeszkoda}</span> : null}
             </div>
           </section>
         );
       })}
-      {blad ? <p role="alert" className="mt-4 font-semibold text-blad">{blad}</p> : null}
+      {blad ? <p role="alert" className="mt-4 font-medium text-blad">{blad}</p> : null}
     </Okno>
   );
 }

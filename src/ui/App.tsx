@@ -18,5 +18,5 @@ export function App() {
   useEffect(pilnujWspolnych, []);
   useEffect(() => { przeniesZeStarejBazy().catch((e: unknown) => { console.error(e); }); }, []);
   const [, id, zKalkulatorem] = /^#\/zlecenie\/([\w-]+)(\/kalkulatory)?$/.exec(adres) ?? [];
-  return <>{id ? <EkranZlecenia key={id} id={id} kalkulatory={zKalkulatorem !== undefined} /> : adres === '#/kalkulatory' ? <><Naglowek /><Kalkulatory cel={null} /></> : <ListaZlecen />}<OknoLogowania /><NowaWersja naLiscie={!id} /></>;
+  return <>{id ? <EkranZlecenia key={id} id={id} kalkulatory={zKalkulatorem !== undefined} /> : adres === '#/kalkulatory' ? <><Naglowek aktywne="kalkulatory" /><Kalkulatory cel={null} /></> : <ListaZlecen />}<OknoLogowania /><NowaWersja naLiscie={!id} /></>;
 }

@@ -12,7 +12,7 @@ const KOTWICA = { lewo: 'start', srodek: 'middle', prawo: 'end' } as const;
 
 function Podglad({ strona }: { strona: Strona }) {
   return (
-    <svg role="img" aria-label={strona.tytul} viewBox={`0 0 ${STRONA.szerokosc} ${STRONA.wysokosc}`} className="mb-4 block w-full border border-linia bg-tlo">
+    <svg role="img" aria-label={strona.tytul} viewBox={`0 0 ${STRONA.szerokosc} ${STRONA.wysokosc}`} className="mb-4 block w-full rounded-md border border-linia bg-tlo font-rysunek">
       {strona.elementy.map((e, i) => {
         if (e.typ === 'tekst') return <text key={i} x={e.x} y={e.y} fontSize={e.rozmiar} textAnchor={KOTWICA[e.wyrownanie]} fontWeight={e.gruby ? 600 : 400} className="fill-tusz">{e.tekst}</text>;
         if (e.typ === 'okrag') return <circle key={i} cx={e.x} cy={e.y} r={e.r} className="fill-none stroke-tusz" strokeWidth={0.2} />;
@@ -56,11 +56,11 @@ export function PolkiIZawiasy() {
     <Uklad
       formularz={<>
         <Pole {...w} klucz="mebel" nazwa="Nazwa mebla" tekstowe />
-        <h2 className="text-xl font-bold">Bok korpusu</h2>
+        <h2 className="text-[13.5px] font-semibold">Bok korpusu</h2>
         <Para><Pole {...w} klucz="wysokoscBoku" nazwa="Wysokość boku" /><Pole {...w} klucz="glebokoscBoku" nazwa="Głębokość boku" /></Para>
         <Para><Pole {...w} klucz="gruboscBoku" nazwa="Grubość boku" /><Pole {...w} klucz="wieniec" nazwa="Grubość wieńców" pomoc="Wpisz 0, jeśli leżą na bokach." /></Para>
 
-        <h2 className="mt-2 border-t border-linia pt-4 text-xl font-bold">Półki</h2>
+        <h2 className="mt-2 border-t border-linia pt-4 text-[13.5px] font-semibold">Półki</h2>
         <Zaznacz {...w} klucz="zPolkami" nazwa="Są półki na podpórkach" />
         {p.zPolkami === 'tak' ? <>
           <Para><Pole {...w} klucz="ilePolek" nazwa="Liczba półek" pomoc="Rozłożą się równo." /><Pole {...w} klucz="gruboscPolki" nazwa="Grubość półki" /></Para>
@@ -71,10 +71,10 @@ export function PolkiIZawiasy() {
           <Pole {...w} klucz="osPodporki" nazwa="Oś otworu poniżej spodu półki" pomoc="Według Twojej podpórki. Zwykły kołek 5 mm: 2,5." />
         </> : null}
 
-        <h2 className="mt-2 border-t border-linia pt-4 text-xl font-bold">Front na zawiasach</h2>
+        <h2 className="mt-2 border-t border-linia pt-4 text-[13.5px] font-semibold">Front na zawiasach</h2>
         <Zaznacz {...w} klucz="zFrontem" nazwa="Jest front na zawiasach" />
         {p.zFrontem === 'tak' ? <>
-          <p className="text-sm text-szary">Zawias Blum CLIP top BLUMOTION 110°, prowadnik krzyżowy 37/32.</p>
+          <p className="text-[12.5px] text-szary">Zawias Blum CLIP top BLUMOTION 110°, prowadnik krzyżowy 37/32.</p>
           <Para>
             <Wybor {...w} klucz="zastosowanie" nazwa="Rodzaj" opcje={Object.entries(ZASTOSOWANIA).map(([k, z]) => [k, z.nazwa] as const)} ustaw={(z) => { ustaw({ ...z, podniesienie: '' }); }} />
             <Wybor {...w} klucz="strona" nazwa="Zawiasy po stronie" opcje={[['lewa', 'lewej'], ['prawa', 'prawej'], ['obie', 'obu, dwoje drzwi']]} />
@@ -99,15 +99,15 @@ export function PolkiIZawiasy() {
               : <DuzaLiczba nazwa="Podniesienie prowadnika" wartosc={`${plan.puszka.md} mm`} />}
           </div>
         ) : null}
-        {plan && plan.zawiasy.length > 0 ? <p className="mb-2 text-lg">Osie zawiasów od dołu frontu: <strong>{plan.zawiasy.map(wymiar).join(' · ')}</strong></p> : null}
-        {plan && plan.polki.length > 0 ? <p className="mb-2 text-lg">Spód półek od dołu boku: <strong>{plan.polki.map(wymiar).join(' · ')}</strong></p> : null}
+        {plan && plan.zawiasy.length > 0 ? <p className="mb-2">Osie zawiasów od dołu frontu: <strong>{plan.zawiasy.map(wymiar).join(' · ')}</strong></p> : null}
+        {plan && plan.polki.length > 0 ? <p className="mb-2">Spód półek od dołu boku: <strong>{plan.polki.map(wymiar).join(' · ')}</strong></p> : null}
         {plan && plan.kolizje.length > 0 ? (
-          <div role="alert" className="my-4 rounded-md border-[3px] border-blad p-4 text-lg font-semibold text-blad">
+          <div role="alert" className="my-4 rounded-md border border-blad bg-blad/8 p-4 font-medium text-blad">
             <p>Tak nie da się tego zmontować, więc rysunek jest wyłączony.</p>
             <ul className="mt-1 list-disc pl-6">{plan.kolizje.map((k) => <li key={k}>{k}</li>)}</ul>
           </div>
         ) : <>
-          <div className="my-4 flex flex-wrap items-center gap-4"><button type="button" className="przycisk przycisk-glowny" onClick={zapisz}>Zapisz PDF z osiami wierceń</button>{blad ? <p role="alert" className="font-semibold text-blad">{blad}</p> : null}</div>
+          <div className="my-4 flex flex-wrap items-center gap-4"><button type="button" className="przycisk przycisk-glowny" onClick={zapisz}>Zapisz PDF z osiami wierceń</button>{blad ? <p role="alert" className="font-medium text-blad">{blad}</p> : null}</div>
           {strony.map((s, i) => <Podglad key={i} strona={s} />)}
         </>}
         {p.zFrontem === 'tak' ? <Zrodlo href="https://publications.blum.com/2026/catalogue/en/71/">karta Bluma TD-032 i katalog, strony 71, 146, 732 i 734</Zrodlo> : null}
