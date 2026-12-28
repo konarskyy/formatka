@@ -65,3 +65,9 @@ Po każdej części uruchom wszystkie cztery pierwsze.
 - Push na `main` uruchamia testy i publikuje aplikację na https://konarskyy.github.io/formatka/ (`.github/workflows/strona.yml`).
 - Nowy adres aplikacji trzeba dopuścić w bazie: `npx dexie-cloud whitelist <adres>`.
 - Aplikacja działa offline przez service workera. Nowa wersja włącza się sama na liście zleceń, a w otwartym zleceniu czeka na kliknięcie „Odśwież” (`ui/NowaWersja.tsx`). Datę wersji widać na dole listy zleceń.
+
+## Motyw
+
+- Kolory są tylko w zmiennych w `src/index.css`: jasne w `@theme`, ciemne w bloku `data-motyw='ciemny'`. W komponentach nie używaj `white`, `black` ani kolorów wpisanych na stałe. Tło to `tlo`, napis na czerni i czerwieni też `tlo`, a napis na żółtym `na-miarce`.
+- Wybór (jasny, jak w systemie, ciemny) pamięta przeglądarka, domyślnie idzie za systemem (`ui/motyw.ts`). Skrypt w `index.html` ustawia motyw przed pierwszym rysowaniem.
+- Wydruk i PDF są zawsze jasne.

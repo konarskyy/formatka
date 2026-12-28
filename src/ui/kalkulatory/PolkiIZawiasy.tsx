@@ -12,7 +12,7 @@ const KOTWICA = { lewo: 'start', srodek: 'middle', prawo: 'end' } as const;
 
 function Podglad({ strona }: { strona: Strona }) {
   return (
-    <svg role="img" aria-label={strona.tytul} viewBox={`0 0 ${STRONA.szerokosc} ${STRONA.wysokosc}`} className="mb-4 block w-full border border-linia bg-white">
+    <svg role="img" aria-label={strona.tytul} viewBox={`0 0 ${STRONA.szerokosc} ${STRONA.wysokosc}`} className="mb-4 block w-full border border-linia bg-tlo">
       {strona.elementy.map((e, i) => {
         if (e.typ === 'tekst') return <text key={i} x={e.x} y={e.y} fontSize={e.rozmiar} textAnchor={KOTWICA[e.wyrownanie]} fontWeight={e.gruby ? 600 : 400} className="fill-tusz">{e.tekst}</text>;
         if (e.typ === 'okrag') return <circle key={i} cx={e.x} cy={e.y} r={e.r} className="fill-none stroke-tusz" strokeWidth={0.2} />;

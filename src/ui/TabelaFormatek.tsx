@@ -13,7 +13,7 @@ const POLA = [
 ] as const;
 type Pole = (typeof POLA)[number]['pole'];
 const LICZBOWE: readonly Pole[] = ['dlugosc', 'szerokosc', 'sztuki'];
-const TH = 'sticky top-0 z-10 h-9 border-b-2 border-tusz bg-white px-1.5 text-sm font-semibold';
+const TH = 'sticky top-0 z-10 h-9 border-b-2 border-tusz bg-tlo px-1.5 text-sm font-semibold';
 
 interface Props {
   wiersze: Wiersz[];
@@ -73,7 +73,7 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmi
       onKeyDown: (e: KeyboardEvent) => { klawisz(e, nr, w, pole); },
       onPaste: wklej,
     };
-    const klasy = `w-full rounded-sm border bg-transparent px-1.5 hover:border-linia focus:bg-white ${blad === undefined ? 'border-transparent' : 'border-2 border-blad bg-white'}`;
+    const klasy = `w-full rounded-sm border bg-transparent px-1.5 hover:border-linia focus:bg-tlo ${blad === undefined ? 'border-transparent' : 'border-2 border-blad bg-tlo'}`;
     // Opis z nazwą mebla bywa długi, a rozróżnia go dopiero końcówka. Pole jest zawsze tym samym elementem, żeby pisanie nie gubiło kursora.
     if (pole === 'opis') return <textarea {...wspolne} title={w.opis} rows={Math.min(3, Math.max(1, Math.ceil(w.opis.length / 28)))} className={`${klasy} block resize-none overflow-hidden py-1 text-[15px] leading-[22px]`} />;
     return <input {...wspolne} inputMode={LICZBOWE.includes(pole) ? 'decimal' : 'text'} className={`${klasy} h-8 text-ellipsis ${LICZBOWE.includes(pole) ? 'text-right text-[17px] font-semibold' : 'text-[15px]'}`} />;

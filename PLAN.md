@@ -20,6 +20,10 @@
 - [x] Równy rozstaw, przekątna, łuk
 - [ ] Odbiór: porównanie z prawdziwym meblem
 
+## Przed etapem 3
+
+- [x] Tryb ciemny: suwak jasny, jak w systemie, ciemny
+
 ## Kolejne etapy, każdy po osobnej zgodzie
 
 - Etap 3: szafy i skosy

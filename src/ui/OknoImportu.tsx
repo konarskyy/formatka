@@ -133,7 +133,7 @@ export function OknoImportu({ zrodla, materialy, aktywnyId, onZamknij }: Props) 
         </section>
       ))}
       {listy.length > 0 ? (
-        <div className="sticky -bottom-6 -mx-6 -mb-6 border-t border-linia bg-white px-6 py-4">
+        <div className="sticky -bottom-6 -mx-6 -mb-6 border-t border-linia bg-tlo px-6 py-4">
           {nowe.length > 0 ? <p className="mb-2 text-[15px]">{odmien(nowe.length, 'Nowa płyta dostanie', 'Nowe płyty dostaną', 'Nowe płyty dostaną')} format {PLYTA_DOMYSLNA.dlugosc} × {PLYTA_DOMYSLNA.szerokosc}. Kod, nazwę i format zmienisz po wczytaniu.</p> : null}
           <div className="flex gap-3">
             <button type="button" className="przycisk przycisk-glowny" disabled={!gotowe} onClick={dodaj}>
