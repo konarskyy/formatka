@@ -75,7 +75,7 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmi
     };
     const klasy = `w-full rounded-sm border bg-transparent px-1.5 hover:border-linia focus:bg-white ${blad === undefined ? 'border-transparent' : 'border-2 border-blad bg-white'}`;
     // Opis z nazwą mebla bywa długi, a rozróżnia go dopiero końcówka. Pole jest zawsze tym samym elementem, żeby pisanie nie gubiło kursora.
-    if (pole === 'opis') return <textarea {...wspolne} title={w.opis} rows={Math.min(3, Math.max(1, Math.ceil(w.opis.length / 31)))} className={`${klasy} block resize-none overflow-hidden py-1 text-[15px] leading-[22px]`} />;
+    if (pole === 'opis') return <textarea {...wspolne} title={w.opis} rows={Math.min(3, Math.max(1, Math.ceil(w.opis.length / 28)))} className={`${klasy} block resize-none overflow-hidden py-1 text-[15px] leading-[22px]`} />;
     return <input {...wspolne} inputMode={LICZBOWE.includes(pole) ? 'decimal' : 'text'} className={`${klasy} h-8 text-ellipsis ${LICZBOWE.includes(pole) ? 'text-right text-[17px] font-semibold' : 'text-[15px]'}`} />;
   };
 
@@ -83,7 +83,7 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmi
     <>
       <table ref={tabela} className="w-full min-w-[700px] table-fixed border-separate border-spacing-0">
         <colgroup>
-          <col className="w-[5%]" /><col className="w-[31%]" /><col className="w-[9%]" /><col className="w-[10%]" /><col className="w-[9%]" /><col className="w-[7%]" /><col className="w-[8%]" /><col className="w-[13%]" /><col className="w-[8%]" />
+          <col className="w-[5%]" /><col className="w-[28%]" /><col className="w-[11%]" /><col className="w-[11%]" /><col className="w-[9%]" /><col className="w-[7%]" /><col className="w-[8%]" /><col className="w-[13%]" /><col className="w-[8%]" />
         </colgroup>
         <thead>
           <tr>

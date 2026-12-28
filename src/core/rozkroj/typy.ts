@@ -1,4 +1,4 @@
-/** Wszystkie wymiary w dziesiątych częściach milimetra. x biegnie wzdłuż długości płyty, y wzdłuż szerokości. */
+/** Wszystkie wymiary w setnych częściach milimetra. x biegnie wzdłuż długości płyty, y wzdłuż szerokości. */
 export interface Prostokat {
   x: number;
   y: number;

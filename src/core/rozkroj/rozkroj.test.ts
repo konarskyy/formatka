@@ -33,7 +33,7 @@ describe('rozkrój', () => {
     expect(w.liczbaPlyt).toBe(2);
     expect(w.wykorzystanie * 2 * 2.8 * 2.07).toBeCloseTo(8.395716, 6);
     // Próg pilnuje jakości szukania: resztka ma co najmniej 2,0 m².
-    expect(najwiekszaResztka({ arkusze: w.arkusze, nieulozone: [] }) / 1e8).toBeGreaterThan(2);
+    expect(najwiekszaResztka({ arkusze: w.arkusze, nieulozone: [] }) / 1e10).toBeGreaterThan(2);
     expect(metryOkleiny(ZAMOWIENIE_KORPUSY).get('1')).toBeCloseTo(27.006, 6);
   });
 
@@ -43,16 +43,16 @@ describe('rozkrój', () => {
     expect(licz({ formatki: ZAMOWIENIE_KORPUSY.toReversed() })).toEqual(a);
   });
 
-  it('formatka równa obszarowi po obrzynaniu mieści się, o 0,1 mm większa już nie', () => {
+  it('formatka równa obszarowi po obrzynaniu mieści się, o 0,01 mm większa już nie', () => {
     expect(licz({ formatki: [formatka('a', 2780, 2050, 1)] }).liczbaPlyt).toBe(1);
-    const w = licz({ formatki: [formatka('a', 2780.1, 2050, 2)] });
+    const w = licz({ formatki: [formatka('a', 2780.01, 2050, 2)] });
     expect(w.arkusze).toEqual([]);
     expect(w.niezmieszczone).toEqual([{ formatkaId: 'a', sztuki: 2, powod: 'Po obrzynaniu mieści się najwyżej 2780 × 2050 mm. Popraw wymiar albo podziel element.' }]);
   });
 
   it('uwzględnia rzaz: dwie połówki mieszczą się dopiero po odjęciu 5 mm', () => {
     expect(licz({ formatki: [formatka('a', 1387.5, 2050, 2)] }).liczbaPlyt).toBe(1);
-    expect(licz({ formatki: [formatka('a', 1387.6, 2050, 2)] }).liczbaPlyt).toBe(2);
+    expect(licz({ formatki: [formatka('a', 1387.51, 2050, 2)] }).liczbaPlyt).toBe(2);
   });
 
   it('przy usłojeniu nie obraca i podaje powód', () => {
