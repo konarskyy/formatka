@@ -7,6 +7,7 @@ import { otworzZlecenie, useZapis } from '../db/zlecenia';
 import { akcje, pustyMaterial, useZlecenie } from '../store/zlecenie';
 import { czytajPlik, type Import, importTekstu } from './czytajPlik';
 import { odmien } from './format';
+import { Kalkulatory } from './kalkulatory/Kalkulatory';
 import { Naglowek } from './Naglowek';
 import { OknoArtykulow } from './OknoArtykulow';
 import { OknoImportu } from './OknoImportu';
@@ -24,16 +25,16 @@ function Ikona({ d }: { d: string }) {
   return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={d} /></svg>;
 }
 
-export function EkranZlecenia({ id }: { id: string }) {
+export function EkranZlecenia({ id, kalkulatory }: { id: string; kalkulatory: boolean }) {
   useEffect(() => otworzZlecenie(id), [id]);
   const { stan, blad, otwarte } = useZapis();
   const sync = useSynchronizacja();
   if (stan === 'brak') return <><Naglowek /><p className="p-8 text-xl">Tego zlecenia nie ma już na liście. <a href="#/" className="font-semibold text-okleina underline">Wróć do zleceń</a></p></>;
   if (otwarte !== id) return <><Naglowek />{stan === 'blad' ? <p role="alert" className="p-8 text-xl font-semibold text-blad">{blad}</p> : null}</>;
-  return <Zlecenie zapis={stan === 'zapisane' ? opisSynchronizacji(sync) : stan === 'zapisuje' ? 'Zapisuję…' : `Nie zapisano! ${blad}`} />;
+  return <Zlecenie id={id} kalkulatory={kalkulatory} zapis={stan === 'zapisane' ? opisSynchronizacji(sync) : stan === 'zapisuje' ? 'Zapisuję…' : `Nie zapisano! ${blad}`} />;
 }
 
-function Zlecenie({ zapis }: { zapis: string }) {
+function Zlecenie({ id, kalkulatory, zapis }: { id: string; kalkulatory: boolean; zapis: string }) {
   const { zlecenie, materialId, zaznaczony, przeszlosc, przyszlosc } = useZlecenie();
   const { wynik, blad, liczy } = useRozkroj(zlecenie);
   const [doImportu, setDoImportu] = useState<Import[]>([]);
@@ -59,11 +60,13 @@ function Zlecenie({ zapis }: { zapis: string }) {
   }, []);
 
   if (!material) return null;
+  const adresKalkulatorow = `#/zlecenie/${id}/kalkulatory`;
+  if (kalkulatory) return <><Naglowek kalkulatory={adresKalkulatorow}>{zapis}</Naglowek><Kalkulatory cel={{ id, materialy: zlecenie.materialy }} nazwaZlecenia={zlecenie.nazwa} /></>;
   const u = zlecenie.ustawienia;
   return (
     <>
     <div className="flex min-h-screen flex-col lg:h-screen print:hidden">
-      <Naglowek>{zapis}</Naglowek>
+      <Naglowek kalkulatory={adresKalkulatorow}>{zapis}</Naglowek>
       <div className="flex flex-none flex-wrap items-center gap-x-5 gap-y-2 border-b border-linia px-6 py-2.5">
         <h1 className="sr-only">{zlecenie.nazwa}</h1>
         <input aria-label="Nazwa zlecenia" value={zlecenie.nazwa} onChange={(e) => { akcje.nazwij(e.target.value); }} onBlur={akcje.zakonczPole} className="w-60 rounded border border-transparent text-[26px] font-bold text-ellipsis hover:border-linia" />

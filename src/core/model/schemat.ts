@@ -4,9 +4,11 @@ import { SETNE_W_MM } from './jednostki';
 const maks2Miejsca = (v: number) => Math.abs(v * SETNE_W_MM - Math.round(v * SETNE_W_MM)) < 1e-6;
 const DOKLADNOSC = 'Podaj wymiar z najwyżej dwoma miejscami po przecinku.';
 
-const wymiar = z.number('Wpisz liczbę w milimetrach.').positive('Wymiar musi być większy od zera.').refine(maks2Miejsca, DOKLADNOSC);
-const odstep = z.number('Wpisz liczbę w milimetrach.').min(0, 'Wartość nie może być ujemna.').refine(maks2Miejsca, DOKLADNOSC);
-const sztuki = z.number('Wpisz liczbę sztuk.').int('Liczba sztuk musi być całkowita.').min(1, 'Wpisz co najmniej 1 sztukę.');
+export const wymiar = z.number('Wpisz liczbę w milimetrach.').positive('Wymiar musi być większy od zera.').refine(maks2Miejsca, DOKLADNOSC);
+export const odstep = z.number('Wpisz liczbę w milimetrach.').min(0, 'Wartość nie może być ujemna.').refine(maks2Miejsca, DOKLADNOSC);
+/** Położenie względem krawędzi, więc może być ujemne. */
+export const polozenie = z.number('Wpisz liczbę w milimetrach.').refine(maks2Miejsca, DOKLADNOSC);
+export const sztuki = z.number('Wpisz liczbę sztuk.').int('Liczba sztuk musi być całkowita.').min(1, 'Wpisz co najmniej 1 sztukę.');
 
 export const OkleinaSchemat = z.object({
   /** Nazwa rodzaju, np. „1” albo „42x2” jak w formularzu Ergosfery. */
