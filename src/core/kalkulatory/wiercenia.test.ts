@@ -43,7 +43,7 @@ describe('dane zawiasu z karty Bluma', () => {
   });
 
   it('skrajne zawiasy w podanych odległościach, pozostałe równo', () => {
-    expect(osieZawiasow(20000, 1000, 1000, 4)).toEqual([1000, 7000, 13000, 19000]);
+    expect(osieZawiasow(200000, 10000, 10000, 4)).toEqual([10000, 70000, 130000, 190000]);
   });
 });
 
@@ -51,19 +51,36 @@ describe('plan wierceń', () => {
   it('otwory na boku i na froncie', () => {
     const p = plan();
     expect(p.kolizje).toEqual([]);
-    expect(p).toMatchObject({ puszka: { md: 0, tb: 5 }, zawiasy: [1000, 6160], polki: [3510], zalecanaLiczba: 2 });
+    expect(p).toMatchObject({ puszka: { md: 0, tb: 5 }, zawiasy: [10000, 61600], polki: [35100], zalecanaLiczba: 2 });
     const [lewy, prawy, front] = p.panele;
     // Oś zawiasu 100 mm od dołu frontu, front 2 mm nad dołem boku, otwory prowadnika co 32 mm.
-    expect(lewy?.otwory.filter((o) => o.opis.startsWith('prowadnik')).map((o) => [o.x, o.y])).toEqual([[370, 860], [370, 1180], [370, 6020], [370, 6340]]);
-    expect(prawy?.otwory.map((o) => [o.x, o.y, o.srednica, o.glebokosc])).toEqual([[370, 3485, 5, 10], [4730, 3485, 5, 10]]);
+    expect(lewy?.otwory.filter((o) => o.opis.startsWith('prowadnik')).map((o) => [o.x, o.y])).toEqual([[3700, 8600], [3700, 11800], [3700, 60200], [3700, 63400]]);
+    expect(prawy?.otwory.map((o) => [o.x, o.y, o.srednica, o.glebokosc])).toEqual([[3700, 34850, 5, 10], [47300, 34850, 5, 10]]);
     // Środek puszki: TB 5 + 17,5. Kołki 9,5 mm dalej, co 45 mm.
-    expect(front?.otwory.slice(0, 3).map((o) => [o.x, o.y, o.srednica])).toEqual([[320, 775, 8], [225, 1000, 35], [320, 1225, 8]]);
+    expect(front?.otwory.slice(0, 3).map((o) => [o.x, o.y, o.srednica])).toEqual([[3200, 7750, 8], [2250, 10000, 35], [3200, 12250, 8]]);
     expect([lewy?.baza, prawy?.baza, front?.baza]).toEqual(['lewa', 'prawa', 'prawa']);
+  });
+
+  it('wymiary z dwoma miejscami po przecinku trafiają dokładnie na oś i na rysunek', () => {
+    const p = plan({ nalozenie: 16.25, dolFrontu: 2.25, spodyPolek: [351.75] });
+    expect(p.puszka).toEqual({ md: 0, tb: 5.25 });
+    expect(p.panele[2]?.otwory.find((o) => o.srednica === 35)?.x).toBe(2275);
+    expect(p.panele[0]?.otwory[0]?.y).toBe(8625);
+    const teksty = stronyWiercen(p, '').flatMap((s) => s.elementy).flatMap((e) => (e.typ === 'tekst' ? [e.tekst] : []));
+    expect(teksty).toEqual(expect.arrayContaining(['720', '22,75', '86,25', '349,25']));
+  });
+
+  it('średnica otworu na rysunku jest w skali formatki', () => {
+    const p = plan();
+    const front = stronyWiercen(p, '')[2]?.elementy ?? [];
+    const puszka = Math.max(...front.flatMap((e) => (e.typ === 'okrag' ? [e.r] : [])));
+    // Front 396 × 716 mieści się w polu 118 × 142 mm, więc skala to 142 / 716.
+    expect(puszka).toBeCloseTo((17.5 * 142) / 716, 5);
   });
 
   it('równe prześwity między półkami', () => {
     const { polki } = plan({ zFrontem: false, ilePolek: 3 });
-    const krawedzie = [180, ...polki.flatMap((y) => [y, y + 180]), 7020];
+    const krawedzie = [1800, ...polki.flatMap((y) => [y, y + 1800]), 70200];
     const przeswity = [0, 2, 4, 6].map((i) => (krawedzie[i + 1] ?? 0) - (krawedzie[i] ?? 0));
     expect(Math.max(...przeswity) - Math.min(...przeswity)).toBeLessThanOrEqual(1);
   });
@@ -71,7 +88,7 @@ describe('plan wierceń', () => {
   it('prowadnik frontu wpuszczanego cofa się o grubość frontu i 1,5 mm', () => {
     const p = plan({ zastosowanie: 'wpuszczany', nalozenie: 2, wysokoscFrontu: 680, dolFrontu: 20 });
     expect(p.puszka).toEqual({ md: 0, tb: 5 });
-    expect(p.panele[0]?.otwory.find((o) => o.opis.startsWith('prowadnik'))?.x).toBe(565);
+    expect(p.panele[0]?.otwory.find((o) => o.opis.startsWith('prowadnik'))?.x).toBe(5650);
     expect(plan({ zastosowanie: 'wpuszczany', nalozenie: 2, wysokoscFrontu: 680, dolFrontu: 20, cofnieciePolki: 10 }).kolizje.join()).toContain('uderzy w półki');
   });
 

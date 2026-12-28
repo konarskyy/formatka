@@ -17,7 +17,7 @@ Po każdej części uruchom wszystkie cztery pierwsze.
 
 - Interfejs, nazwy domenowe w kodzie i komentarze po polsku (w kodzie bez polskich znaków). Wymiary w mm.
 - `src/core` to czyste funkcje bez Reacta, bazy i `Math.random`. Pilnuje tego ESLint.
-- W obliczeniach wymiary są liczbami całkowitymi w dziesiątych częściach mm (`model/jednostki.ts`).
+- W obliczeniach wymiary są liczbami całkowitymi w setnych częściach mm (`model/jednostki.ts`), bo wymiary wpisuje się z dokładnością do dwóch miejsc po przecinku.
 - Błędny wymiar to zmarnowana płyta. Nie zgaduj wzorów, luzów ani danych okuć. Każdy wzór ma opis, źródło albo „do potwierdzenia” i test.
 - Kolejny etap zaczynaj dopiero po zgodzie właściciela.
 - Repozytorium jest publiczne: żadnych danych klientów, telefonów, adresów e-mail ani prawdziwych formularzy.
@@ -54,6 +54,7 @@ Po każdej części uruchom wszystkie cztery pierwsze.
 
 - `core/kalkulatory`: wzory okuć są z katalogu i kart Bluma, numer strony jest przy danych (`systemySzuflad.ts`, `zawiasy.ts`). LEGRABOX sprawdzony z rysunkiem produkcyjnym właściciela.
 - Wartości zależnych od warsztatu lub okucia (luz dna, głębokość rowka, otwór podpórki, miejsce na prowadnicę boczną) nie podpowiadaj jako gotowych. Pole zostaje puste, a wpis pamięta przeglądarka.
+- Usłojenie dna i ścianki tylnej szuflady biegnie od lewej do prawej, a felc 38 mm w dnie LEGRABOX wykonuje Ergosfera (potwierdzone przez właściciela 2026-12-28).
 - Tył szuflady systemowej i dno są tylko z płyty 16 mm. Dla innej grubości Blum nie podaje wymiarów.
 - `wiercenia.ts` układa otwory i szuka kolizji. Plan z kolizją nie ma rysunku ani PDF. Podgląd i PDF powstają z tych samych elementów (`rysunekWiercen.ts`).
 - Adres `#/zlecenie/<id>/kalkulatory` pozwala dodać szuflady do zlecenia, `#/kalkulatory` tylko liczy.

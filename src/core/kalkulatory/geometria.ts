@@ -1,19 +1,19 @@
 import { z } from 'zod';
-import { mmNaDmm } from '../model/jednostki';
+import { mmNaSetne } from '../model/jednostki';
 import { wymiar } from '../model/schemat';
 import { dobrze, policz, type Wynik, zle } from './wynik';
 
 const Prostokat = z.object({ dlugosc: wymiar, szerokosc: wymiar });
 
-/** Twierdzenie Pitagorasa. Wynik w dmm. */
+/** Twierdzenie Pitagorasa. Wynik w setnych mm. */
 export function przekatna(wejscie: z.input<typeof Prostokat>): Wynik<number> {
-  return policz(Prostokat, wejscie, (d) => dobrze(Math.round(Math.hypot(mmNaDmm(d.dlugosc), mmNaDmm(d.szerokosc)))));
+  return policz(Prostokat, wejscie, (d) => dobrze(Math.round(Math.hypot(mmNaSetne(d.dlugosc), mmNaSetne(d.szerokosc)))));
 }
 
 const Luk = z.object({ cieciwa: wymiar, znane: z.enum(['wysokosc', 'promien']), wartosc: wymiar, punkty: z.number().int().min(2).max(40).default(10) });
 
 export interface DaneLuku {
-  /** Wszystkie długości w dmm. */
+  /** Wszystkie długości w setnych mm. */
   promien: number;
   wysokosc: number;
   dlugoscLuku: number;
@@ -27,8 +27,8 @@ export interface DaneLuku {
  */
 export function luk(wejscie: z.input<typeof Luk>): Wynik<DaneLuku> {
   return policz(Luk, wejscie, (d) => {
-    const c = d.cieciwa * 10;
-    const w = d.wartosc * 10;
+    const c = mmNaSetne(d.cieciwa);
+    const w = mmNaSetne(d.wartosc);
     if (d.znane === 'wysokosc' && w > c / 2) return zle({ wartosc: 'Wysokość łuku nie może być większa niż połowa szerokości.' });
     if (d.znane === 'promien' && w < c / 2) return zle({ wartosc: 'Promień nie może być mniejszy niż połowa szerokości.' });
     const r = d.znane === 'promien' ? w : (c * c) / (8 * w) + w / 2;

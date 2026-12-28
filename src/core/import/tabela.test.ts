@@ -88,7 +88,7 @@ describe('dobór płyty', () => {
 });
 
 describe('wiersz listy', () => {
-  it.each([['720', 720], ['720,5', 720.5], ['1 200 mm', 1200], ['1.200', Number.NaN], ['12a', Number.NaN], ['-5', Number.NaN], ['', Number.NaN]])('czyta „%s”', (t, v) => {
+  it.each([['720', 720], ['720,5', 720.5], ['720,25', 720.25], ['1 200 mm', 1200], ['1.200', Number.NaN], ['12a', Number.NaN], ['-5', Number.NaN], ['', Number.NaN]])('czyta „%s”', (t, v) => {
     expect(czytajLiczbe(t)).toBe(v);
   });
 

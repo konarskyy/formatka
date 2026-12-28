@@ -1,3 +1,4 @@
+import { mmNaSetne, setneNaMm } from '../model/jednostki';
 import type { Otwor, Panel, PlanWiercen } from './wiercenia';
 import { tekstMm } from './wynik';
 
@@ -17,7 +18,7 @@ const RYSUNEK = { x: 34, y: 34, szerokosc: 118, wysokosc: 142 };
 const TABELA = { x: 164, y: 34, wiersz: 4.6, wierszy: 30 };
 const KOLUMNY = { lp: 6, dol: 24, baza: 44, otwor: 49, opis: 76 };
 
-const mm = (dmm: number) => tekstMm(dmm / 10);
+const mm = (setne: number) => tekstMm(setneNaMm(setne));
 export const opisOtworu = (o: Otwor) => (o.srednica === null ? 'oś wkręta' : `Ø${tekstMm(o.srednica)}${o.glebokosc === null ? '' : ` gł. ${tekstMm(o.glebokosc)}`}`);
 
 /** Rozsuwa podpisy tak, żeby się nie nakładały, i zostawia je w zadanym zakresie. */
@@ -74,7 +75,7 @@ function rysunek(p: Panel): Element[] {
     e.push(linia(X(x), dol + 1, xo, dol + 5), tekst(xo, dol + 8.5, mm(x), 2.9, 'srodek'), linia(X(x), dol - h, X(x), dol, 0.08, true));
   });
   for (const o of p.otwory) {
-    const r = Math.max(0.7, ((o.srednica ?? 0) * 10 * skala) / 2);
+    const r = Math.max(0.7, (mmNaSetne(o.srednica ?? 0) * skala) / 2);
     e.push({ typ: 'okrag', x: X(o.x), y: Y(o.y), r }, linia(X(o.x) - r - 0.8, Y(o.y), X(o.x) + r + 0.8, Y(o.y)), linia(X(o.x), Y(o.y) - r - 0.8, X(o.x), Y(o.y) + r + 0.8));
   }
   return e;

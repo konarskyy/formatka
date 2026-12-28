@@ -7,26 +7,26 @@ import { szufladySkrzynkowe, szufladySystemowe } from './szuflady';
 
 describe('równy rozstaw', () => {
   it('liczy odstępy z luzem przy krawędziach i bez niego', () => {
-    expect(rozstawElementow({ dlugosc: 1000, szerokosc: 100, ile: 4, przyKrawedziach: true }).dane).toEqual({ odstep: 1200, polozenia: [1200, 3400, 5600, 7800] });
-    expect(rozstawElementow({ dlugosc: 1000, szerokosc: 100, ile: 4, przyKrawedziach: false }).dane).toEqual({ odstep: 2000, polozenia: [0, 3000, 6000, 9000] });
+    expect(rozstawElementow({ dlugosc: 1000, szerokosc: 100, ile: 4, przyKrawedziach: true }).dane).toEqual({ odstep: 12000, polozenia: [12000, 34000, 56000, 78000] });
+    expect(rozstawElementow({ dlugosc: 1000, szerokosc: 100, ile: 4, przyKrawedziach: false }).dane).toEqual({ odstep: 20000, polozenia: [0, 30000, 60000, 90000] });
   });
 
   it('zaokrąglenia nie narastają, a elementy się nie nakładają', () => {
-    fc.assert(fc.property(fc.integer({ min: 10000, max: 30000 }), fc.integer({ min: 10, max: 1000 }), fc.integer({ min: 2, max: 9 }), fc.boolean(), (l, s, ile, przyKrawedziach) => {
-      const w = rozstawElementow({ dlugosc: l / 10, szerokosc: s / 10, ile, przyKrawedziach }).dane;
+    fc.assert(fc.property(fc.integer({ min: 100000, max: 300000 }), fc.integer({ min: 100, max: 10000 }), fc.integer({ min: 2, max: 9 }), fc.boolean(), (l, s, ile, przyKrawedziach) => {
+      const w = rozstawElementow({ dlugosc: l / 100, szerokosc: s / 100, ile, przyKrawedziach }).dane;
       if (!w) throw new Error('Brak wyniku');
       w.polozenia.forEach((x, i) => {
         expect(x).toBeGreaterThanOrEqual(i === 0 ? 0 : (w.polozenia[i - 1] ?? 0) + s);
         expect(x + s).toBeLessThanOrEqual(l);
-        // Lewa i prawa strona są lustrzane z dokładnością do 0,1 mm.
+        // Lewa i prawa strona są lustrzane z dokładnością do 0,01 mm.
         expect(Math.abs(x - (l - s - (w.polozenia[ile - 1 - i] ?? 0)))).toBeLessThanOrEqual(1);
       });
     }));
   });
 
   it('otwory: skrajne w podanych odległościach, a pojedynczy na środku', () => {
-    expect(rozstawOtworow({ dlugosc: 700, odPoczatku: 50, odKonca: 50, ile: 4 }).dane).toEqual({ odstep: 2000, polozenia: [500, 2500, 4500, 6500] });
-    expect(rozstawOtworow({ dlugosc: 700, odPoczatku: 50, odKonca: 150, ile: 1 }).dane?.polozenia).toEqual([3000]);
+    expect(rozstawOtworow({ dlugosc: 700, odPoczatku: 50, odKonca: 50, ile: 4 }).dane).toEqual({ odstep: 20000, polozenia: [5000, 25000, 45000, 65000] });
+    expect(rozstawOtworow({ dlugosc: 700, odPoczatku: 50, odKonca: 150, ile: 1 }).dane?.polozenia).toEqual([30000]);
   });
 
   it('wskazuje pole do poprawy', () => {
@@ -38,16 +38,16 @@ describe('równy rozstaw', () => {
 
 describe('przekątna i łuk', () => {
   it('przekątna prostokąta', () => {
-    expect(przekatna({ dlugosc: 300, szerokosc: 400 }).dane).toBe(5000);
-    expect(przekatna({ dlugosc: 720, szerokosc: 564 }).dane).toBe(9146);
+    expect(przekatna({ dlugosc: 300, szerokosc: 400 }).dane).toBe(50000);
+    expect(przekatna({ dlugosc: 720, szerokosc: 564 }).dane).toBe(91460);
   });
 
   it('półokrąg i łuk płaski', () => {
     const pol = luk({ cieciwa: 200, znane: 'wysokosc', wartosc: 100, punkty: 2 }).dane;
-    expect(pol).toEqual({ promien: 1000, wysokosc: 1000, dlugoscLuku: 3142, punkty: [{ x: 0, y: 0 }, { x: 1000, y: 1000 }, { x: 2000, y: 0 }] });
+    expect(pol).toEqual({ promien: 10000, wysokosc: 10000, dlugoscLuku: 31416, punkty: [{ x: 0, y: 0 }, { x: 10000, y: 10000 }, { x: 20000, y: 0 }] });
     // Trójkąt 300-400-500: cięciwa 800, promień 500, wysokość 200.
-    expect(luk({ cieciwa: 800, znane: 'wysokosc', wartosc: 200 }).dane?.promien).toBe(5000);
-    expect(luk({ cieciwa: 800, znane: 'promien', wartosc: 500 }).dane?.wysokosc).toBe(2000);
+    expect(luk({ cieciwa: 800, znane: 'wysokosc', wartosc: 200 }).dane?.promien).toBe(50000);
+    expect(luk({ cieciwa: 800, znane: 'promien', wartosc: 500 }).dane?.wysokosc).toBe(20000);
   });
 
   it('odrzuca łuk większy od półokręgu', () => {
@@ -73,6 +73,12 @@ describe('szuflady systemowe', () => {
     ['metabox', 'H', [533, 498], [533, 135]],
   ])('%s %s według katalogu, LW 564 i NL 500', (system, wysokosc, dno, tyl) => {
     expect(szufladySystemowe({ szerokosc: 600, bok: 18, glebokosc: 510, ile: 1, system, wysokosc, nl: null }).dane?.formatki.map((f) => [f.dlugosc, f.szerokosc])).toEqual([dno, tyl]);
+  });
+
+  it('dwa miejsca po przecinku przechodzą bez zaokrąglania', () => {
+    const w = szufladySystemowe({ ...dane, szerokosc: 495.25 }).dane;
+    expect(w?.lw).toBe(459.25);
+    expect(w?.formatki.map((f) => f.dlugosc)).toEqual([424.25, 421.25]);
   });
 
   it('pilnuje głębokości korpusu', () => {

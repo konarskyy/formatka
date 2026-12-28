@@ -1,4 +1,4 @@
-import { mmNaDmm } from '../model/jednostki';
+import { mmNaSetne, SETNE_W_MM } from '../model/jednostki';
 import { rownyRozstaw } from './rozstaw';
 
 /**
@@ -59,7 +59,7 @@ export function dobierzPuszke(zastosowanie: Zastosowanie, nalozenie: number, moc
   return podniesienia
     // Prowadniki EXPANDO i INSERTA z tej grupy mają tylko podniesienie 0 i 3 (strona 146).
     .filter((md) => mocowanie === 'wkrety' || md <= 3)
-    .map((md) => ({ md, tb: Math.round((nalozenie - stala + md) * 10) / 10 }))
+    .map((md) => ({ md, tb: Math.round((nalozenie - stala + md) * SETNE_W_MM) / SETNE_W_MM }))
     .filter(({ tb }) => tb >= ZAWIAS.tb.min && tb <= ZAWIAS.tb.max);
 }
 
@@ -80,10 +80,10 @@ export function minimalnaSzczelina(grubosc: number, tb: number): number | null {
   return SZCZELINY[Math.floor(tb) - ZAWIAS.tb.min]?.[k] ?? null;
 }
 
-/** Równo rozłożone osie zawiasów od dołu frontu, w dmm, zaokrąglone do pełnych milimetrów. */
+/** Równo rozłożone osie zawiasów od dołu frontu, w setnych mm, zaokrąglone do pełnych milimetrów. */
 export function osieZawiasow(wysokosc: number, odDolu: number, odGory: number, ile: number): number[] {
   const odcinek = wysokosc - odDolu - odGory;
-  return rownyRozstaw(odcinek, 0, ile, false).polozenia.map((y) => Math.round((odDolu + y) / 10) * 10);
+  return rownyRozstaw(odcinek, 0, ile, false).polozenia.map((y) => Math.round((odDolu + y) / SETNE_W_MM) * SETNE_W_MM);
 }
 
-export const dmmZawiasu = { polPuszki: mmNaDmm(ZAWIAS.obrysPuszki / 2), polProwadnika: mmNaDmm(ZAWIAS.prowadnik.wysokosc / 2) };
+export const setneZawiasu = { polPuszki: mmNaSetne(ZAWIAS.obrysPuszki / 2), polProwadnika: mmNaSetne(ZAWIAS.prowadnik.wysokosc / 2) };

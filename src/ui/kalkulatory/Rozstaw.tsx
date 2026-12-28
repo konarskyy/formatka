@@ -2,6 +2,7 @@ import { luk, przekatna } from '../../core/kalkulatory/geometria';
 import { type Rozstaw, rozstawElementow, rozstawOtworow } from '../../core/kalkulatory/rozstaw';
 import type { Wynik } from '../../core/kalkulatory/wynik';
 import { czytajLiczbe } from '../../core/lista/wiersz';
+import { setneNaMm } from '../../core/model/jednostki';
 import { liczba, wymiar } from '../format';
 import { BrakWyniku, DuzaLiczba, Para, Pole, Uklad, usePola, Wybor } from './pola';
 
@@ -10,16 +11,16 @@ function Polozenia({ wynik, nazwa, szerokosc, dlugosc, opis }: { wynik: Wynik<Ro
   const { odstep, polozenia } = wynik.dane;
   return (
     <>
-      <DuzaLiczba nazwa={nazwa} wartosc={`${liczba(odstep / 10, 1)} mm`} />
+      <DuzaLiczba nazwa={nazwa} wartosc={`${liczba(setneNaMm(odstep), 2)} mm`} />
       <svg aria-hidden="true" viewBox="0 0 1000 60" className="mb-4 block w-full" preserveAspectRatio="none">
         <rect x="0" y="0" width="1000" height="60" className="fill-odpad" />
-        {polozenia.map((x, i) => <rect key={i} x={(x / dlugosc / 10) * 1000 - (szerokosc > 0 ? 0 : 1.5)} y="0" width={Math.max(3, (szerokosc / dlugosc) * 1000)} height="60" className="fill-tusz" />)}
+        {polozenia.map((x, i) => <rect key={i} x={(setneNaMm(x) / dlugosc) * 1000 - (szerokosc > 0 ? 0 : 1.5)} y="0" width={Math.max(3, (szerokosc / dlugosc) * 1000)} height="60" className="fill-tusz" />)}
       </svg>
       <p className="mb-1 font-semibold">{opis}</p>
       <ol className="flex flex-wrap gap-x-6 gap-y-1 text-lg">
         {polozenia.map((x, i) => <li key={i}><span className="text-sm text-szary">{i + 1}.</span> <strong>{wymiar(x)}</strong></li>)}
       </ol>
-      <p className="mt-3 text-sm text-szary">Każdy wymiar jest liczony od początku i zaokrąglony do 0,1 mm, więc błąd się nie sumuje.</p>
+      <p className="mt-3 text-sm text-szary">Każdy wymiar jest liczony od początku i zaokrąglony do 0,01 mm, więc błąd się nie sumuje.</p>
     </>
   );
 }

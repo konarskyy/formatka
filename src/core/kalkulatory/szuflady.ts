@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { dmmNaMm, mmNaDmm } from '../model/jednostki';
+import { mmNaSetne, setneNaMm } from '../model/jednostki';
 import { odstep, sztuki, wymiar } from '../model/schemat';
 import { GRUBOSC_PLYTY_SZUFLADY, PROWADNICE, SYSTEMY } from './systemySzuflad';
 import { dobrze, policz, type Wynik, zle } from './wynik';
@@ -35,7 +35,7 @@ function sprawdz(w: WynikSzuflad): Wynik<WynikSzuflad> {
   return w.formatki.some((f) => f.dlugosc <= 0 || f.szerokosc <= 0) ? zle({ szerokosc: 'Korpus jest za wąski na tę szufladę.' }) : dobrze(w);
 }
 
-const minus = (a: number, ...b: number[]) => dmmNaMm(b.reduce((s, x) => s - mmNaDmm(x), mmNaDmm(a)));
+const minus = (a: number, ...b: number[]) => setneNaMm(b.reduce((s, x) => s - mmNaSetne(x), mmNaSetne(a)));
 
 const Systemowe = z.object({ ...korpus, system: z.string(), wysokosc: z.string(), nl: z.number().nullable() });
 

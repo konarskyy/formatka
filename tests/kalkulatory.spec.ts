@@ -60,7 +60,7 @@ test('równy rozstaw i łuk, a błąd jest przy polu', async ({ page }) => {
   await page.getByLabel('Szerokość jednego elementu').fill('300');
   await expect(page.getByText('Elementy zajmują 1200 mm')).toBeVisible();
   await page.getByLabel('Szerokość jednego elementu').fill('100');
-  await expect(page.getByText('120,0 mm')).toBeVisible();
+  await expect(page.getByText('120,00 mm')).toBeVisible();
   await page.getByRole('button', { name: 'Przekątna i łuk' }).click();
   await page.getByLabel('Szerokość łuku').fill('800');
   await page.getByRole('textbox', { name: 'Wysokość łuku' }).fill('200');

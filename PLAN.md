@@ -28,8 +28,6 @@
 
 ## Do potwierdzenia
 
-- Usłojenie dna i ścianki tylnej szuflady: przyjęte od lewej do prawej
-- Czy Ergosfera frezuje felc 38 mm w dnie LEGRABOX
 - Rzaz i obrzynanie w Ergosferze (teraz 5 i 10 mm)
 - Czy Ergosfera frezuje krawędź przed oklejaniem i o ile
 - Co dokładnie oznacza okleina „42x2”, „42x1” i „G” w formularzu

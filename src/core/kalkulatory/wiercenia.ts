@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { mmNaDmm } from '../model/jednostki';
+import { mmNaSetne, setneNaMm } from '../model/jednostki';
 import { odstep, polozenie, sztuki, wymiar } from '../model/schemat';
 import { rownyRozstaw } from './rozstaw';
 import { dobrze, policz, tekstMm, type Wynik, zle } from './wynik';
-import { dmmZawiasu, dobierzPuszke, FRONT_MIN, GESTOSCI, liczbaZawiasow, minimalnaSzczelina, osieZawiasow, SZEROKOSC_Z_WYKRESU, wagaFrontu, ZASTOSOWANIA, ZAWIAS } from './zawiasy';
+import { setneZawiasu, dobierzPuszke, FRONT_MIN, GESTOSCI, liczbaZawiasow, minimalnaSzczelina, osieZawiasow, SZEROKOSC_Z_WYKRESU, wagaFrontu, ZASTOSOWANIA, ZAWIAS } from './zawiasy';
 
-/** Otwór na formatce. `x` od przodu boku albo od krawędzi frontu z zawiasami, `y` od dołu. Położenia w dmm, średnica i głębokość w mm. */
+/** Otwór na formatce. `x` od przodu boku albo od krawędzi frontu z zawiasami, `y` od dołu. Położenia w setnych mm, średnica i głębokość w mm. */
 export interface Otwor {
   x: number;
   y: number;
@@ -27,7 +27,7 @@ export interface Panel {
 
 export interface PlanWiercen {
   panele: Panel[];
-  /** Zawiasy od dołu frontu i półki (spód) od dołu boku, w dmm. */
+  /** Zawiasy od dołu frontu i półki (spód) od dołu boku, w setnych mm. */
   zawiasy: number[];
   polki: number[];
   puszka: { md: number; tb: number } | null;
@@ -76,7 +76,7 @@ function bezUkrytych(w: DaneWiercen): DaneWiercen {
   return { ...w, ...(w.zPolkami ? {} : polki), ...(w.zFrontem ? {} : front) };
 }
 
-const mm = (dmm: number) => tekstMm(dmm / 10);
+const mm = (setne: number) => tekstMm(setneNaMm(setne));
 
 export function planWiercen(wejscie: DaneWiercen): Wynik<PlanWiercen> {
   if (!wejscie.zPolkami && !wejscie.zFrontem) return zle({ ogolny: 'Zaznacz półki albo front z zawiasami.' });
@@ -84,7 +84,7 @@ export function planWiercen(wejscie: DaneWiercen): Wynik<PlanWiercen> {
 }
 
 function oblicz(d: D): Wynik<PlanWiercen> {
-  const [h, g, wieniec] = [mmNaDmm(d.wysokoscBoku), mmNaDmm(d.glebokoscBoku), mmNaDmm(d.wieniec)];
+  const [h, g, wieniec] = [mmNaSetne(d.wysokoscBoku), mmNaSetne(d.glebokoscBoku), mmNaSetne(d.wieniec)];
   if (2 * wieniec >= h) return zle({ wieniec: 'Wieńce zajmują całą wysokość boku.' });
   const kolizje: string[] = [];
   const uwagi: string[] = [];
@@ -92,10 +92,10 @@ function oblicz(d: D): Wynik<PlanWiercen> {
   // Półki
   const polki = d.zPolkami ? ulozPolki(d, h, wieniec) : dobrze<number[]>([]);
   if (polki.bledy) return polki;
-  const gp = mmNaDmm(d.gruboscPolki);
-  const os = mmNaDmm(d.osPodporki);
-  const r = mmNaDmm(d.srednicaPodporki) / 2;
-  const [przod, tyl] = [mmNaDmm(d.podporkaPrzod), g - mmNaDmm(d.podporkaTyl)];
+  const gp = mmNaSetne(d.gruboscPolki);
+  const os = mmNaSetne(d.osPodporki);
+  const r = mmNaSetne(d.srednicaPodporki) / 2;
+  const [przod, tyl] = [mmNaSetne(d.podporkaPrzod), g - mmNaSetne(d.podporkaTyl)];
   if (d.zPolkami) {
     if (tyl - przod <= 2 * r) return zle({ podporkaTyl: 'Otwory z przodu i z tyłu zachodzą na siebie. Zmniejsz odległości od krawędzi.' });
     if (d.podporkaPrzod <= d.cofnieciePolki) return zle({ podporkaPrzod: 'Podpórka wypada przed półką. Odsuń ją dalej niż cofnięcie półki.' });
@@ -119,8 +119,8 @@ function oblicz(d: D): Wynik<PlanWiercen> {
   }
 
   // Zawiasy
-  const fh = mmNaDmm(d.wysokoscFrontu);
-  const szer = mmNaDmm(d.szerokoscFrontu);
+  const fh = mmNaSetne(d.wysokoscFrontu);
+  const szer = mmNaSetne(d.szerokoscFrontu);
   if (d.gruboscFrontu < FRONT_MIN) return zle({ gruboscFrontu: `Karta tego zawiasu obejmuje fronty od ${FRONT_MIN} mm.` });
   if (d.zastosowanie === 'wpuszczany' && d.nalozenie < 0) return zle({ nalozenie: 'Szczelina nie może być ujemna.' });
   const nalozenie = d.zastosowanie === 'wpuszczany' ? -d.nalozenie : d.nalozenie;
@@ -137,28 +137,28 @@ function oblicz(d: D): Wynik<PlanWiercen> {
   const zalecanaLiczba = liczbaZawiasow(d.wysokoscFrontu, waga);
   if (zalecanaLiczba === null && d.osie === null) return zle({ wysokoscFrontu: `Front waży około ${tekstMm(Math.round(waga * 10) / 10)} kg i wychodzi poza wykres Bluma (do 2500 mm i 22 kg). Wpisz osie zawiasów ręcznie po sprawdzeniu u producenta.` });
   if (d.osie?.length === 0) return zle({ osie: 'Wpisz osie zawiasów.' });
-  const [odDolu, odGory] = [mmNaDmm(d.zawiasOdDolu), mmNaDmm(d.zawiasOdGory)];
-  const zawiasy = d.osie ? d.osie.map(mmNaDmm).sort((a, b) => a - b) : osieZawiasow(fh, odDolu, odGory, zalecanaLiczba ?? 2);
+  const [odDolu, odGory] = [mmNaSetne(d.zawiasOdDolu), mmNaSetne(d.zawiasOdGory)];
+  const zawiasy = d.osie ? d.osie.map(mmNaSetne).sort((a, b) => a - b) : osieZawiasow(fh, odDolu, odGory, zalecanaLiczba ?? 2);
   if (zawiasy.length < 2) return zle({ osie: 'Front potrzebuje co najmniej 2 zawiasów.' });
   const pole = d.osie ? 'osie' : 'zawiasOdDolu';
   zawiasy.forEach((y, i) => {
-    if (y < dmmZawiasu.polPuszki || y > fh - dmmZawiasu.polPuszki) kolizje.push(`Zawias ${i + 1} wychodzi poza front.`);
+    if (y < setneZawiasu.polPuszki || y > fh - setneZawiasu.polPuszki) kolizje.push(`Zawias ${i + 1} wychodzi poza front.`);
     const nizszy = zawiasy[i - 1];
-    if (nizszy !== undefined && y - nizszy < 2 * dmmZawiasu.polPuszki) kolizje.push(`Zawiasy ${i} i ${i + 1} nachodzą na siebie.`);
+    if (nizszy !== undefined && y - nizszy < 2 * setneZawiasu.polPuszki) kolizje.push(`Zawiasy ${i} i ${i + 1} nachodzą na siebie.`);
   });
   if (zawiasy.some((y) => y < 0 || y > fh)) return zle({ [pole]: 'Oś zawiasu leży poza frontem.' });
 
   const wpuszczany = d.zastosowanie === 'wpuszczany';
-  const xp = mmNaDmm(ZAWIAS.prowadnik.odPrzodu + (wpuszczany ? d.gruboscFrontu + ZAWIAS.cofniecieWpuszczanego : 0));
+  const xp = mmNaSetne(ZAWIAS.prowadnik.odPrzodu + (wpuszczany ? d.gruboscFrontu + ZAWIAS.cofniecieWpuszczanego : 0));
   // Zawias zajmuje w korpusie pas od przodu boku do końca ramienia, a na wysokość obrys puszki z regulacją.
-  const zasieg = mmNaDmm(ZAWIAS.ramie[d.zastosowanie] + (wpuszczany ? d.gruboscFrontu : 0));
-  const pol = Math.max(dmmZawiasu.polPuszki, dmmZawiasu.polProwadnika) + mmNaDmm(ZAWIAS.prowadnik.regulacja);
+  const zasieg = mmNaSetne(ZAWIAS.ramie[d.zastosowanie] + (wpuszczany ? d.gruboscFrontu : 0));
+  const pol = Math.max(setneZawiasu.polPuszki, setneZawiasu.polProwadnika) + mmNaSetne(ZAWIAS.prowadnik.regulacja);
   if (zasieg > g) return zle({ glebokoscBoku: 'Bok jest za płytki na ten zawias.' });
-  const naBoku = zawiasy.map((y) => y + mmNaDmm(d.dolFrontu));
+  const naBoku = zawiasy.map((y) => y + mmNaSetne(d.dolFrontu));
   naBoku.forEach((y, i) => {
-    if (y - pol < wieniec || y + pol > h - wieniec) kolizje.push(`Zawias ${i + 1} koliduje z wieńcem. Przesuń go na wysokość od ${mm(wieniec + pol - mmNaDmm(d.dolFrontu))} do ${mm(h - wieniec - pol - mmNaDmm(d.dolFrontu))} mm od dołu frontu.`);
+    if (y - pol < wieniec || y + pol > h - wieniec) kolizje.push(`Zawias ${i + 1} koliduje z wieńcem. Przesuń go na wysokość od ${mm(wieniec + pol - mmNaSetne(d.dolFrontu))} do ${mm(h - wieniec - pol - mmNaSetne(d.dolFrontu))} mm od dołu frontu.`);
     polki.dane.forEach((p, nr) => {
-      const polka = mmNaDmm(d.cofnieciePolki) < zasieg && y + pol > p && y - pol < p + gp;
+      const polka = mmNaSetne(d.cofnieciePolki) < zasieg && y + pol > p && y - pol < p + gp;
       const podporka = przod - r < zasieg && y + pol > p - os - r && y - pol < p - os + r;
       if (polka || podporka) kolizje.push(`Zawias ${i + 1} koliduje z ${polka ? 'półką' : 'podpórką półki'} ${nr + 1}. Przesuń zawias albo półkę.`);
     });
@@ -174,7 +174,7 @@ function oblicz(d: D): Wynik<PlanWiercen> {
   const blizniaczy = d.zastosowanie === 'blizniaczy';
   const { otwor, prowadnik, kolki } = ZAWIAS;
   const otworyProwadnikow: Otwor[] = naBoku.flatMap((y, i) => [-1, 1].map((s) => ({
-    x: xp, y: y + s * mmNaDmm(prowadnik.rozstaw / 2),
+    x: xp, y: y + s * mmNaSetne(prowadnik.rozstaw / 2),
     srednica: d.mocowanie === 'expando' ? otwor.srednica : null,
     glebokosc: d.mocowanie === 'expando' ? (blizniaczy ? otwor.glebokoscBlizniaczy : otwor.glebokosc) : null,
     opis: `prowadnik zawiasu ${i + 1}`,
@@ -182,12 +182,12 @@ function oblicz(d: D): Wynik<PlanWiercen> {
   if (d.mocowanie === 'expando' && (blizniaczy ? 2 * otwor.glebokoscBlizniaczy : otwor.glebokosc) >= d.gruboscBoku) return zle({ gruboscBoku: 'Bok jest za cienki na otwory pod te prowadniki.' });
   if (blizniaczy) uwagi.push(d.mocowanie === 'expando' ? 'Drugi front na tym samym boku: użyj prowadników do zastosowania bliźniaczego (174H710ZE lub 174H713ZE) i dodatkowego wkrętu.' : 'Prowadniki po obu stronach boku trafiają w te same osie. Dobierz długość wkrętów do grubości boku.');
 
-  const xk = mmNaDmm(puszka.tb + ZAWIAS.puszka.srednica / 2);
+  const xk = mmNaSetne(puszka.tb + ZAWIAS.puszka.srednica / 2);
   const otworyFrontu: Otwor[] = zawiasy.flatMap((y, i) => [
     { x: xk, y, srednica: ZAWIAS.puszka.srednica, glebokosc: ZAWIAS.puszka.glebokosc, opis: `puszka zawiasu ${i + 1}` },
-    ...(d.kolkiPuszki ? [-1, 1].map((s) => ({ x: xk + mmNaDmm(kolki.zaPuszka), y: y + s * mmNaDmm(kolki.rozstaw / 2), srednica: kolki.srednica, glebokosc: kolki.glebokosc, opis: `kołek puszki ${i + 1}` })) : []),
+    ...(d.kolkiPuszki ? [-1, 1].map((s) => ({ x: xk + mmNaSetne(kolki.zaPuszka), y: y + s * mmNaSetne(kolki.rozstaw / 2), srednica: kolki.srednica, glebokosc: kolki.glebokosc, opis: `kołek puszki ${i + 1}` })) : []),
   ]).sort((a, b) => a.y - b.y || a.x - b.x);
-  if (xk + mmNaDmm(kolki.zaPuszka + kolki.srednica) > szer) return zle({ szerokoscFrontu: 'Front jest za wąski na puszkę zawiasu.' });
+  if (xk + mmNaSetne(kolki.zaPuszka + kolki.srednica) > szer) return zle({ szerokoscFrontu: 'Front jest za wąski na puszkę zawiasu.' });
 
   const strony = d.strona === 'obie' ? (['lewa', 'prawa'] as const) : ([d.strona] as const);
   const zZawiasem = (s: 'lewa' | 'prawa') => strony.some((x) => x === s);
@@ -203,13 +203,13 @@ function oblicz(d: D): Wynik<PlanWiercen> {
   });
 }
 
-/** Spody półek od dołu boku w dmm. Równy podział daje takie same prześwity. */
+/** Spody półek od dołu boku w setnych mm. Równy podział daje takie same prześwity. */
 function ulozPolki(d: D, h: number, wieniec: number): Wynik<number[]> {
   if (d.spodyPolek) {
     if (d.spodyPolek.length === 0) return zle({ spodyPolek: 'Wpisz wysokości półek.' });
-    return dobrze(d.spodyPolek.map(mmNaDmm).sort((a, b) => a - b));
+    return dobrze(d.spodyPolek.map(mmNaSetne).sort((a, b) => a - b));
   }
-  const gp = mmNaDmm(d.gruboscPolki);
+  const gp = mmNaSetne(d.gruboscPolki);
   const swiatlo = h - 2 * wieniec;
   if (d.ilePolek * gp >= swiatlo) return zle({ ilePolek: 'Tyle półek nie zmieści się w korpusie.' });
   return dobrze(rownyRozstaw(swiatlo, gp, d.ilePolek, true).polozenia.map((y) => y + wieniec));

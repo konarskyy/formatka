@@ -1,4 +1,4 @@
-import { dmmNaMm, mmNaDmm } from '../model/jednostki';
+import { setneNaMm, mmNaSetne } from '../model/jednostki';
 import type { Formatka, Material, Resztka, Ustawienia } from '../model/schemat';
 import { wymiarCiecia } from '../wymiary/wymiarCiecia';
 import { dlugoscCiecia } from './ciecia';
@@ -29,7 +29,7 @@ export interface DaneRozkroju {
 
 /** Krótkie listy dostają więcej prób. Zależy tylko od liczby sztuk, więc wynik jest powtarzalny. */
 const probyDla = (sztuk: number) => Math.min(8000, Math.max(600, Math.floor(200_000 / Math.max(1, sztuk))));
-const mm = (dmm: number) => dmmNaMm(dmm).toLocaleString('pl-PL', { useGrouping: false });
+const mm = (setne: number) => setneNaMm(setne).toLocaleString('pl-PL', { useGrouping: false });
 
 function powod(s: Sztuka, plyta: Arkusz, uslojenie: boolean): string {
   if (s.dlugosc <= 0 || s.szerokosc <= 0) return 'Po odjęciu okleiny nic nie zostaje. Popraw wymiar albo okleinę.';
@@ -44,16 +44,16 @@ function powod(s: Sztuka, plyta: Arkusz, uslojenie: boolean): string {
 
 function rozkrojMaterialu(material: Material, d: DaneRozkroju): RozkrojMaterialu {
   const { ustawienia: u } = d;
-  const rzaz = mmNaDmm(u.rzaz);
-  const obrzynanie = mmNaDmm(u.obrzynanie);
+  const rzaz = mmNaSetne(u.rzaz);
+  const obrzynanie = mmNaSetne(u.obrzynanie);
   const plyta: Arkusz = {
     rodzaj: 'plyta', resztkaId: null, obrzynanie,
-    dlugosc: mmNaDmm(material.plyta.dlugosc), szerokosc: mmNaDmm(material.plyta.szerokosc),
+    dlugosc: mmNaSetne(material.plyta.dlugosc), szerokosc: mmNaSetne(material.plyta.szerokosc),
   };
   const resztki = d.resztki.filter((r) => r.materialId === material.id).flatMap((r) =>
     Array.from({ length: r.sztuki }, (): Arkusz => ({
       rodzaj: 'resztka', resztkaId: r.id, obrzynanie: u.obrzynajResztki ? obrzynanie : 0,
-      dlugosc: mmNaDmm(r.dlugosc), szerokosc: mmNaDmm(r.szerokosc),
+      dlugosc: mmNaSetne(r.dlugosc), szerokosc: mmNaSetne(r.szerokosc),
     })),
   );
   // Najmniejsze resztki najpierw, żeby nie zaczynać dużych bez potrzeby.
@@ -87,7 +87,7 @@ function rozkrojMaterialu(material: Material, d: DaneRozkroju): RozkrojMaterialu
     }),
     liczbaPlyt: uklad.arkusze.filter((a) => a.arkusz.rodzaj === 'plyta').length,
     wykorzystanie: pelne === 0 ? 0 : suma((a) => a.sztuki.reduce((s, p) => s + p.w * p.h, 0)) / pelne,
-    dlugoscCieciaMb: dmmNaMm(suma(dlugoscCiecia)) / 1000,
+    dlugoscCieciaMb: setneNaMm(suma(dlugoscCiecia)) / 1000,
   };
 }
 
