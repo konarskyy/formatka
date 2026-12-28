@@ -26,12 +26,12 @@ export function PanelRozkroju({ rozkroj, okleina, numery, zaznaczony, bledneWier
   const nr = Math.min(wybrany, Math.max(0, arkusze.length - 1));
   const arkusz = arkusze[nr];
   const brak = rozkroj?.niezmieszczone.reduce((s, n) => s + n.sztuki, 0) ?? 0;
-  const zakladka = (aktywna: boolean) => `min-h-9 rounded border-[1.5px] border-tusz px-3 text-[15px] font-semibold whitespace-nowrap ${aktywna ? 'bg-tusz text-white' : 'bg-white'}`;
+  const zakladka = (aktywna: boolean) => `min-h-9 rounded border-[1.5px] border-tusz px-3 text-[15px] font-semibold whitespace-nowrap ${aktywna ? 'bg-tusz text-tlo' : 'bg-tlo'}`;
 
   return (
     <section aria-label="Rozkrój" aria-busy={liczy} className="flex min-w-0 flex-col gap-3 overflow-y-auto px-6 py-3.5">
       {blad ? <p role="alert" className="font-semibold text-blad">Nie pokazuję rozkroju, bo nie przeszedł kontroli. {blad}</p> : null}
-      {brak > 0 ? <p role="alert" className="rounded bg-blad px-3 py-2 text-lg font-semibold text-white">Nie mieści się: {brak} {odmien(brak, 'sztuka', 'sztuki', 'sztuk')}. Powód jest przy pozycji na liście.</p> : null}
+      {brak > 0 ? <p role="alert" className="rounded bg-blad px-3 py-2 text-lg font-semibold text-tlo">Nie mieści się: {brak} {odmien(brak, 'sztuka', 'sztuki', 'sztuk')}. Powód jest przy pozycji na liście.</p> : null}
       {bledneWiersze > 0 ? <p role="alert" className="font-semibold text-blad">Rozkrój nie obejmuje {bledneWiersze} {odmien(bledneWiersze, 'pozycji', 'pozycji', 'pozycji')} z błędem.</p> : null}
       {rozkroj && arkusz ? (
         <>

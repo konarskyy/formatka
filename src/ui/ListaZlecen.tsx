@@ -78,7 +78,7 @@ export function ListaZlecen() {
         <Okno tytul="Usunąć zlecenie?" onZamknij={() => { setDoUsuniecia(null); }}>
           <p className="mb-5 text-lg">Zlecenie „{doUsuniecia.nazwa}” zniknie z listy. Jeśli zlecenia są wspólne, zniknie też drugiej osobie. Tego nie można cofnąć.</p>
           <div className="flex gap-2">
-            <button type="button" className="przycisk border-blad bg-blad text-white" onClick={() => { const { id } = doUsuniecia; setDoUsuniecia(null); wykonaj(async () => { await usunZlecenie(id); return undefined; }); }}>Usuń zlecenie</button>
+            <button type="button" className="przycisk border-blad bg-blad text-tlo" onClick={() => { const { id } = doUsuniecia; setDoUsuniecia(null); wykonaj(async () => { await usunZlecenie(id); return undefined; }); }}>Usuń zlecenie</button>
             <button type="button" className="przycisk" onClick={() => { setDoUsuniecia(null); }}>Zostaw</button>
           </div>
         </Okno>

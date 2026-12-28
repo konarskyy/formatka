@@ -29,7 +29,7 @@ export function RysunekPlyty({ arkusz: { arkusz: a, sztuki, wolne }, nr, numery,
       <rect x={0} y={-m} width={L} height={14 * px} className="fill-miarka" />
       <rect x={-m} y={0} width={14 * px} height={S} className="fill-miarka" />
       <path
-        className="stroke-tusz" strokeWidth={px} fill="none"
+        className="stroke-na-miarce" strokeWidth={px} fill="none"
         d={podzialka(L).map((x, i) => `M${x} ${-m + 14 * px}v${-kreska(i)}`).join('') + podzialka(S).map((y, i) => `M${-m + 14 * px} ${y}h${-kreska(i)}`).join('')}
       />
       <rect width={L} height={S} className="fill-odpad stroke-tusz" strokeWidth={1.5 * px} />
@@ -53,7 +53,7 @@ export function RysunekPlyty({ arkusz: { arkusz: a, sztuki, wolne }, nr, numery,
           <g key={i} onClick={() => { onZaznacz(s.formatkaId); }} className="cursor-pointer">
             <title>{`Pozycja ${lp}: ${opis}`}</title>
             <rect x={s.x} y={s.y} width={s.w} height={s.h} strokeWidth={px} className={`stroke-tusz ${s.formatkaId === zaznaczony ? 'fill-miarka' : 'fill-sosna'}`} />
-            <text transform={pion ? `rotate(-90 ${cx} ${cy})` : undefined} textAnchor="middle" className="pointer-events-none fill-tusz">
+            <text transform={pion ? `rotate(-90 ${cx} ${cy})` : undefined} textAnchor="middle" className={`pointer-events-none ${s.formatkaId === zaznaczony ? 'fill-na-miarce' : 'fill-tusz'}`}>
               {dwie ? (
                 <><tspan x={cx} y={cy - 2 * px} fontSize={17 * px} fontWeight={700}>{lp}</tspan><tspan x={cx} y={cy + 13 * px} fontSize={pismo(13 * px, dl, opis.length)}>{opis}</tspan></>
               ) : (
