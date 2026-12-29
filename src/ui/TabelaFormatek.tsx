@@ -1,9 +1,11 @@
 import { type ChangeEvent, type ClipboardEvent, Fragment, type KeyboardEvent, useRef, useState } from 'react';
 import { czyPusty, naFormatke, type Wiersz } from '../core/lista/wiersz';
+import type { Material } from '../core/model/schemat';
 import { akcje } from '../store/zlecenie';
 import { Ikona } from './Ikona';
 import { IkonaOkleiny } from './IkonaOkleiny';
 import { OknoOkleiny } from './OknoOkleiny';
+import { WyborPlyty } from './WyborPlyty';
 
 const POLA = [
   { pole: 'opis', nazwa: 'Opis' },
@@ -22,11 +24,14 @@ interface Props {
   uslojenie: boolean;
   /** Grubość płyty w mm, wspólna dla całej listy. */
   grubosc: number;
+  /** Wszystkie płyty zlecenia, do przenoszenia formatek między wzorami. */
+  materialy: readonly Material[];
   niezmieszczone: ReadonlyMap<string, string>;
+  onNowaPlyta: (w: Wiersz) => void;
   onWklejTabele: (tekst: string) => void;
 }
 
-export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmieszczone, onWklejTabele }: Props) {
+export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, materialy, niezmieszczone, onNowaPlyta, onWklejTabele }: Props) {
   const tabela = useRef<HTMLTableElement>(null);
   const [okleinaId, setOkleinaId] = useState<string | null>(null);
   const wOkleinie = wiersze.find((w) => w.id === okleinaId);
@@ -82,9 +87,9 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmi
 
   return (
     <>
-      <table ref={tabela} className="w-full min-w-[660px] table-fixed border-separate border-spacing-0">
+      <table ref={tabela} className="w-full min-w-[740px] table-fixed border-separate border-spacing-0">
         <colgroup>
-          <col className="w-[4.5%]" /><col className="w-[25.5%]" /><col className="w-[11.5%]" /><col className="w-[11.5%]" /><col className="w-[9%]" /><col className="w-[7%]" /><col className="w-[8%]" /><col className="w-[15.5%]" /><col className="w-[7.5%]" />
+          <col className="w-[3.8%]" /><col className="w-[18.5%]" /><col className="w-[11%]" /><col className="w-[11%]" /><col className="w-[8%]" /><col className="w-[6%]" /><col className="w-[7.2%]" /><col className="w-[18%]" /><col className="w-[10%]" /><col className="w-[6.5%]" />
         </colgroup>
         <thead>
           <tr>
@@ -95,6 +100,7 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmi
             <th scope="col" className={`${TH} text-right`}>Grubość</th>
             <th scope="col" className={`${TH} text-right`}>Sztuk</th>
             <th scope="col" className={TH}>Okleina</th>
+            <th scope="col" className={`${TH} text-left`}>Płyta</th>
             <th scope="col" className={`${TH} text-left`}>Cechy</th>
             <th scope="col" className={TH}><span className="sr-only">Działania</span></th>
           </tr>
@@ -121,6 +127,7 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmi
                     <IkonaOkleiny krawedzie={w.krawedzie} />
                   </button>
                 </td>
+                <td className={td}>{czyPusty(w) ? null : <WyborPlyty wiersz={w} nr={nr + 1} materialy={materialy} onNowa={onNowaPlyta} className="h-8 w-full rounded-sm border border-transparent bg-transparent text-[12.5px] text-ellipsis hover:border-linia" />}</td>
                 <td className={td}>{komorka(w, nr, 'uwagi', 'Cechy', undefined)}</td>
                 <td className={td}>
                   <div className="akcje-wiersza flex justify-end text-szary">
@@ -136,7 +143,7 @@ export function TabelaFormatek({ wiersze, zaznaczony, uslojenie, grubosc, niezmi
               tekstBledu ? (
                 <tr key={`${w.id}-blad`}>
                   <td className="border-b border-linia" />
-                  <td colSpan={8} id={`blad-${w.id}`} className="border-b border-linia px-2 pb-1.5 text-[13px] font-medium text-blad">{tekstBledu}</td>
+                  <td colSpan={9} id={`blad-${w.id}`} className="border-b border-linia px-2 pb-1.5 text-[13px] font-medium text-blad">{tekstBledu}</td>
                 </tr>
               ) : null,
             ];

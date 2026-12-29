@@ -48,6 +48,7 @@ Po każdej części uruchom wszystkie cztery pierwsze.
 - `src/szablony/ergosfera.xlsx` to pusty formularz bez danych firmy: 120 pozycji, poprawione formuły, wymiary w formacie `General` (format `0` ukrywał ułamki). `eksport/ergosfera.ts` wpisuje wartości prosto do XML, a testy czytają plik przez ExcelJS.
 - W formularzu wzór płyty (np. „Egger W960 SM”) trafia do C13 i, gdy pole obrzeża jest puste, także do C14. Bez wzoru płyty zamówienia nie da się zapisać (`core/model/nazwaPlyty.ts`).
 - Cechy elementu (frez na plecy, nawierty na puszki, rząd otworów, frez na listwę LED, inne) wybiera się w oknie zamówienia. Są zapisane jako tekst w `uwagi` i trafiają do kolumny K (`core/lista/cechy.ts`). Tekst nierozpoznany zostaje jako „inne”.
+- Elementy tej samej grubości mogą mieć różne wzory, np. drzwi i korpus. Wzór to osobna płyta w zleceniu, a formatkę przenosi się na nią w kolumnie „Płyta” albo w oknie zamówienia (`ui/WyborPlyty.tsx`), zawsze w obrębie tej samej grubości.
 - Zamówienia z błędem, za dużą formatką albo bez potwierdzenia wymiarów nie da się zapisać.
 
 ## Kalkulatory
@@ -71,7 +72,7 @@ Po każdej części uruchom wszystkie cztery pierwsze.
 - Wygląd wybrał właściciel 2026-12-28: jasny pasek boczny, jeden zielony akcent, cienkie linie, czcionka Inter. Bez grubych czarnych ramek, podkreślonych linków i dużych kolorowych pól. Kolor ma coś znaczyć: akcent to główny przycisk, zaznaczenie i okleina, czerwony to błąd.
 - Kolory są tylko w zmiennych w `src/index.css`: jasne w `@theme`, ciemne w bloku `data-motyw='ciemny'`. W komponentach nie używaj `white`, `black` ani kolorów wpisanych na stałe. Napis na `akcent` ma kolor `na-akcencie`.
 - Przyciski mają klasy `przycisk`, `przycisk-glowny` (jeden na widok) i `przycisk-cichy`, linki `odnosnik`, podpisy pól `etykieta`, a ikony są w `ui/Ikona.tsx`. Treść obok paska bocznego ma klasę `strona`. Poniżej 1024 px pasek jest u góry.
-- Płyty zlecenia przełącza się w pasku bocznym. Pola wymiarów muszą zmieścić „2170,25” bez ucięcia, pilnuje tego test.
+- Płyty zlecenia przełącza się w pasku bocznym i na liście „Płyta” nad tabelą (właściciel chciał jej z powrotem 2026-12-29). Pola wymiarów muszą zmieścić „2170,25” bez ucięcia, pilnuje tego test.
 - Podgląd wierceń ma czcionkę Barlow, tę samą co PDF.
 - Wybór (jasny, jak w systemie, ciemny) pamięta przeglądarka, domyślnie idzie za systemem (`ui/motyw.ts`). Skrypt w `index.html` ustawia motyw przed pierwszym rysowaniem.
 - Wydruk i PDF są zawsze jasne.

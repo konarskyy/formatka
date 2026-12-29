@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { Zestaw } from '../core/lista/artykuly';
 import { czyPusty, type Krawedzie, nowyWiersz, type Wiersz } from '../core/lista/wiersz';
 import type { Zlecenie } from '../core/lista/zlecenie';
-import { nazwaTymczasowa } from '../core/model/nazwaPlyty';
+import { nazwaTymczasowa, plytyDoZamiany } from '../core/model/nazwaPlyty';
 import { type Material, PLYTA_DOMYSLNA, type Resztka, type Ustawienia, USTAWIENIA_DOMYSLNE } from '../core/model/schemat';
 
 interface Stan {
@@ -74,6 +74,17 @@ export const akcje = {
   },
   ustaw: (id: string, dane: { obrot?: boolean; krawedzie?: Krawedzie }) => {
     zmien((z) => ({ ...z, wiersze: z.wiersze.map((w) => (w.id === id ? { ...w, ...dane } : w)) }));
+  },
+  /** Przenosi formatkę na płytę o innym wzorze. Płyty o innej grubości nie przyjmuje. */
+  przeniesNaPlyte: (id: string, materialId: string) => {
+    zmien((z) => ({ ...z, wiersze: z.wiersze.map((w) => (w.id === id && plytyDoZamiany(z.materialy, w.materialId).some((m) => m.id === materialId) ? { ...w, materialId } : w)) }), null, { zaznaczony: null });
+  },
+  /** Dodaje płytę i od razu przenosi na nią formatkę, jednym krokiem cofania. */
+  dodajPlyteDla: (id: string, material: Material, ustawienia: Ustawienia, resztki: Resztka[]) => {
+    zmien((z) => ({
+      ...z, ustawienia, materialy: [...z.materialy, material], resztki: [...z.resztki, ...resztki],
+      wiersze: z.wiersze.map((w) => (w.id === id ? { ...w, materialId: material.id } : w)),
+    }), null, { zaznaczony: null });
   },
   /** Zwraca id nowego wiersza, żeby można było ustawić w nim kursor. */
   dodaj: (): string => {

@@ -1,20 +1,25 @@
 import { useState } from 'react';
 import { brakWCechach, type Cechy, czytajCechy, LISTA_CECH, SRODEK, zapiszCechy } from '../core/lista/cechy';
 import type { Wiersz } from '../core/lista/wiersz';
+import type { Material } from '../core/model/schemat';
 import { akcje } from '../store/zlecenie';
+import { WyborPlyty } from './WyborPlyty';
 
-/** Jedna pozycja zamówienia. Po kliknięciu rozwija się lista cech do zaznaczenia. */
-export function CechyElementu({ wiersz, nr }: { wiersz: Wiersz; nr: number }) {
+/** Jedna pozycja zamówienia z wyborem wzoru płyty. Po kliknięciu rozwija się lista cech do zaznaczenia. */
+export function CechyElementu({ wiersz, nr, materialy, onNowaPlyta }: { wiersz: Wiersz; nr: number; materialy: readonly Material[]; onNowaPlyta: (w: Wiersz) => void }) {
   const [otwarte, setOtwarte] = useState(false);
   const brak = brakWCechach(wiersz.uwagi);
   return (
     <li className="border-b border-linia">
-      <button type="button" aria-expanded={otwarte} className="grid w-full grid-cols-[2rem_1fr_1fr_auto] items-start gap-2 px-1 py-2 text-left text-[13.5px] hover:bg-odpad" onClick={() => { setOtwarte(!otwarte); }}>
-        <span className="text-right text-szary">{nr}</span>
-        <span>{wiersz.opis || 'Formatka'} <strong className="whitespace-nowrap">{wiersz.dlugosc} × {wiersz.szerokosc}</strong></span>
-        <span className={brak ? 'font-medium text-blad' : ''}>{brak ?? wiersz.uwagi}</span>
-        <span className="odnosnik">{otwarte ? 'Zwiń' : wiersz.uwagi === '' ? 'Dodaj cechy' : 'Zmień cechy'}</span>
-      </button>
+      <div className="flex items-start gap-2">
+        <button type="button" aria-expanded={otwarte} className="grid min-w-0 flex-1 grid-cols-[2rem_1fr_1fr_auto] items-start gap-2 px-1 py-2 text-left text-[13.5px] hover:bg-odpad" onClick={() => { setOtwarte(!otwarte); }}>
+          <span className="text-right text-szary">{nr}</span>
+          <span>{wiersz.opis || 'Formatka'} <strong className="whitespace-nowrap">{wiersz.dlugosc} × {wiersz.szerokosc}</strong></span>
+          <span className={brak ? 'font-medium text-blad' : ''}>{brak ?? wiersz.uwagi}</span>
+          <span className="odnosnik">{otwarte ? 'Zwiń' : wiersz.uwagi === '' ? 'Dodaj cechy' : 'Zmień cechy'}</span>
+        </button>
+        <WyborPlyty wiersz={wiersz} nr={nr} materialy={materialy} onNowa={onNowaPlyta} className="pole mt-1 h-8 w-40 flex-none py-0 text-[13.5px] text-ellipsis" />
+      </div>
       {otwarte ? <Wybor wiersz={wiersz} nr={nr} /> : null}
     </li>
   );
