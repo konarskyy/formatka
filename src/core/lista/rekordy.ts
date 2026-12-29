@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { type Zlecenie, TrescSchemat } from './zlecenie';
 import type { Zestaw } from './artykuly';
+import { uzupelnijPlyty } from './kody';
 import type { Wiersz } from './wiersz';
 
 /**
@@ -98,7 +99,7 @@ export function zRekordow(n: TrescNaglowka, pozycje: readonly Pozycja[]): Zlecen
   const artykuly = z.array(zJson).safeParse(polaArtykulow(n).filter((p) => n[p] !== '').map((p) => n[p]));
   if (!artykuly.success) return null;
   const wynik = TrescSchemat.safeParse({ ...naglowek.data, artykuly: (artykuly.data as Zestaw[]).sort(wedlugMebla), wiersze: [...pozycje].sort(kolejno).map((p) => ({ ...p, krawedzie: p.krawedzie.split('|') })) });
-  return wynik.success ? wynik.data : null;
+  return wynik.success ? uzupelnijPlyty(wynik.data) : null;
 }
 
 /**
@@ -138,7 +139,11 @@ export function polacz(wspolne: Zlecenie, ekran: Zlecenie, baza: Zlecenie): Zlec
     ...baza.artykuly.filter((a) => naEkranie.has(a.id) || !byly.has(a.id)),
     ...ekran.artykuly.filter((a) => !wBazie.has(a.id) && !byly.has(a.id)),
   ].sort(wedlugMebla);
-  return { nazwa: pole('nazwa'), materialy: pole('materialy'), resztki: pole('resztki'), ustawienia: pole('ustawienia'), artykuly, wiersze };
+  // Płyta usunięta przez jedną osobę wraca, jeśli druga ma na niej formatki.
+  const materialy = pole('materialy');
+  const uzyte = new Set(wiersze.map((w) => w.materialId));
+  const zgubione = [...new Map([...baza.materialy, ...ekran.materialy].map((m) => [m.id, m])).values()].filter((m) => uzyte.has(m.id) && !materialy.some((x) => x.id === m.id));
+  return { nazwa: pole('nazwa'), materialy: [...materialy, ...zgubione], resztki: pole('resztki'), ustawienia: pole('ustawienia'), artykuly, wiersze };
 }
 
 /** Pola, które trzeba zmienić w istniejącym rekordzie. */

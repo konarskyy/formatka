@@ -24,7 +24,7 @@
 
 - [x] Tryb ciemny: suwak jasny, jak w systemie, ciemny
 - [x] Nowy wygląd: pasek boczny, zielony akcent, nowa ikona
-- [x] Wybór płyty nad listą i przy każdej formatce, różne wzory tej samej grubości w zamówieniu
+- [x] Kod płyty przy każdej formatce, wspólna lista dla grubości, osobny plik zamówienia na kod
 
 ## Kolejne etapy, każdy po osobnej zgodzie
 

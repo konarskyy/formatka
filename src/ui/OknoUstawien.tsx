@@ -8,17 +8,7 @@ const tekst = (x: number) => String(x).replace('.', ',');
 
 interface WierszResztki { id: string; dlugosc: string; szerokosc: string; sztuki: string }
 
-interface Props {
-  material: Material;
-  nowy: boolean;
-  /** Formatka, która od razu przechodzi na nową płytę. Grubość płyty jest wtedy stała. */
-  dlaFormatki?: string;
-  ustawienia: Ustawienia;
-  resztki: Resztka[];
-  onZamknij: () => void;
-}
-
-export function OknoUstawien({ material, nowy, dlaFormatki, ustawienia, resztki, onZamknij }: Props) {
+export function OknoUstawien({ material, nowy, ustawienia, resztki, onZamknij }: { material: Material; nowy: boolean; ustawienia: Ustawienia; resztki: Resztka[]; onZamknij: () => void }) {
   const [p, setP] = useState({
     nazwa: material.nazwa, grubosc: tekst(material.grubosc), dlugosc: tekst(material.plyta.dlugosc), szerokosc: tekst(material.plyta.szerokosc),
     rzaz: tekst(ustawienia.rzaz), obrzynanie: tekst(ustawienia.obrzynanie),
@@ -39,15 +29,13 @@ export function OknoUstawien({ material, nowy, dlaFormatki, ustawienia, resztki,
     for (const { id, wynik } of r) for (const { path, message } of wynik.error?.issues ?? []) nowe[`${id}.${String(path[0])}`] ??= message;
     setBledy(nowe);
     if (!m.success || !u.success || Object.keys(nowe).length > 0) return;
-    const gotoweResztki = r.flatMap(({ wynik }) => (wynik.success ? [wynik.data] : []));
-    if (dlaFormatki === undefined) akcje.zapiszUstawienia(m.data, u.data, gotoweResztki);
-    else akcje.dodajPlyteDla(dlaFormatki, m.data, u.data, gotoweResztki);
+    akcje.zapiszUstawienia(m.data, u.data, r.flatMap(({ wynik }) => (wynik.success ? [wynik.data] : [])));
     onZamknij();
   };
 
   const pole = (klucz: string, nazwa: string, wartosc: string, zmien: (v: string) => void) => (
     <label key={klucz} className="etykieta">{nazwa}
-      <input className="pole mt-1 font-normal" value={wartosc} aria-invalid={klucz in bledy} readOnly={klucz === 'grubosc' && dlaFormatki !== undefined} onChange={(e) => { zmien(e.target.value); }} />
+      <input className="pole mt-1 font-normal" value={wartosc} aria-invalid={klucz in bledy} onChange={(e) => { zmien(e.target.value); }} />
       {bledy[klucz] ? <span className="text-[13.5px] text-blad">{bledy[klucz]}</span> : null}
     </label>
   );

@@ -3,10 +3,10 @@ import { brakWCechach, type Cechy, czytajCechy, LISTA_CECH, SRODEK, zapiszCechy 
 import type { Wiersz } from '../core/lista/wiersz';
 import type { Material } from '../core/model/schemat';
 import { akcje } from '../store/zlecenie';
-import { WyborPlyty } from './WyborPlyty';
+import { KodPlyty, type NowyKod } from './KodPlyty';
 
-/** Jedna pozycja zamówienia z wyborem wzoru płyty. Po kliknięciu rozwija się lista cech do zaznaczenia. */
-export function CechyElementu({ wiersz, nr, materialy, onNowaPlyta }: { wiersz: Wiersz; nr: number; materialy: readonly Material[]; onNowaPlyta: (w: Wiersz) => void }) {
+/** Jedna pozycja zamówienia z kodem płyty. Po kliknięciu rozwija się lista cech do zaznaczenia. */
+export function CechyElementu({ wiersz, nr, materialy, onNowyKod }: { wiersz: Wiersz; nr: number; materialy: readonly Material[]; onNowyKod: (n: NowyKod) => void }) {
   const [otwarte, setOtwarte] = useState(false);
   const brak = brakWCechach(wiersz.uwagi);
   return (
@@ -18,7 +18,7 @@ export function CechyElementu({ wiersz, nr, materialy, onNowaPlyta }: { wiersz: 
           <span className={brak ? 'font-medium text-blad' : ''}>{brak ?? wiersz.uwagi}</span>
           <span className="odnosnik">{otwarte ? 'Zwiń' : wiersz.uwagi === '' ? 'Dodaj cechy' : 'Zmień cechy'}</span>
         </button>
-        <WyborPlyty wiersz={wiersz} nr={nr} materialy={materialy} onNowa={onNowaPlyta} className="pole mt-1 h-8 w-40 flex-none py-0 text-[13.5px] text-ellipsis" />
+        <KodPlyty wiersz={wiersz} nr={nr} materialy={materialy} onNowy={onNowyKod} className="pole mt-1 h-8 w-32 flex-none py-0 text-[13.5px] text-ellipsis" />
       </div>
       {otwarte ? <Wybor wiersz={wiersz} nr={nr} /> : null}
     </li>
