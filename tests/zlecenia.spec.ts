@@ -121,10 +121,9 @@ test('drzwi i korpus z płyty 18 mm mają osobne wzory i osobne pliki', async ({
   const zamowienie = page.getByRole('dialog', { name: 'Zamówienie do Ergosfery' });
   await zamowienie.getByLabel(/^Potwierdzam/).check();
   await zamowienie.getByLabel('Wzór płyty', { exact: true }).fill('Egger W960 SM');
-  await zamowienie.getByLabel('Płyta, pozycja 5').selectOption('Nowy wzór…');
-  const nowa = page.getByRole('dialog', { name: 'Nowa płyta' });
-  await nowa.getByLabel('Kod i nazwa płyty').fill('Egger H1180');
-  await nowa.getByRole('button', { name: 'Zapisz' }).click();
+  await zamowienie.getByLabel('Kod płyty, pozycja 5').fill('Egger H1180');
+  await page.keyboard.press('Enter');
+  await page.getByRole('dialog', { name: 'Nowy kod płyty: Egger H1180' }).getByRole('button', { name: 'Ma usłojenie' }).click();
   await expect(zamowienie).toBeVisible();
 
   const plikDla = async (wzor: string) => {

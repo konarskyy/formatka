@@ -123,38 +123,54 @@ test('zmienia płytę, okleinę i korzysta z resztki', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Resztka 1/ })).toBeVisible();
 });
 
-test('drugi materiał ma osobną listę', async ({ page }) => {
+test('płyta o innej grubości ma osobną listę', async ({ page }) => {
   await dodajListe(page);
   await page.getByRole('button', { name: 'Dodaj płytę' }).click();
-  await page.getByLabel('Kod i nazwa płyty').fill('Dąb 18');
+  await page.getByLabel('Kod i nazwa płyty').fill('HDF');
+  await page.getByLabel('Grubość', { exact: true }).fill('3');
   await page.getByRole('button', { name: 'Zapisz' }).click();
   await expect(page.getByText('0 sztuk w 0 pozycjach')).toBeVisible();
-  await expect(plyta(page, 'Dąb 18, 18 mm')).toHaveAttribute('aria-current', 'true');
+  await expect(plyta(page, 'HDF, 3 mm')).toHaveAttribute('aria-current', 'true');
   await plyta(page, 'Płyta 18 mm').click();
   await expect(page.getByText('15 sztuk w 6 pozycjach')).toBeVisible();
 });
 
-test('przenosi formatkę na płytę o innym wzorze', async ({ page }) => {
+test('każda formatka 18 mm ma swój kod płyty na wspólnej liście', async ({ page }) => {
   await dodajListe(page);
-  await page.getByLabel('Płyta, pozycja 5', { exact: true }).selectOption('Nowy wzór…');
-  const okno = page.getByRole('dialog', { name: 'Nowa płyta' });
-  // Inny wzór ma zawsze tę samą grubość.
-  await expect(okno.getByLabel('Grubość')).not.toBeEditable();
-  await okno.getByLabel('Kod i nazwa płyty').fill('Dąb');
-  await okno.getByRole('button', { name: 'Zapisz' }).click();
-  await expect(page.getByText('13 sztuk w 5 pozycjach')).toBeVisible();
-  await page.getByLabel('Płyta, pozycja 1', { exact: true }).selectOption('Dąb');
-  await expect(page.getByText('9 sztuk w 4 pozycjach')).toBeVisible();
-  await page.getByRole('button', { name: 'Cofnij' }).click();
-  await expect(page.getByText('13 sztuk w 5 pozycjach')).toBeVisible();
+  const kod = (nr: number) => pole(page, 'Kod płyty', nr);
+  await kod(1).fill('W960');
+  await page.keyboard.press('Enter');
+  // Program nie zgaduje usłojenia nowego kodu.
+  const okno = page.getByRole('dialog', { name: 'Nowy kod płyty: W960' });
+  await okno.getByRole('button', { name: 'Zamknij' }).click();
+  await expect(kod(1)).toHaveValue('');
+  await kod(1).fill('W960');
+  await page.keyboard.press('Enter');
+  await okno.getByRole('button', { name: 'Bez usłojenia' }).click();
+  await kod(2).fill('w960');
+  await page.keyboard.press('Enter');
+  await expect(kod(2)).toHaveValue('W960');
+  await expect(kod(3)).toBeFocused();
+  await kod(5).fill('W1100PM');
+  await page.keyboard.press('Tab');
+  await page.getByRole('button', { name: 'Ma usłojenie' }).click();
 
-  await page.getByLabel('Płyta', { exact: true }).selectOption('Dąb, 18 mm');
-  await expect(page.getByText('2 sztuki w 1 pozycji')).toBeVisible();
-  await expect(pole(page, 'Opis', 1)).toHaveValue('Front');
-  // Przeniesienie i nowa płyta to jeden krok cofania.
-  await page.getByRole('button', { name: 'Cofnij' }).click();
-  await sprawdzPlyty(page, ['Płyta 18 mm']);
+  // Lista jest nadal jedna, a rysunek pokazuje tylko formatki zaznaczonego kodu.
   await expect(page.getByText('15 sztuk w 6 pozycjach')).toBeVisible();
+  await sprawdzPlyty(page, ['Płyta 18 mm', 'W960, 18 mm', 'W1100PM, 18 mm']);
+  await expect(page.getByRole('img', { name: 'Płyta 1, 2 formatek' })).toBeVisible();
+  await pole(page, 'Opis', 1).focus();
+  await expect(page.getByRole('img', { name: 'Płyta 1, 6 formatek' })).toBeVisible();
+  await expect(plyta(page, 'W960, 18 mm')).toHaveAttribute('aria-current', 'true');
+  await page.getByRole('button', { name: 'Okleina i obrót, pozycja 5' }).click();
+  await expect(page.getByText('Materiał ma usłojenie, więc formatki nie są obracane.')).toBeVisible();
+  await page.getByRole('button', { name: 'Zamknij' }).click();
+
+  // Gdy wszystkie formatki mają kod, płyta bez kodu znika.
+  for (const nr of [3, 4, 6]) { await kod(nr).fill('W960'); await page.keyboard.press('Enter'); }
+  await sprawdzPlyty(page, ['W960, 18 mm', 'W1100PM, 18 mm']);
+  await page.getByRole('button', { name: 'Cofnij' }).click();
+  await sprawdzPlyty(page, ['Płyta 18 mm', 'W960, 18 mm', 'W1100PM, 18 mm']);
 });
 
 test('wczytuje zakładkę z pliku Excel i rozdziela formatki na płyty według grubości', async ({ page }) => {
@@ -167,18 +183,19 @@ test('wczytuje zakładkę z pliku Excel i rozdziela formatki na płyty według g
   await okno.getByRole('button', { name: 'Dodaj 4 pozycje' }).click();
 
   await sprawdzPlyty(page, ['Płyta 18 mm', 'Płyta 3 mm', 'Płyta 18 mm (2)']);
-  await expect(page.getByText('4 sztuki w 2 pozycjach')).toBeVisible();
+  // Drzwi są na tej samej liście 18 mm co korpus.
+  await expect(page.getByText('6 sztuk w 3 pozycjach')).toBeVisible();
   await expect(pole(page, 'Długość', 1)).toHaveValue('1200');
   // Wieniec 36 mm to dwie sztuki z płyty 18 mm.
   await expect(pole(page, 'Opis', 2)).toHaveValue('szafka: wieniec dolny (36 z 2 × 18)');
   await expect(pole(page, 'Sztuk', 2)).toHaveValue('2');
-  await expect(page.getByRole('cell', { name: '18', exact: true })).toHaveCount(2);
+  await expect(page.getByRole('cell', { name: '18', exact: true })).toHaveCount(3);
   await plyta(page, 'Płyta 3 mm').click();
   await expect(page.getByRole('cell', { name: '3', exact: true })).toHaveCount(1);
   await expect(pole(page, 'Opis', 1)).toHaveValue('szafka: ścianka tylna korpusu');
   await expect(page.getByRole('img', { name: 'Płyta 1, 1 formatek' })).toBeVisible();
   await plyta(page, 'Płyta 18 mm (2)').click();
-  await expect(pole(page, 'Szerokość', 1)).toHaveValue('396,5');
+  await expect(pole(page, 'Szerokość', 3)).toHaveValue('396,5');
 
   // Całe wczytanie to jeden krok cofania, także po zapisaniu w bazie.
   await expect(page.getByText('Zapisano na tym komputerze')).toBeVisible();

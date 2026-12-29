@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 import type { Zestaw } from '../core/lista/artykuly';
+import { nadajKod, polaczTeSameKody, zmienKodPlyty } from '../core/lista/kody';
 import { czyPusty, type Krawedzie, nowyWiersz, type Wiersz } from '../core/lista/wiersz';
 import type { Zlecenie } from '../core/lista/zlecenie';
-import { nazwaTymczasowa, plytyDoZamiany } from '../core/model/nazwaPlyty';
+import { nazwaTymczasowa } from '../core/model/nazwaPlyty';
 import { type Material, PLYTA_DOMYSLNA, type Resztka, type Ustawienia, USTAWIENIA_DOMYSLNE } from '../core/model/schemat';
 
 interface Stan {
@@ -65,7 +66,8 @@ export const akcje = {
     return z ? { ...zAktywnym(z, s.materialId), przeszlosc: [...s.przeszlosc, s.zlecenie], przyszlosc } : s;
   }); },
   zakonczPole: () => { useZlecenie.setState({ scalanie: null }); },
-  zaznacz: (id: string | null) => { useZlecenie.setState({ zaznaczony: id }); },
+  /** Rysunek pokazuje płytę zaznaczonej formatki. */
+  zaznacz: (id: string | null) => { useZlecenie.setState((s) => ({ zaznaczony: id, materialId: s.zlecenie.wiersze.find((w) => w.id === id)?.materialId ?? s.materialId })); },
   wybierzMaterial: (materialId: string) => { useZlecenie.setState({ materialId, zaznaczony: null }); },
   nazwij: (nazwa: string) => { zmien((z) => ({ ...z, nazwa }), 'nazwa'); },
 
@@ -75,17 +77,8 @@ export const akcje = {
   ustaw: (id: string, dane: { obrot?: boolean; krawedzie?: Krawedzie }) => {
     zmien((z) => ({ ...z, wiersze: z.wiersze.map((w) => (w.id === id ? { ...w, ...dane } : w)) }));
   },
-  /** Przenosi formatkę na płytę o innym wzorze. Płyty o innej grubości nie przyjmuje. */
-  przeniesNaPlyte: (id: string, materialId: string) => {
-    zmien((z) => ({ ...z, wiersze: z.wiersze.map((w) => (w.id === id && plytyDoZamiany(z.materialy, w.materialId).some((m) => m.id === materialId) ? { ...w, materialId } : w)) }), null, { zaznaczony: null });
-  },
-  /** Dodaje płytę i od razu przenosi na nią formatkę, jednym krokiem cofania. */
-  dodajPlyteDla: (id: string, material: Material, ustawienia: Ustawienia, resztki: Resztka[]) => {
-    zmien((z) => ({
-      ...z, ustawienia, materialy: [...z.materialy, material], resztki: [...z.resztki, ...resztki],
-      wiersze: z.wiersze.map((w) => (w.id === id ? { ...w, materialId: material.id } : w)),
-    }), null, { zaznaczony: null });
-  },
+  /** Przypisuje formatkę do kodu płyty, a rysunek przełącza na ten kod. */
+  nadajKod: (id: string, plyta: Material) => { zmien((z) => nadajKod(z, id, plyta), null, { zaznaczony: id, materialId: plyta.id }); },
   /** Zwraca id nowego wiersza, żeby można było ustawić w nim kursor. */
   dodaj: (): string => {
     const id = noweId();
@@ -117,13 +110,9 @@ export const akcje = {
     if (artykuly.length > 0) zmien((z) => ({ ...z, artykuly: [...z.artykuly, ...artykuly.map((a) => ({ ...a, id: noweId() }))] }));
   },
   usunArtykuly: (id: string) => { zmien((z) => ({ ...z, artykuly: z.artykuly.filter((a) => a.id !== id) })); },
-  /** Pusty wzór przywraca nazwę tymczasową, bo płyta zawsze musi mieć nazwę. */
-  ustawWzor: (materialId: string, wzor: string) => {
-    zmien((z) => ({
-      ...z,
-      materialy: z.materialy.map((m) => (m.id === materialId ? { ...m, nazwa: wzor.trim() === '' ? nazwaTymczasowa(m.grubosc, z.materialy.filter((x) => x.id !== m.id)) : wzor } : m)),
-    }), `wzor.${materialId}`);
-  },
+  ustawWzor: (materialId: string, wzor: string) => { zmien((z) => zmienKodPlyty(z, materialId, wzor), `wzor.${materialId}`); },
+  /** Po wpisaniu wzoru, który ma już inna płyta tej grubości, obie stają się jedną. To nadal ten sam krok cofania. */
+  zakonczWzor: (materialId: string) => { useZlecenie.setState((s) => ({ ...zAktywnym(polaczTeSameKody(s.zlecenie, materialId), s.materialId) })); },
   ustawObrzeze: (materialId: string, obrzeze: string) => {
     zmien((z) => ({ ...z, materialy: z.materialy.map((m) => (m.id === materialId ? { ...m, obrzeze } : m)) }), `obrzeze.${materialId}`);
   },
@@ -132,7 +121,8 @@ export const akcje = {
       ...z, ustawienia,
       materialy: z.materialy.some((m) => m.id === material.id) ? z.materialy.map((m) => (m.id === material.id ? material : m)) : [...z.materialy, material],
       resztki: [...z.resztki.filter((r) => r.materialId !== material.id), ...resztki],
-      wiersze: z.materialy.some((m) => m.id === material.id) ? z.wiersze : [...z.wiersze, nowyWiersz(noweId(), material.id)],
+      // Płyta o znanej grubości dołącza do jej listy, więc nie potrzebuje własnego pustego wiersza.
+      wiersze: z.materialy.some((m) => m.id === material.id || m.grubosc === material.grubosc) ? z.wiersze : [...z.wiersze, nowyWiersz(noweId(), material.id)],
     }), null, { materialId: material.id });
   },
 };

@@ -13,12 +13,6 @@ export function wzorPlyty(m: Material): string {
   return /^Płyta \d+(,\d+)? mm( \(\d+\))?$/.test(m.nazwa) ? '' : m.nazwa;
 }
 
-/** Płyty, z których można wyciąć formatkę z płyty `materialId`: inny wzór, ale zawsze ta sama grubość. */
-export function plytyDoZamiany(materialy: readonly Material[], materialId: string): Material[] {
-  const grubosc = materialy.find((m) => m.id === materialId)?.grubosc;
-  return materialy.filter((m) => m.grubosc === grubosc);
-}
-
 /** Obrzeże ma zwykle ten sam wzór co płyta, więc puste pole przejmuje wzór płyty. */
 export function wzorObrzeza(m: Material): string {
   return m.obrzeze.trim() || wzorPlyty(m).trim();

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { naCsv } from '../core/eksport/csv';
 import { opisPlyty, podzielNaFormularze, wypelnijFormularz } from '../core/eksport/ergosfera';
 import { brakWCechach } from '../core/lista/cechy';
-import { czyPusty, type Wiersz } from '../core/lista/wiersz';
+import { numeryPozycji } from '../core/lista/kody';
+import { czyPusty } from '../core/lista/wiersz';
 import { podsumujWiersze, type Zlecenie } from '../core/lista/zlecenie';
 import { wzorObrzeza, wzorPlyty } from '../core/model/nazwaPlyty';
 import type { Formatka, Material } from '../core/model/schemat';
@@ -15,7 +16,7 @@ import { CechyElementu } from './CechyElementu';
 import { odmien } from './format';
 import { Okno } from './Okno';
 import { pobierz } from './pobierz';
-import { OknoNowegoWzoru } from './WyborPlyty';
+import { type NowyKod, OknoNowegoKodu } from './KodPlyty';
 
 const TYP_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -25,7 +26,8 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
   const [kontakt, setKontakt] = useState<Kontakt | null>(null);
   const [data, setData] = useState(() => new Date().toLocaleDateString('sv'));
   const [potwierdzone, setPotwierdzone] = useState(false);
-  const [nowyWzor, setNowyWzor] = useState<Wiersz | null>(null);
+  const [nowyKod, setNowyKod] = useState<NowyKod | null>(null);
+  const numery = numeryPozycji(zlecenie);
   const [blad, setBlad] = useState('');
   useEffect(() => { void czytajKontakt().then(setKontakt); }, []);
 
@@ -85,7 +87,7 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
             <p className="text-[13.5px]">W pliku: {sztuki} {odmien(sztuki, 'sztuka', 'sztuki', 'sztuk')} w {pozycje} {odmien(pozycje, 'pozycji', 'pozycjach', 'pozycjach')}, z cechami {zCechami} {odmien(zCechami, 'sztuka', 'sztuki', 'sztuk')}.</p>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
               <label className="etykieta">Wzór płyty
-                <input className="pole mt-1 font-normal" placeholder="np. Egger W960 SM" value={wzorPlyty(m)} onChange={(e) => { akcje.ustawWzor(m.id, e.target.value); }} onBlur={akcje.zakonczPole} />
+                <input className="pole mt-1 font-normal" placeholder="np. Egger W960 SM" value={wzorPlyty(m)} onChange={(e) => { akcje.ustawWzor(m.id, e.target.value); }} onBlur={() => { akcje.zakonczWzor(m.id); }} />
               </label>
               <label className="etykieta">Obrzeże, kod i nazwa
                 <input className="pole mt-1 font-normal" placeholder={okleina && wzorPlyty(m) !== '' ? `jak płyta: ${wzorPlyty(m)}` : ''} value={m.obrzeze} onChange={(e) => { akcje.ustawObrzeze(m.id, e.target.value); }} onBlur={akcje.zakonczPole} />
@@ -93,10 +95,10 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
             </div>
             {pozycje > 0 ? (
               <>
-                <h4 className="mt-4 font-semibold">Cechy i wzór płyty elementów</h4>
-                <p className="text-[13.5px] text-szary">Element z innej płyty, np. drzwi, przenieś na jej wzór. Każdy wzór ma osobny plik.</p>
+                <h4 className="mt-4 font-semibold">Cechy i kod płyty elementów</h4>
+                <p className="text-[13.5px] text-szary">Każdy kod płyty ma osobny plik Excel. Po zmianie kodu element przechodzi do pliku tego kodu.</p>
                 <ul className="mt-1 border-t border-linia">
-                  {wiersze.map((w, i) => (czyPusty(w) ? null : <CechyElementu key={w.id} wiersz={w} nr={i + 1} materialy={zlecenie.materialy} onNowaPlyta={setNowyWzor} />))}
+                  {wiersze.map((w) => (czyPusty(w) ? null : <CechyElementu key={w.id} wiersz={w} nr={numery.get(w.id) ?? 0} materialy={zlecenie.materialy} onNowyKod={setNowyKod} />))}
                 </ul>
               </>
             ) : null}
@@ -110,7 +112,7 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
       })}
       {blad ? <p role="alert" className="mt-4 font-medium text-blad">{blad}</p> : null}
     </Okno>
-    {nowyWzor ? <OknoNowegoWzoru wiersz={nowyWzor} materialy={zlecenie.materialy} ustawienia={zlecenie.ustawienia} onZamknij={() => { setNowyWzor(null); }} /> : null}
+    {nowyKod ? <OknoNowegoKodu nowy={nowyKod} materialy={zlecenie.materialy} onZamknij={() => { setNowyKod(null); }} /> : null}
     </>
   );
 }
