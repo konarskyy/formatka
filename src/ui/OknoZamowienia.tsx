@@ -16,7 +16,7 @@ import { CechyElementu } from './CechyElementu';
 import { odmien } from './format';
 import { Okno } from './Okno';
 import { pobierz } from './pobierz';
-import { type NowyKod, OknoNowegoKodu } from './KodPlyty';
+import { KodPlyty, type NowyKod, OknoNowegoKodu } from './KodPlyty';
 
 const TYP_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -28,6 +28,8 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
   const [potwierdzone, setPotwierdzone] = useState(false);
   const [nowyKod, setNowyKod] = useState<NowyKod | null>(null);
   const numery = numeryPozycji(zlecenie);
+  // Płyta bez formatek nie ma czego zamawiać, a formatki bez kodu są na końcu.
+  const doZamowienia = zlecenie.materialy.filter((m) => zlecenie.wiersze.some((w) => w.materialId === m.id && !czyPusty(w))).sort((a, b) => Number(wzorPlyty(a) === '') - Number(wzorPlyty(b) === ''));
   const [blad, setBlad] = useState('');
   useEffect(() => { void czytajKontakt().then(setKontakt); }, []);
 
@@ -69,42 +71,42 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
         <input type="checkbox" className="size-4" checked={potwierdzone} onChange={(e) => { setPotwierdzone(e.target.checked); }} />
         Potwierdzam: wymiary na liście są gotowe, po oklejeniu
       </label>
-      {zlecenie.materialy.map((m) => {
+      {doZamowienia.length === 0 ? <p className="mt-5 border-t border-ramka pt-3">Lista jest pusta.</p> : null}
+      {doZamowienia.map((m) => {
         const wiersze = zlecenie.wiersze.filter((w) => w.materialId === m.id);
         const { formatki, bledne, pozycje, sztuki } = podsumujWiersze(wiersze);
         const zCechami = formatki.filter((f) => f.uwagi.trim() !== '').reduce((s, f) => s + f.sztuki, 0);
         const okleina = formatki.some(maOkleine);
-        const przeszkoda = pozycje === 0 ? 'Lista jest pusta.'
-          : bledne > 0 ? `Popraw pozycje z błędem: ${bledne}.`
+        const przeszkoda = bledne > 0 ? `Popraw pozycje z błędem: ${bledne}.`
           : !gotowe ? 'Czekam na przeliczenie rozkroju.'
           : (rozkroje.find((r) => r.materialId === m.id)?.niezmieszczone.length ?? 0) > 0 ? 'Popraw formatki, które nie mieszczą się na płycie.'
           : formatki.some((f) => brakWCechach(f.uwagi) !== null) ? 'Uzupełnij cechy elementów.'
-          : wzorPlyty(m) === '' ? 'Wpisz wzór płyty.'
+          : wzorPlyty(m) === '' ? 'Te formatki nie mają kodu płyty.'
           : !potwierdzone ? 'Potwierdź wymiary.' : null;
         return (
           <section key={m.id} aria-label={m.nazwa} className="mt-5 border-t border-ramka pt-3">
             <h3 className="text-[13.5px] font-semibold">{opisPlyty(m)}</h3>
             <p className="text-[13.5px]">W pliku: {sztuki} {odmien(sztuki, 'sztuka', 'sztuki', 'sztuk')} w {pozycje} {odmien(pozycje, 'pozycji', 'pozycjach', 'pozycjach')}, z cechami {zCechami} {odmien(zCechami, 'sztuka', 'sztuki', 'sztuk')}.</p>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              <label className="etykieta">Wzór płyty
-                <input className="pole mt-1 font-normal" placeholder="np. Egger W960 SM" value={wzorPlyty(m)} onChange={(e) => { akcje.ustawWzor(m.id, e.target.value); }} onBlur={() => { akcje.zakonczWzor(m.id); }} />
-              </label>
+              {wzorPlyty(m) === '' ? (
+                <label className="etykieta">Kod płyty dla wszystkich poniżej
+                  <KodPlyty plyta={m} wiersz={null} nazwa="Kod płyty dla wszystkich poniżej" materialy={zlecenie.materialy} onNowy={setNowyKod} className="pole mt-1 font-normal" />
+                </label>
+              ) : <p className="etykieta">Kod płyty, z listy formatek<strong className="mt-1 flex h-9 items-center text-[15px] font-semibold text-tusz">{wzorPlyty(m)}</strong></p>}
               <label className="etykieta">Obrzeże, kod i nazwa
                 <input className="pole mt-1 font-normal" placeholder={okleina && wzorPlyty(m) !== '' ? `jak płyta: ${wzorPlyty(m)}` : ''} value={m.obrzeze} onChange={(e) => { akcje.ustawObrzeze(m.id, e.target.value); }} onBlur={akcje.zakonczPole} />
               </label>
             </div>
-            {pozycje > 0 ? (
-              <>
+            <>
                 <h4 className="mt-4 font-semibold">Cechy i kod płyty elementów</h4>
                 <p className="text-[13.5px] text-szary">Każdy kod płyty ma osobny plik Excel. Po zmianie kodu element przechodzi do pliku tego kodu.</p>
                 <ul className="mt-1 border-t border-linia">
                   {wiersze.map((w) => (czyPusty(w) ? null : <CechyElementu key={w.id} wiersz={w} nr={numery.get(w.id) ?? 0} materialy={zlecenie.materialy} onNowyKod={setNowyKod} />))}
                 </ul>
               </>
-            ) : null}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button type="button" className="przycisk przycisk-glowny" disabled={przeszkoda !== null || !kontakt} onClick={() => void zapisz(m)}>Zapisz plik Excel</button>
-              <button type="button" className="przycisk" disabled={pozycje === 0} onClick={() => { pobierz(`${zlecenie.nazwa} ${m.nazwa}.csv`, naCsv(wiersze, m.grubosc), 'text/csv;charset=utf-8'); }}>Zapisz CSV</button>
+              <button type="button" className="przycisk" onClick={() => { pobierz(`${zlecenie.nazwa} ${m.nazwa}.csv`, naCsv(wiersze, m.grubosc), 'text/csv;charset=utf-8'); }}>Zapisz CSV</button>
               {przeszkoda ? <span className="text-[13.5px] font-semibold">{przeszkoda}</span> : null}
             </div>
           </section>

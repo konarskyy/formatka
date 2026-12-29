@@ -6,12 +6,14 @@ import type { Material } from '../core/model/schemat';
 import { akcje } from '../store/zlecenie';
 import { Okno } from './Okno';
 
-/** Formatka i wpisany przy niej kod, którego nie ma jeszcze w zleceniu. */
-export interface NowyKod { wiersz: Wiersz; kod: string }
+/** Wpisany kod, którego nie ma jeszcze przy tej grubości. Bez formatki dotyczy całej płyty. */
+export interface NowyKod { plyta: Material; wiersz: Wiersz | null; kod: string }
 
 interface Props {
-  wiersz: Wiersz;
-  nr: number;
+  plyta: Material | undefined;
+  /** Bez formatki kod dostają wszystkie formatki płyty. */
+  wiersz: Wiersz | null;
+  nazwa: string;
   materialy: readonly Material[];
   onNowy: (n: NowyKod) => void;
   onFocus?: () => void;
@@ -20,14 +22,13 @@ interface Props {
   className: string;
 }
 
-/** Kod płyty jednej formatki. Podpowiada kody użyte już przy tej grubości, a nowy można po prostu wpisać. */
-export function KodPlyty({ wiersz, nr, materialy, onNowy, onFocus, onDalej, className }: Props) {
+/** Kod płyty jednej formatki albo całej płyty. Podpowiada kody użyte w zleceniu, a nowy można po prostu wpisać. */
+export function KodPlyty({ plyta, wiersz, nazwa, materialy, onNowy, onFocus, onDalej, className }: Props) {
   const lista = useId();
   const [wpis, setWpis] = useState<string | null>(null);
-  const plyta = materialy.find((m) => m.id === wiersz.materialId);
   if (!plyta) return null;
   const obecny = wzorPlyty(plyta);
-  const kody = materialy.filter((m) => m.grubosc === plyta.grubosc).map(wzorPlyty).filter((k) => k !== '');
+  const kody = [...new Set(materialy.map(wzorPlyty).filter((k) => k !== ''))];
 
   /** Zwraca false, gdy trzeba jeszcze zapytać o nowy kod. */
   const zatwierdz = (): boolean => {
@@ -35,14 +36,14 @@ export function KodPlyty({ wiersz, nr, materialy, onNowy, onFocus, onDalej, clas
     const kod = wpis?.trim() ?? '';
     if (kod === '' || kod === obecny) return true;
     const znana = znajdzKod(materialy, plyta.grubosc, kod);
-    if (!znana) { onNowy({ wiersz, kod }); return false; }
-    akcje.nadajKod(wiersz.id, znana);
+    if (!znana) { onNowy({ plyta, wiersz, kod }); return false; }
+    if (wiersz) akcje.nadajKod(wiersz.id, znana); else akcje.nadajKodPlycie(plyta.id, kod, znana.uslojenie);
     return true;
   };
 
   return (
     <>
-      <input aria-label={`Kod płyty, pozycja ${nr}`} data-wiersz={wiersz.id} data-pole="kod" title={obecny} placeholder="wpisz kod" autoComplete="off" list={lista} className={className}
+      <input aria-label={nazwa} data-wiersz={wiersz?.id} data-pole="kod" title={obecny} placeholder="wpisz kod" autoComplete="off" list={lista} className={className}
         value={wpis ?? obecny} onChange={(e) => { setWpis(e.target.value); }} onFocus={(e) => { e.target.select(); onFocus?.(); }} onBlur={zatwierdz}
         onKeyDown={(e) => {
           if (e.key === 'Enter') { e.preventDefault(); if (zatwierdz()) onDalej?.(); }
@@ -54,11 +55,9 @@ export function KodPlyty({ wiersz, nr, materialy, onNowy, onFocus, onDalej, clas
 }
 
 /** Pyta o usłojenie nowego kodu. Program go nie zgaduje, bo obrócona formatka z usłojeniem to zmarnowana płyta. */
-export function OknoNowegoKodu({ nowy: { wiersz, kod }, materialy, onZamknij }: { nowy: NowyKod; materialy: readonly Material[]; onZamknij: () => void }) {
-  const plyta = materialy.find((m) => m.id === wiersz.materialId);
-  if (!plyta) return null;
+export function OknoNowegoKodu({ nowy: { plyta, wiersz, kod }, materialy, onZamknij }: { nowy: NowyKod; materialy: readonly Material[]; onZamknij: () => void }) {
   const dodaj = (uslojenie: boolean) => {
-    akcje.nadajKod(wiersz.id, plytaDlaKodu(kod, plyta, uslojenie, materialy));
+    if (wiersz) akcje.nadajKod(wiersz.id, plytaDlaKodu(kod, plyta, uslojenie, materialy)); else akcje.nadajKodPlycie(plyta.id, kod, uslojenie);
     onZamknij();
   };
   return (

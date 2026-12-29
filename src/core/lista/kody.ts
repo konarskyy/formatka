@@ -1,4 +1,4 @@
-import { nazwaTymczasowa, wzorPlyty } from '../model/nazwaPlyty';
+import { wzorPlyty } from '../model/nazwaPlyty';
 import { type Material, MaterialSchemat, PLYTA_DOMYSLNA } from '../model/schemat';
 import { czyPusty, type Wiersz } from './wiersz';
 import type { Zlecenie } from './zlecenie';
@@ -78,15 +78,19 @@ export function nadajKod(z: Zlecenie, wierszId: string, cel: Material): Zlecenie
   }, stara.id, cel.id);
 }
 
-/** Zmienia kod całej płyty. Pusty kod przywraca nazwę tymczasową, bo płyta zawsze musi mieć nazwę. */
-export function zmienKodPlyty(z: Zlecenie, materialId: string, kod: string): Zlecenie {
-  return { ...z, materialy: z.materialy.map((m) => (m.id === materialId ? { ...m, nazwa: kod.trim() === '' ? nazwaTymczasowa(m.grubosc, z.materialy.filter((x) => x.id !== m.id)) : kod } : m)) };
-}
-
-/** Łączy płytę z inną o tym samym kodzie i grubości, żeby dla jednego kodu nie powstały dwa rozkroje i dwa pliki. */
-export function polaczTeSameKody(z: Zlecenie, materialId: string): Zlecenie {
+/**
+ * Nadaje kod wszystkim formatkom płyty bez kodu. Płyta zachowuje format, obrzeże i resztki. Gdy ten kod ma już inna płyta
+ * tej grubości, obie łączą się w jedną, żeby dla jednego kodu nie powstały dwa rozkroje i dwa pliki.
+ */
+export function nadajKodPlycie(z: Zlecenie, materialId: string, kod: string, uslojenie: boolean): Zlecenie {
   const m = z.materialy.find((x) => x.id === materialId);
-  if (!m || wzorPlyty(m) === '' || !bezUstawien(z, m)) return z;
-  const inna = znajdzKod(z.materialy.filter((x) => x.id !== m.id), m.grubosc, m.nazwa);
-  return inna ? { ...z, materialy: z.materialy.filter((x) => x.id !== m.id), wiersze: z.wiersze.map((w) => (w.materialId === m.id ? { ...w, materialId: inna.id } : w)) } : z;
+  if (!m || kod.trim() === '') return z;
+  const inna = znajdzKod(z.materialy.filter((x) => x.id !== m.id), m.grubosc, kod);
+  if (!inna) return { ...z, materialy: z.materialy.map((x) => (x.id === m.id ? { ...x, nazwa: kod.trim().replace(/\s+/g, ' '), uslojenie } : x)) };
+  return {
+    ...z,
+    materialy: z.materialy.filter((x) => x.id !== m.id),
+    resztki: z.resztki.map((r) => (r.materialId === m.id ? { ...r, materialId: inna.id } : r)),
+    wiersze: z.wiersze.map((w) => (w.materialId === m.id ? { ...w, materialId: inna.id } : w)),
+  };
 }

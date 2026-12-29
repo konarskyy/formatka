@@ -18,7 +18,7 @@ export function CechyElementu({ wiersz, nr, materialy, onNowyKod }: { wiersz: Wi
           <span className={brak ? 'font-medium text-blad' : ''}>{brak ?? wiersz.uwagi}</span>
           <span className="odnosnik">{otwarte ? 'Zwiń' : wiersz.uwagi === '' ? 'Dodaj cechy' : 'Zmień cechy'}</span>
         </button>
-        <KodPlyty wiersz={wiersz} nr={nr} materialy={materialy} onNowy={onNowyKod} className="pole mt-1 h-8 w-32 flex-none py-0 text-[13.5px] text-ellipsis" />
+        <KodPlyty plyta={materialy.find((m) => m.id === wiersz.materialId)} wiersz={wiersz} nazwa={`Kod płyty, pozycja ${nr}`} materialy={materialy} onNowy={onNowyKod} className="pole mt-1 h-8 w-32 flex-none py-0 text-[13.5px] text-ellipsis" />
       </div>
       {otwarte ? <Wybor wiersz={wiersz} nr={nr} /> : null}
     </li>

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { Zestaw } from '../core/lista/artykuly';
-import { nadajKod, polaczTeSameKody, zmienKodPlyty } from '../core/lista/kody';
+import { nadajKod, nadajKodPlycie } from '../core/lista/kody';
 import { czyPusty, type Krawedzie, nowyWiersz, type Wiersz } from '../core/lista/wiersz';
 import type { Zlecenie } from '../core/lista/zlecenie';
 import { nazwaTymczasowa } from '../core/model/nazwaPlyty';
@@ -110,9 +110,10 @@ export const akcje = {
     if (artykuly.length > 0) zmien((z) => ({ ...z, artykuly: [...z.artykuly, ...artykuly.map((a) => ({ ...a, id: noweId() }))] }));
   },
   usunArtykuly: (id: string) => { zmien((z) => ({ ...z, artykuly: z.artykuly.filter((a) => a.id !== id) })); },
-  ustawWzor: (materialId: string, wzor: string) => { zmien((z) => zmienKodPlyty(z, materialId, wzor), `wzor.${materialId}`); },
-  /** Po wpisaniu wzoru, który ma już inna płyta tej grubości, obie stają się jedną. To nadal ten sam krok cofania. */
-  zakonczWzor: (materialId: string) => { useZlecenie.setState((s) => ({ ...zAktywnym(polaczTeSameKody(s.zlecenie, materialId), s.materialId) })); },
+  nadajKodPlycie: (materialId: string, kod: string, uslojenie: boolean) => {
+    zmien((z) => nadajKodPlycie(z, materialId, kod, uslojenie));
+    useZlecenie.setState((s) => zAktywnym(s.zlecenie, s.materialId));
+  },
   ustawObrzeze: (materialId: string, obrzeze: string) => {
     zmien((z) => ({ ...z, materialy: z.materialy.map((m) => (m.id === materialId ? { ...m, obrzeze } : m)) }), `obrzeze.${materialId}`);
   },
