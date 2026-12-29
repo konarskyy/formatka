@@ -134,6 +134,29 @@ test('drugi materiał ma osobną listę', async ({ page }) => {
   await expect(page.getByText('15 sztuk w 6 pozycjach')).toBeVisible();
 });
 
+test('przenosi formatkę na płytę o innym wzorze', async ({ page }) => {
+  await dodajListe(page);
+  await page.getByLabel('Płyta, pozycja 5', { exact: true }).selectOption('Nowy wzór…');
+  const okno = page.getByRole('dialog', { name: 'Nowa płyta' });
+  // Inny wzór ma zawsze tę samą grubość.
+  await expect(okno.getByLabel('Grubość')).not.toBeEditable();
+  await okno.getByLabel('Kod i nazwa płyty').fill('Dąb');
+  await okno.getByRole('button', { name: 'Zapisz' }).click();
+  await expect(page.getByText('13 sztuk w 5 pozycjach')).toBeVisible();
+  await page.getByLabel('Płyta, pozycja 1', { exact: true }).selectOption('Dąb');
+  await expect(page.getByText('9 sztuk w 4 pozycjach')).toBeVisible();
+  await page.getByRole('button', { name: 'Cofnij' }).click();
+  await expect(page.getByText('13 sztuk w 5 pozycjach')).toBeVisible();
+
+  await page.getByLabel('Płyta', { exact: true }).selectOption('Dąb, 18 mm');
+  await expect(page.getByText('2 sztuki w 1 pozycji')).toBeVisible();
+  await expect(pole(page, 'Opis', 1)).toHaveValue('Front');
+  // Przeniesienie i nowa płyta to jeden krok cofania.
+  await page.getByRole('button', { name: 'Cofnij' }).click();
+  await sprawdzPlyty(page, ['Płyta 18 mm']);
+  await expect(page.getByText('15 sztuk w 6 pozycjach')).toBeVisible();
+});
+
 test('wczytuje zakładkę z pliku Excel i rozdziela formatki na płyty według grubości', async ({ page }) => {
   await page.getByTestId('plik-listy').setInputFiles({ name: 'szafka.xlsx', mimeType: 'application/octet-stream', buffer: await plikZProgramu() });
   const okno = page.getByRole('dialog', { name: 'szafka.xlsx' });

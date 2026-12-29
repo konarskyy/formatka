@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { naCsv } from '../core/eksport/csv';
 import { opisPlyty, podzielNaFormularze, wypelnijFormularz } from '../core/eksport/ergosfera';
 import { brakWCechach } from '../core/lista/cechy';
-import { czyPusty } from '../core/lista/wiersz';
+import { czyPusty, type Wiersz } from '../core/lista/wiersz';
 import { podsumujWiersze, type Zlecenie } from '../core/lista/zlecenie';
 import { wzorObrzeza, wzorPlyty } from '../core/model/nazwaPlyty';
 import type { Formatka, Material } from '../core/model/schemat';
@@ -15,6 +15,7 @@ import { CechyElementu } from './CechyElementu';
 import { odmien } from './format';
 import { Okno } from './Okno';
 import { pobierz } from './pobierz';
+import { OknoNowegoWzoru } from './WyborPlyty';
 
 const TYP_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -24,6 +25,7 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
   const [kontakt, setKontakt] = useState<Kontakt | null>(null);
   const [data, setData] = useState(() => new Date().toLocaleDateString('sv'));
   const [potwierdzone, setPotwierdzone] = useState(false);
+  const [nowyWzor, setNowyWzor] = useState<Wiersz | null>(null);
   const [blad, setBlad] = useState('');
   useEffect(() => { void czytajKontakt().then(setKontakt); }, []);
 
@@ -54,6 +56,7 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
   );
 
   return (
+    <>
     <Okno tytul="Zamówienie do Ergosfery" onZamknij={onZamknij}>
       <div className="grid gap-4 sm:grid-cols-2">
         {pole('zamawiajacy', 'Zamawiający', 'text')}{pole('telefon', 'Telefon', 'tel')}{pole('email', 'Adres e-mail', 'email')}
@@ -90,9 +93,10 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
             </div>
             {pozycje > 0 ? (
               <>
-                <h4 className="mt-4 font-semibold">Cechy elementów</h4>
+                <h4 className="mt-4 font-semibold">Cechy i wzór płyty elementów</h4>
+                <p className="text-[13.5px] text-szary">Element z innej płyty, np. drzwi, przenieś na jej wzór. Każdy wzór ma osobny plik.</p>
                 <ul className="mt-1 border-t border-linia">
-                  {wiersze.map((w, i) => (czyPusty(w) ? null : <CechyElementu key={w.id} wiersz={w} nr={i + 1} />))}
+                  {wiersze.map((w, i) => (czyPusty(w) ? null : <CechyElementu key={w.id} wiersz={w} nr={i + 1} materialy={zlecenie.materialy} onNowaPlyta={setNowyWzor} />))}
                 </ul>
               </>
             ) : null}
@@ -106,5 +110,7 @@ export function OknoZamowienia({ zlecenie, rozkroje, gotowe, onZamknij }: { zlec
       })}
       {blad ? <p role="alert" className="mt-4 font-medium text-blad">{blad}</p> : null}
     </Okno>
+    {nowyWzor ? <OknoNowegoWzoru wiersz={nowyWzor} materialy={zlecenie.materialy} ustawienia={zlecenie.ustawienia} onZamknij={() => { setNowyWzor(null); }} /> : null}
+    </>
   );
 }

@@ -115,6 +115,30 @@ test('zapisuje formularz Ergosfery dopiero po uzupełnieniu danych', async ({ pa
   await expect(zapisz).toBeDisabled();
 });
 
+test('drzwi i korpus z płyty 18 mm mają osobne wzory i osobne pliki', async ({ page }) => {
+  await noweZlecenie(page, 'Szafka');
+  await page.getByRole('button', { name: 'Zamów w Ergosferze' }).click();
+  const zamowienie = page.getByRole('dialog', { name: 'Zamówienie do Ergosfery' });
+  await zamowienie.getByLabel(/^Potwierdzam/).check();
+  await zamowienie.getByLabel('Wzór płyty', { exact: true }).fill('Egger W960 SM');
+  await zamowienie.getByLabel('Płyta, pozycja 5').selectOption('Nowy wzór…');
+  const nowa = page.getByRole('dialog', { name: 'Nowa płyta' });
+  await nowa.getByLabel('Kod i nazwa płyty').fill('Egger H1180');
+  await nowa.getByRole('button', { name: 'Zapisz' }).click();
+  await expect(zamowienie).toBeVisible();
+
+  const plikDla = async (wzor: string) => {
+    const pobranie = page.waitForEvent('download');
+    await zamowienie.getByRole('region', { name: wzor }).getByRole('button', { name: 'Zapisz plik Excel' }).click();
+    const w = new ExcelJS.Workbook();
+    await w.xlsx.readFile(await (await pobranie).path());
+    const s = w.worksheets[0];
+    return ['C13', 'C14', 'B20', 'E20', 'B24', 'B25'].map((a) => s?.getCell(a).value ?? null);
+  };
+  expect(await plikDla('Egger W960 SM')).toEqual(['Egger W960 SM, 18 mm', 'Egger W960 SM', 'Bok', 4, 'Cokół', null]);
+  expect(await plikDla('Egger H1180')).toEqual(['Egger H1180, 18 mm', 'Egger H1180', 'Front', 2, null, null]);
+});
+
 test('wydruk ma stronę z listą i po jednej stronie na płytę', async ({ page }) => {
   await noweZlecenie(page, 'Kuchnia');
   const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
