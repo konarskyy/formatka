@@ -62,8 +62,10 @@ test('zapisuje formularz Ergosfery dopiero po uzupełnieniu danych', async ({ pa
   await expect(zapisz).toBeDisabled();
   await page.getByLabel('Zamawiający').fill('Firma testowa');
   await page.getByLabel('Data').fill('2026-12-28');
-  await expect(page.getByText('Wpisz wzór płyty.')).toBeVisible();
-  await page.getByLabel('Wzór płyty').fill('Egger W960 SM');
+  await expect(page.getByText('Te formatki nie mają kodu płyty.')).toBeVisible();
+  await page.getByLabel('Kod płyty dla wszystkich poniżej').fill('Egger W960 SM');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Bez usłojenia' }).click();
   await expect(page.getByLabel('Obrzeże, kod i nazwa')).toHaveAttribute('placeholder', 'jak płyta: Egger W960 SM');
   await expect(zapisz).toBeDisabled();
   await page.getByLabel(/^Potwierdzam/).check();
@@ -117,10 +119,19 @@ test('zapisuje formularz Ergosfery dopiero po uzupełnieniu danych', async ({ pa
 
 test('drzwi i korpus z płyty 18 mm mają osobne wzory i osobne pliki', async ({ page }) => {
   await noweZlecenie(page, 'Szafka');
+  // Kod wpisany na liście trafia do zamówienia sam.
+  await page.getByLabel('Kod płyty, pozycja 1', { exact: true }).fill('Egger W960 SM');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Bez usłojenia' }).click();
   await page.getByRole('button', { name: 'Zamów w Ergosferze' }).click();
   const zamowienie = page.getByRole('dialog', { name: 'Zamówienie do Ergosfery' });
   await zamowienie.getByLabel(/^Potwierdzam/).check();
-  await zamowienie.getByLabel('Wzór płyty', { exact: true }).fill('Egger W960 SM');
+  await expect(zamowienie.getByRole('region', { name: 'Egger W960 SM' }).getByText('Kod płyty, z listy formatek')).toBeVisible();
+  // Reszta nie ma kodu, więc dostaje go razem i dołącza do tej samej płyty.
+  await expect(zamowienie.getByText('Te formatki nie mają kodu płyty.')).toBeVisible();
+  await zamowienie.getByLabel('Kod płyty dla wszystkich poniżej').fill('Egger W960 SM');
+  await page.keyboard.press('Enter');
+  await expect(zamowienie.getByRole('region')).toHaveCount(1);
   await zamowienie.getByLabel('Kod płyty, pozycja 5').fill('Egger H1180');
   await page.keyboard.press('Enter');
   await page.getByRole('dialog', { name: 'Nowy kod płyty: Egger H1180' }).getByRole('button', { name: 'Ma usłojenie' }).click();

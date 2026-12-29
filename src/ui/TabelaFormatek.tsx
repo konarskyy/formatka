@@ -125,7 +125,7 @@ export function TabelaFormatek({ wiersze, zaznaczony, grubosc, materialy, niezmi
                     <IkonaOkleiny krawedzie={w.krawedzie} />
                   </button>
                 </td>
-                <td className={td}><KodPlyty wiersz={w} nr={nr + 1} materialy={materialy} onNowy={onNowyKod} onFocus={() => { akcje.zaznacz(w.id); }} onDalej={() => { const cel = wiersze[nr + 1]; if (cel) skocz(cel.id, 'kod'); }} className="h-8 w-full rounded-sm border border-transparent bg-transparent px-1.5 text-[13.5px] text-ellipsis hover:border-linia focus:bg-tlo" /></td>
+                <td className={td}><KodPlyty plyta={materialy.find((m) => m.id === w.materialId)} wiersz={w} nazwa={`Kod płyty, pozycja ${nr + 1}`} materialy={materialy} onNowy={onNowyKod} onFocus={() => { akcje.zaznacz(w.id); }} onDalej={() => { const cel = wiersze[nr + 1]; if (cel) skocz(cel.id, 'kod'); }} className="h-8 w-full rounded-sm border border-transparent bg-transparent px-1.5 text-[13.5px] text-ellipsis hover:border-linia focus:bg-tlo" /></td>
                 <td className={td}>{komorka(w, nr, 'uwagi', 'Cechy', undefined)}</td>
                 <td className={td}>
                   <div className="akcje-wiersza flex justify-end text-szary">

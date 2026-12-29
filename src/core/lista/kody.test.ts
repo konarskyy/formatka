@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { nazwaTymczasowa } from '../model/nazwaPlyty';
 import { type Material, USTAWIENIA_DOMYSLNE } from '../model/schemat';
 import { BIEL } from '../testy/dane';
-import { listaGrubosci, nadajKod, numeryPozycji, plytaDlaKodu, polaczTeSameKody, uzupelnijPlyty, zmienKodPlyty, znajdzKod } from './kody';
+import { listaGrubosci, nadajKod, nadajKodPlycie, numeryPozycji, plytaDlaKodu, uzupelnijPlyty, znajdzKod } from './kody';
 import { polacz } from './rekordy';
 import { nowyWiersz } from './wiersz';
 import type { Zlecenie } from './zlecenie';
@@ -41,8 +41,12 @@ describe('kody płyt przy formatkach', () => {
   });
 
   it('kod wpisany dla całej płyty łączy się z istniejącym', () => {
-    const p = polaczTeSameKody(zmienKodPlyty(z, 'm18', 'w960'), 'm18');
+    const resztka = { id: 'r', materialId: 'm18', dlugosc: 500, szerokosc: 400, sztuki: 1 };
+    const p = nadajKodPlycie({ ...z, resztki: [resztka] }, 'm18', 'w960', false);
     expect(plyty(p)).toEqual(['bok:W960', 'plecy:HDF', 'drzwi:W960', 'półka:W960']);
+    expect(p.resztki).toEqual([{ ...resztka, materialId: W960.id }]);
+    const nowy = nadajKodPlycie(z, 'm18', ' H1180 ', true);
+    expect(nowy.materialy[0]).toEqual({ ...BEZ_KODU, nazwa: 'H1180', uslojenie: true });
   });
 
   it('gdy dwie osoby dodadzą kody jednocześnie, żadna formatka nie traci płyty', () => {
